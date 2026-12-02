@@ -1,0 +1,12 @@
+{
+  "PolicyName": "unified-pos-web-cpu-target-tracking",
+  "TargetTrackingConfiguration": {
+    "PredefinedMetricSpecification": {
+      "PredefinedMetricType": "ECSServiceAverageCPU"
+    },
+    "TargetValue": 55,
+    "DisableScaleIn": false,
+    "ScaleOutCooldown": 60,
+    "ScaleInCooldown": 300
+  }
+}

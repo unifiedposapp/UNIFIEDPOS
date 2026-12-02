@@ -11,6 +11,7 @@ import { computeOrderTotals, planGiftCardDeduction, planStoreCreditDeduction, ro
 import { normalizeQuantity } from '../services/units.js';
 import { planPromotions, type PromotionLike } from '../services/promotions.js';
 import { depleteForOrder } from '../services/depletion.js';
+import { isStockTracked, reconcileProductAvailability } from '../services/inventoryAvailability.js';
 
 const router = Router();
 
@@ -236,6 +237,33 @@ router.post('/', authMiddleware, requireUnlockedRegister, validateRequest(create
     }
     
     const productMap = new Map(products.map(p => [p.id, p]));
+
+    // Automatic availability gate: refuse to oversell a stock-tracked product
+    // (a stale cart adding the last unit twice, a race across tills). Gated by
+    // the org's sync switch and only applied to products that actually carry
+    // balances, so composed/menu items drawn from ingredients are unaffected.
+    {
+      const orgSettings = await prisma.storeSettings.findUnique({
+        where: { organizationId: req.user!.organizationId! },
+        select: { autoAvailabilitySync: true },
+      });
+      if (orgSettings?.autoAvailabilitySync !== false) {
+        const requestedByProduct = new Map<string, number>();
+        for (const it of items as any[]) {
+          requestedByProduct.set(it.productId, (requestedByProduct.get(it.productId) || 0) + Number(it.quantity));
+        }
+        for (const [pid, qty] of requestedByProduct) {
+          const prod = productMap.get(pid);
+          if (!prod || !isStockTracked(prod.type, prod.trackInventory)) continue;
+          const bs = await prisma.inventoryBalance.findMany({ where: { productId: pid }, select: { quantity: true, reserved: true } });
+          if (!bs.length) continue; // never stock-tracked at any location
+          const net = bs.reduce((s, b) => s + b.quantity - b.reserved, 0);
+          if (net + 1e-6 < qty) {
+            return res.status(409).json({ success: false, message: `"${prod.name}" is out of stock (only ${net} available)` });
+          }
+        }
+      }
+    }
 
     // A weighed line is legal only on a product that sells by a fractional
     // amount. An each-only product carrying 0.375 is a mis-keyed scale, not a
@@ -621,6 +649,9 @@ router.post('/', authMiddleware, requireUnlockedRegister, validateRequest(create
               performedBy: req.user!.employeeId,
             },
           });
+
+          // A sale can empty the shelf: re-derive sellability for this product.
+          await reconcileProductAvailability(item.productId);
         }
       }
       
@@ -784,6 +815,9 @@ router.post('/:id/refund', authMiddleware, requireUnlockedRegister, async (req: 
           amount: refundAmount,
           currency: payment.currency || 'USD',
           reason,
+          // Reverse each payment at the gateway that authorised it, not whichever
+          // connector is configured today.
+          connector: payment.provider,
           idempotencyKey: `${payment.id}:${alreadyRefunded}:${refundAmount}`,
         });
         if (gw.status === 'FAILED') {

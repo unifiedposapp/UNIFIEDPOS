@@ -1,0 +1,13 @@
+{
+  "PolicyName": "unified-pos-web-alb-request-count",
+  "TargetTrackingConfiguration": {
+    "PredefinedMetricSpecification": {
+      "PredefinedMetricType": "ALBRequestCountPerTarget",
+      "ResourceLabel": "app/<ALB_NAME>/<ALB_ID>,targetgroup/<TG_NAME>/<TG_ID>"
+    },
+    "TargetValue": 1200,
+    "DisableScaleIn": false,
+    "ScaleOutCooldown": 60,
+    "ScaleInCooldown": 300
+  }
+}

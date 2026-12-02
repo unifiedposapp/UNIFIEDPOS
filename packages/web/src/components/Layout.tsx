@@ -69,6 +69,17 @@ import {
   Wrench,
   Table2,
   ScanLine,
+  // Payments-operations surfaces
+  Wallet,
+  Database,
+  Percent,
+  Banknote,
+  AlertTriangle,
+  Siren,
+  Route,
+  ClipboardCheck,
+  Smartphone,
+  Handshake,
 } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 import clsx from 'clsx';
@@ -80,8 +91,10 @@ import type { TranslationKey } from '../i18n/translations';
 import { useRealtime, useRealtimeStatus } from '../hooks/useRealtime';
 
 // Navigation grouped into luxury "collections" so the deep feature set stays elegant.
-// Labels are i18n keys resolved at render via `t()` (see i18n/translations.ts).
-const navGroups: { labelKey: TranslationKey; items: { to: string; labelKey: TranslationKey; icon: any; roles?: string[] }[] }[] = [
+// Labels are i18n keys resolved at render via `t()` (see i18n/translations.ts). A
+// group-level `roles` list hides the whole collection from roles that the underlying
+// API refuses anyway, which is kinder than a sidebar full of 403s.
+const navGroups: { labelKey: TranslationKey; roles?: string[]; items: { to: string; labelKey: TranslationKey; icon: any; roles?: string[] }[] }[] = [
   {
     labelKey: 'nav.group.sell',
     items: [
@@ -144,6 +157,23 @@ const navGroups: { labelKey: TranslationKey; items: { to: string; labelKey: Tran
       { to: '/accounting', labelKey: 'nav.accounting', icon: DollarSign },
       { to: '/reports', labelKey: 'nav.reports', icon: BarChart3 },
       { to: '/report-builder', labelKey: 'nav.reportBuilder', icon: Table2 },
+    ],
+  },
+  {
+    labelKey: 'nav.group.paymentsOps',
+    roles: ['OWNER', 'ADMIN', 'MANAGER', 'SUPER_ADMIN'],
+    items: [
+      { to: '/processing', labelKey: 'nav.processing', icon: Wallet, roles: ['OWNER', 'ADMIN', 'MANAGER', 'SUPER_ADMIN'] },
+      { to: '/card-vault', labelKey: 'nav.cardVault', icon: Database, roles: ['OWNER', 'ADMIN', 'MANAGER', 'SUPER_ADMIN'] },
+      { to: '/fee-programs', labelKey: 'nav.feePrograms', icon: Percent, roles: ['OWNER', 'ADMIN', 'MANAGER', 'SUPER_ADMIN'] },
+      { to: '/tenders', labelKey: 'nav.tenders', icon: Banknote, roles: ['OWNER', 'ADMIN', 'MANAGER', 'SUPER_ADMIN'] },
+      { to: '/disputes', labelKey: 'nav.disputes', icon: AlertTriangle, roles: ['OWNER', 'ADMIN', 'MANAGER', 'SUPER_ADMIN'] },
+      { to: '/pre-disputes', labelKey: 'nav.preDisputes', icon: Siren, roles: ['OWNER', 'ADMIN', 'MANAGER', 'SUPER_ADMIN'] },
+      { to: '/payout-ops', labelKey: 'nav.payoutOps', icon: Landmark, roles: ['OWNER', 'ADMIN', 'MANAGER', 'SUPER_ADMIN'] },
+      { to: '/acquirers', labelKey: 'nav.acquirers', icon: Route, roles: ['OWNER', 'ADMIN', 'MANAGER', 'SUPER_ADMIN'] },
+      { to: '/onboarding', labelKey: 'nav.onboarding', icon: ClipboardCheck, roles: ['OWNER', 'ADMIN', 'MANAGER', 'SUPER_ADMIN'] },
+      { to: '/fleet', labelKey: 'nav.fleet', icon: Smartphone, roles: ['OWNER', 'ADMIN', 'MANAGER', 'SUPER_ADMIN'] },
+      { to: '/partners', labelKey: 'nav.partners', icon: Handshake, roles: ['OWNER', 'ADMIN', 'MANAGER', 'SUPER_ADMIN'] },
     ],
   },
   {
@@ -276,6 +306,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             {navGroups.map((group) => {
               const items = group.items.filter(
                 (item) =>
+                  (!group.roles || (user?.role && group.roles.includes(user.role))) &&
                   (!item.roles || (user?.role && item.roles.includes(user.role))) &&
                   (!isOperatorWithoutOrg || item.to === '/admin')
               );

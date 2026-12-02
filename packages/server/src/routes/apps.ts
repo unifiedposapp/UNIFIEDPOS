@@ -18,11 +18,25 @@ import {
   appByCode,
   appCategories,
   appsForMarket,
+  billingFor,
   highestRiskScope,
   impliedScopes,
+  requiresPayment,
   type AppScope,
   type CatalogApp,
 } from '../data/appCatalog.js';
+import {
+  assertEntitled,
+  cancelEntitlement,
+  computeUsageCharge,
+  createCheckout,
+  entitlementIsActive,
+  getEntitlement,
+  reactivateEntitlement,
+  recordManualPurchase,
+  recordUsageEvent,
+} from '../services/addonBilling.js';
+import { encryptJson, decryptJson } from '../services/crypto.js';
 import {
   CUSTOM_DATA_TYPES,
   CUSTOM_ENTITIES,
@@ -74,16 +88,21 @@ function definitionFromRow(row: {
 router.get('/catalog', authMiddleware, async (req: AuthRequest, res: Response) => {
   try {
     const organizationId = req.user!.organizationId!;
-    const [org, installations] = await Promise.all([
+    const [org, installations, entitlements] = await Promise.all([
       prisma.organization.findUnique({ where: { id: organizationId }, select: { countryCode: true } }),
       prisma.appInstallation.findMany({ where: { organizationId, status: { not: 'UNINSTALLED' } }, take: 500 }),
+      prisma.appEntitlement.findMany({ where: { organizationId }, take: 500 }),
     ]);
     const market = req.query.country ? String(req.query.country) : org?.countryCode || null;
     const installed = new Map(installations.map((i) => [i.appCode, i]));
+    const entByCode = new Map(entitlements.map((e) => [e.appCode, e]));
     const listed = (req.query.all === 'true' ? APP_CATALOG : appsForMarket(market)).map((app) => {
       const at = installed.get(app.code);
+      const ent = entByCode.get(app.code);
       return {
         ...app,
+        billing: billingFor(app.code),
+        entitlement: ent ? { status: ent.status, currentPeriodEnd: ent.currentPeriodEnd, trialEnd: ent.trialEnd, active: entitlementIsActive(ent) } : null,
         availableInMarket: appsForMarket(market).some((a) => a.code === app.code),
         installed: at ? { status: at.status, scopes: at.scopes, id: at.id, installedAt: at.createdAt } : null,
         risk: highestRiskScope(app.scopes),
@@ -118,7 +137,7 @@ router.get('/catalog/:code', authMiddleware, async (req: AuthRequest, res: Respo
 const installSchema = z.object({
   appCode: z.string().min(2).max(64),
   scopes: z.array(z.string().max(40)).max(30).optional(),
-  config: z.record(z.unknown()).optional().nullable(),
+  config: z.record(z.string(), z.unknown()).optional().nullable(),
   acknowledgeScopes: z.boolean().optional(),
 });
 
@@ -144,6 +163,18 @@ router.post('/install', authMiddleware, requireRole('OWNER', 'ADMIN'), validateR
       });
     }
 
+    // Entitlement gate: a paid/USAGE add-on is only installable while entitled.
+    // FREE (or billing disabled) passes straight through, exactly as before.
+    const gate = await assertEntitled(organizationId, app.code);
+    if (!gate.ok) {
+      return res.status(402).json({
+        success: false,
+        message: `${app.name} requires an active subscription`,
+        data: { checkoutRequired: true, appCode: app.code, billing: billingFor(app.code), reason: gate.reason, entitlementStatus: gate.status },
+      });
+    }
+    const entitlement = requiresPayment(app.code) ? await getEntitlement(organizationId, app.code) : null;
+
     const issued = issueAppToken(requested as AppScope[]);
     const data = {
       appName: app.name,
@@ -154,6 +185,8 @@ router.post('/install', authMiddleware, requireRole('OWNER', 'ADMIN'), validateR
       tokenHash: issued.tokenHash,
       status: 'INSTALLED',
       installedBy: req.user!.employeeId || null,
+      entitlementId: entitlement?.id ?? null,
+      billingMode: billingFor(app.code).mode,
     };
     const installation = await prisma.appInstallation.upsert({
       where: { organizationId_appCode: { organizationId, appCode: app.code } },
@@ -409,7 +442,7 @@ router.get('/fields/values/:entityUuid', authMiddleware, async (req: AuthRequest
   }
 });
 
-const valuesSchema = z.object({ entityUuid: z.string().min(3).max(64), entity: z.enum(CUSTOM_ENTITIES as unknown as [CustomEntity, ...CustomEntity[]]).optional(), values: z.record(z.unknown()), partial: z.boolean().optional() });
+const valuesSchema = z.object({ entityUuid: z.string().min(3).max(64), entity: z.enum(CUSTOM_ENTITIES as unknown as [CustomEntity, ...CustomEntity[]]).optional(), values: z.record(z.string(), z.unknown()), partial: z.boolean().optional() });
 
 // POST /api/apps/fields/values - coerce everything first; one bad key writes nothing
 router.post('/fields/values', authMiddleware, validateRequest(valuesSchema), async (req: AuthRequest, res: Response) => {
@@ -475,6 +508,156 @@ router.get('/overview', authMiddleware, async (req: AuthRequest, res: Response) 
         catalogSize: APP_CATALOG.length,
       },
     });
+  } catch (error) {
+    handleError(error, res);
+  }
+});
+
+// ─── paid add-ons: entitlements, checkout, usage, config ─────────────────────
+
+// GET /api/apps/entitlements - what this tenant has bought/trialed, with renewal dates
+router.get('/entitlements', authMiddleware, async (req: AuthRequest, res: Response) => {
+  try {
+    const organizationId = req.user!.organizationId!;
+    const ents = await prisma.appEntitlement.findMany({ where: { organizationId }, orderBy: { createdAt: 'desc' } });
+    const rows = await Promise.all(ents.map(async (e) => {
+      const billing = billingFor(e.appCode);
+      let usage: { quantity: number; billable: number; amount: number; unit: string } | null = null;
+      if (billing.mode === 'USAGE') {
+        const periodStart = new Date(Date.now() - 30 * 86400000);
+        const c = await computeUsageCharge(organizationId, e.appCode, periodStart, new Date());
+        usage = { quantity: c.quantity, billable: c.billable, amount: c.amount, unit: c.unit };
+      }
+      return { ...e, billing, active: entitlementIsActive(e), usage };
+    }));
+    res.json({ success: true, data: { entitlements: rows, byStatus: rows.reduce<Record<string, number>>((acc, r) => ({ ...acc, [r.status]: (acc[r.status] || 0) + 1 }), {}) } });
+  } catch (error) {
+    handleError(error, res);
+  }
+});
+
+const subscribeSchema = z.object({ interval: z.enum(['MONTH', 'YEAR']).optional(), startTrial: z.boolean().optional() });
+
+// POST /api/apps/:code/subscribe - begin paying for an add-on (Stripe or simulator)
+router.post('/:code/subscribe', authMiddleware, requireRole('OWNER', 'ADMIN'), validateRequest(subscribeSchema), async (req: AuthRequest, res: Response) => {
+  try {
+    const organizationId = req.user!.organizationId!;
+    const appCode = String(req.params.code).toUpperCase();
+    if (!appByCode(appCode)) return res.status(404).json({ success: false, message: 'Unknown app code' });
+    const body = req.body as z.infer<typeof subscribeSchema>;
+    const result = await createCheckout(organizationId, appCode, { interval: body.interval, startTrial: body.startTrial, actorId: req.user!.employeeId });
+    if (result.simulated) {
+      await createAuditEvent({ organizationId, actorId: req.user!.employeeId, action: 'APP_ENTITLEMENT_CHANGED', resourceType: 'APP_ENTITLEMENT', resourceId: result.entitlement?.id, newValue: { appCode, mode: 'simulator', status: result.entitlement?.status } });
+    }
+    res.json({ success: true, data: { simulated: result.simulated, checkoutUrl: result.checkoutUrl ?? null, sessionId: result.sessionId ?? null, entitlement: result.entitlement ? { id: result.entitlement.id, status: result.entitlement.status, currentPeriodEnd: result.entitlement.currentPeriodEnd, trialEnd: result.entitlement.trialEnd } : null } });
+  } catch (error) {
+    handleError(error, res);
+  }
+});
+
+// POST /api/apps/:code/cancel - stop paying; token survives to period end (RECURRING)
+router.post('/:code/cancel', authMiddleware, requireRole('OWNER', 'ADMIN'), async (req: AuthRequest, res: Response) => {
+  try {
+    const organizationId = req.user!.organizationId!;
+    const appCode = String(req.params.code).toUpperCase();
+    const ent = await cancelEntitlement(organizationId, appCode);
+    if (!ent) return res.status(404).json({ success: false, message: 'No entitlement for that app' });
+    res.json({ success: true, data: { appCode, status: ent.status, cancelAtPeriodEnd: ent.cancelAtPeriodEnd, currentPeriodEnd: ent.currentPeriodEnd } });
+  } catch (error) {
+    handleError(error, res);
+  }
+});
+
+// POST /api/apps/:code/reactivate - undo a cancel-at-period-end
+router.post('/:code/reactivate', authMiddleware, requireRole('OWNER', 'ADMIN'), async (req: AuthRequest, res: Response) => {
+  try {
+    const organizationId = req.user!.organizationId!;
+    const appCode = String(req.params.code).toUpperCase();
+    const ent = await reactivateEntitlement(organizationId, appCode);
+    if (!ent) return res.status(404).json({ success: false, message: 'No entitlement for that app' });
+    res.json({ success: true, data: { appCode, status: ent.status, cancelAtPeriodEnd: ent.cancelAtPeriodEnd } });
+  } catch (error) {
+    handleError(error, res);
+  }
+});
+
+const purchaseSchema = z.object({ months: z.number().int().min(1).max(120), amount: z.number().min(0).max(1000000), currency: z.string().length(3).optional(), reference: z.string().max(120).optional().nullable() });
+
+// POST /api/apps/:code/purchase - operator-recorded payment (no card present)
+router.post('/:code/purchase', authMiddleware, requireRole('OWNER', 'ADMIN'), validateRequest(purchaseSchema), async (req: AuthRequest, res: Response) => {
+  try {
+    const organizationId = req.user!.organizationId!;
+    const appCode = String(req.params.code).toUpperCase();
+    if (!appByCode(appCode)) return res.status(404).json({ success: false, message: 'Unknown app code' });
+    const body = req.body as z.infer<typeof purchaseSchema>;
+    const ent = await recordManualPurchase(organizationId, appCode, { months: body.months, amount: body.amount, currency: body.currency, reference: body.reference ?? null });
+    res.json({ success: true, data: { appCode, status: ent.status, currentPeriodEnd: ent.currentPeriodEnd } });
+  } catch (error) {
+    handleError(error, res);
+  }
+});
+
+const usageSchema = z.object({ unit: z.string().max(40).optional(), quantity: z.number().min(0).max(1000000).optional(), dedupKey: z.string().max(120).optional().nullable(), occurredAt: z.string().datetime().optional(), metadata: z.record(z.string(), z.unknown()).optional().nullable() });
+
+// POST /api/apps/:code/usage - record a metered event (USAGE apps, entitled only)
+router.post('/:code/usage', authMiddleware, validateRequest(usageSchema), async (req: AuthRequest, res: Response) => {
+  try {
+    const organizationId = req.user!.organizationId!;
+    const appCode = String(req.params.code).toUpperCase();
+    if (!appByCode(appCode)) return res.status(404).json({ success: false, message: 'Unknown app code' });
+    const body = req.body as z.infer<typeof usageSchema>;
+    const out = await recordUsageEvent(organizationId, appCode, { unit: body.unit, quantity: body.quantity, dedupKey: body.dedupKey ?? null, metadata: body.metadata ?? null, occurredAt: body.occurredAt ? new Date(body.occurredAt) : undefined });
+    if (!out.recorded) return res.status(out.reason === 'duplicate' ? 409 : 402).json({ success: false, message: out.reason || 'usage rejected' });
+    await createAuditEvent({ organizationId, actorId: req.user!.employeeId, action: 'APP_USAGE_RECORDED', resourceType: 'APP_USAGE', resourceId: out.id, newValue: { appCode, quantity: body.quantity ?? 1 } });
+    res.status(201).json({ success: true, data: { recorded: true, id: out.id } });
+  } catch (error) {
+    handleError(error, res);
+  }
+});
+
+// GET /api/apps/:code/usage - trailing-window meter rollup
+router.get('/:code/usage', authMiddleware, async (req: AuthRequest, res: Response) => {
+  try {
+    const organizationId = req.user!.organizationId!;
+    const appCode = String(req.params.code).toUpperCase();
+    const days = req.query.days ? Math.min(365, Math.max(1, Number(req.query.days) || 30)) : 30;
+    const periodEnd = new Date();
+    const periodStart = new Date(periodEnd.getTime() - days * 86400000);
+    const c = await computeUsageCharge(organizationId, appCode, periodStart, periodEnd);
+    res.json({ success: true, data: { appCode, days, quantity: c.quantity, billable: c.billable, amount: c.amount, rate: c.rate, freeAllowance: c.free, unit: c.unit } });
+  } catch (error) {
+    handleError(error, res);
+  }
+});
+
+const configSchema = z.object({ config: z.record(z.string(), z.unknown()) });
+
+// POST /api/apps/:code/config - store per-tenant adapter credentials (encrypted)
+router.post('/:code/config', authMiddleware, requireRole('OWNER', 'ADMIN'), validateRequest(configSchema), async (req: AuthRequest, res: Response) => {
+  try {
+    const organizationId = req.user!.organizationId!;
+    const appCode = String(req.params.code).toUpperCase();
+    const existing = await prisma.appInstallation.findUnique({ where: { organizationId_appCode: { organizationId, appCode } } });
+    if (!existing) return res.status(404).json({ success: false, message: 'Install the app before configuring it' });
+    const encrypted = encryptJson(req.body.config as Record<string, unknown>);
+    await prisma.appInstallation.update({ where: { id: existing.id }, data: { config: { enc: encrypted } as any } });
+    await createAuditEvent({ organizationId, actorId: req.user!.employeeId, action: 'APP_CONFIG_UPDATED', resourceType: 'APP_INSTALLATION', resourceId: existing.id, newValue: { appCode, keys: Object.keys((req.body.config as Record<string, unknown>) || {}) } });
+    res.json({ success: true, data: { appCode, configured: true } });
+  } catch (error) {
+    handleError(error, res);
+  }
+});
+
+// GET /api/apps/:code/config - decrypt this tenant's adapter config for editing
+router.get('/:code/config', authMiddleware, requireRole('OWNER', 'ADMIN'), async (req: AuthRequest, res: Response) => {
+  try {
+    const organizationId = req.user!.organizationId!;
+    const appCode = String(req.params.code).toUpperCase();
+    const existing = await prisma.appInstallation.findUnique({ where: { organizationId_appCode: { organizationId, appCode } } });
+    if (!existing) return res.status(404).json({ success: false, message: 'Install the app before configuring it' });
+    const raw = existing.config as any;
+    const decrypted = raw && typeof raw === 'object' && typeof raw.enc === 'string' ? decryptJson<Record<string, unknown>>(raw.enc) : (raw as Record<string, unknown> | null);
+    res.json({ success: true, data: { appCode, config: decrypted ?? {}, hasEnvKey: Boolean(appByCode(appCode)?.envKey) } });
   } catch (error) {
     handleError(error, res);
   }

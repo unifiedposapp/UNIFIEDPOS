@@ -190,7 +190,7 @@ async function loadRows(
 const runSchema = z.object({
   source: z.string().min(1),
   columns: z.array(z.string().min(1)).min(1).max(40),
-  filters: z.record(z.unknown()).nullable().optional(),
+  filters: z.record(z.string(), z.unknown()).nullable().optional(),
   groupBy: z.string().nullable().optional(),
   sortBy: z.string().nullable().optional(),
   sortDir: z.enum(['asc', 'desc']).nullable().optional(),
@@ -286,7 +286,7 @@ const definitionSchema = z.object({
   name: z.string().min(1).max(160),
   source: z.string().min(1),
   columns: z.array(z.string().min(1)).min(1).max(40),
-  filters: z.record(z.unknown()).nullable().optional(),
+  filters: z.record(z.string(), z.unknown()).nullable().optional(),
   groupBy: z.string().nullable().optional(),
   sortBy: z.string().nullable().optional(),
   sortDir: z.enum(['asc', 'desc']).optional(),

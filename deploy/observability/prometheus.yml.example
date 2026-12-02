@@ -1,0 +1,88 @@
+# ─── Prometheus configuration for Unified POS (copy to prometheus.yml) ───────
+# Scrape the application *privately*. /api/metrics is token-gated by
+# METRICS_TOKEN, but it should still never be reachable from the public
+# internet: put the scraper inside the VPC (task IPs or the ALB) rather than
+# going through CloudFront, where an edge cache would happily serve the same
+# counter snapshot to every scrape and make every rate() look like zero.
+global:
+  scrape_interval: 30s
+  scrape_timeout: 10s
+  evaluation_interval: 30s
+  external_labels:
+    # One Prometheus per region is the model this app assumes: each region has
+    # its own database, so SLO rollups and counters are region-local.
+    region: <AWS_REGION>
+    stack: unified-pos
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['localhost:9093']
+
+rule_files:
+  - prometheus-rules.yml
+
+scrape_configs:
+  # ── Option A: fixed targets (single-host / docker-compose / a load-balanced URL)
+  - job_name: unified-pos
+    metrics_path: /api/metrics
+    scheme: https
+    # METRICS_TOKEN from the deployment's environment. The app accepts either
+    # `Authorization: Bearer <token>` or `?token=<token>`; use the header, so the
+    # token never lands in an access log or a URL.
+    authorization:
+      type: Bearer
+      credentials: '<METRICS_TOKEN>'
+    static_configs:
+      - targets: ['<PRIVATE_ALB_OR_HOST>:3001']
+        labels:
+          replica: lb
+    relabel_configs:
+      - target_label: stack
+        replacement: unified-pos
+
+  # ── Option B: ECS/EC2 service discovery, so every task is scraped individually
+  # The counters in this app are per-process (in-memory), so aggregating only at
+  # the load balancer hides a single sick replica. Scrape the tasks directly and
+  # let the recording rules sum them.
+  - job_name: unified-pos-tasks
+    metrics_path: /api/metrics
+    scheme: http
+    authorization:
+      type: Bearer
+      credentials: '<METRICS_TOKEN>'
+    ec2_sd_configs:
+      - region: <AWS_REGION>
+        port: 3001
+        filters:
+          - Name: tag:app
+            Values: ['unified-pos']
+          - Name: instance-state-name
+            Values: ['running']
+    relabel_configs:
+      # Tag:tier ("web" | "scheduler") keeps the dashboards per role without
+      # hard coding instance IDs.
+      - source_labels: [__ec2_tag_tier]
+        target_label: tier
+      - source_labels: [__address__]
+        target_label: instance
+
+  # ── Option C: blackbox-style outside-in probing (pairs with the CI workflow)
+  # The application already records its own probes as the `probe_availability`
+  # SLI, and scripts/outside-in.mjs posts into that ledger from three egress
+  # networks. If you also run blackbox_exporter, this is the scrape for it:
+  - job_name: outside-in
+    metrics_path: /probe
+    scheme: http
+    static_configs:
+      - targets:
+          - 'https://<PUBLIC_HOSTNAME>/api/health'
+          - 'https://<PUBLIC_HOSTNAME>/api/ready'
+          - 'https://<PUBLIC_HOSTNAME>/'
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 'blackbox-exporter:9115'

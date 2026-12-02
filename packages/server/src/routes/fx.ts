@@ -18,6 +18,7 @@ import {
   staticRates,
   fetchLiveRates,
   fxProviderConfigured,
+  fxProviderSource,
   type RateRow,
 } from '../services/exchangeRates.js';
 
@@ -142,7 +143,8 @@ router.get('/provider', authMiddleware, async (req: AuthRequest, res: Response) 
       success: true,
       data: {
         configured: fxProviderConfigured(),
-        env: fxProviderConfigured() ? 'FX_RATES_URL' : null,
+        env: fxProviderConfigured() ? (process.env.FX_RATES_URL ? 'FX_RATES_URL' : 'DEFAULT') : null,
+        source: fxProviderSource(),
         storedRates: count,
         lastFetchedAt: latest?.fetchedAt ?? null,
         lastSource: latest?.source ?? null,
@@ -163,6 +165,7 @@ const convertSchema = z.object({
   to: z.string(),
   at: z.string().datetime({ offset: true }).or(z.string().length(10)).optional(),
   maxAgeDays: z.number().int().min(0).max(3650).optional(),
+  live: z.boolean().optional(),
 });
 
 router.post('/convert', authMiddleware, validateRequest(convertSchema), async (req: AuthRequest, res: Response) => {
@@ -175,17 +178,33 @@ router.post('/convert', authMiddleware, validateRequest(convertSchema), async (r
     const rows = await prisma.currencyRate.findMany({ where: { organizationId }, orderBy: { effectiveDate: 'desc' }, take: 5000 });
     const rateRows: RateRow[] = rows.map((r) => ({ from: r.from, to: r.to, rate: Number(r.rate), source: r.source, effectiveDate: r.effectiveDate }));
     const hasStored = rateRows.length > 0;
-    const resolved = resolveRate(from, to, hasStored ? rateRows : [...rateRows, ...staticRates()]);
+
+    // When live is requested, pull fresh quotes for this base and place them
+    // ahead of the stored rows so the freshest-effectiveDate wins in resolveRate.
+    // A provider outage degrades to stored/static rather than hard-failing.
+    let liveRows: RateRow[] = [];
+    let liveError: string | null = null;
+    if (body.live) {
+      const live = await fetchLiveRates(from);
+      if (live) liveRows = live;
+      else liveError = 'live provider unavailable — used stored/static rate';
+    }
+
+    const pool = liveRows.length ? [...liveRows, ...rateRows] : rateRows;
+    const resolved = resolveRate(from, to, pool.length ? pool : staticRates());
     if (!resolved) {
       return res.status(422).json({ success: false, message: `No rate available for ${from}->${to}; import one first`, data: { from, to } });
     }
-    const result = convert(body.amount, from, to, hasStored ? rateRows : staticRates(), { maxAgeDays: body.maxAgeDays ?? 1 });
+    const result = convert(body.amount, from, to, pool.length ? pool : staticRates(), { maxAgeDays: body.maxAgeDays ?? 1 });
+    const basis = resolved.source.startsWith('PROVIDER') ? 'LIVE' : (hasStored ? 'STORED' : 'STATIC');
     res.json({
       success: true,
       data: {
         ...result,
-        basis: hasStored ? 'STORED' : 'STATIC',
+        basis,
         asOfIso: body.at ?? result.asOf,
+        live: !!body.live,
+        liveError,
       },
     });
   } catch (error) {

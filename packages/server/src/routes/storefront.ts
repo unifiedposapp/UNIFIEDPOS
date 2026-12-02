@@ -46,10 +46,12 @@ async function findOwnedStorefront(organizationId: string, id: string) {
   return row;
 }
 
-/** Menu = active products of the org, grouped by category, with live stock. */
+/** Menu = active, in-stock products of the org, grouped by category, with live stock. */
 async function buildStorefrontMenu(organizationId: string, locationId: string | null) {
   const products = await prisma.product.findMany({
-    where: { organizationId, isActive: true },
+    // availableForSale is kept in sync by the inventory engine: false hides an
+    // out-of-stock item from the public storefront while its record stays intact.
+    where: { organizationId, isActive: true, availableForSale: true },
     include: { category: { select: { name: true } } },
     orderBy: { name: 'asc' },
     take: 1000,

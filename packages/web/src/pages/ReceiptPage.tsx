@@ -37,11 +37,35 @@ interface ReceiptData {
     method: string;
     amount: number;
     status: string;
+    tipAmount?: number;
+    reference?: string | null;
+    card?: {
+      headline: string;
+      approvalLabel: string | null;
+      signatureLine: string | null;
+      retainLine: string | null;
+      lines: Array<{ label: string; value: string; required?: boolean }>;
+      missing: string[];
+      complete: boolean;
+      cardPresent: boolean;
+    } | null;
+    feeLines?: Array<{ label: string; value: string }>;
+    costLines?: Array<{ label: string; value: string }>;
   }>;
+  /** Card block for the print path, from whichever tender took the card. */
+  card?: {
+    headline: string;
+    approvalLabel: string | null;
+    signatureLine: string | null;
+    retainLine: string | null;
+    lines: Array<{ label: string; value: string }>;
+  } | null;
+  cardCompleteness?: { checked: number; complete: number; gaps: Record<string, number>; rate: number };
   paid: number;
   change: number;
   receiptFooter: string;
   currency: string;
+  currencySymbol?: string;
 }
 
 export default function ReceiptPage() {
@@ -100,9 +124,15 @@ export default function ReceiptPage() {
     payments: r.payments.map((p, idx) => ({
       method: p.method,
       amount: p.amount,
+      reference: p.reference || undefined,
       // Attach the change due to the first cash tender.
       change: idx === 0 && r.change > 0 ? r.change : undefined,
     })),
+    // Processor evidence for the card tender: masked PAN, approval code, entry
+    // mode, AID/TVR, terminal and descriptor. A slip without it cannot be used to
+    // answer a "I don't recognise this charge" dispute.
+    card: r.card ?? r.payments.find((p) => p.card)?.card ?? null,
+    feeLines: r.payments.flatMap((p) => p.feeLines ?? []),
     footer: r.receiptFooter || undefined,
   });
 
@@ -323,9 +353,43 @@ export default function ReceiptPage() {
           <h3 className="font-semibold mb-3">Payment Information</h3>
           <div className="space-y-2">
             {receipt.payments.map((payment, idx) => (
-              <div key={idx} className="flex justify-between">
-                <span className="text-gray-600">{payment.method}:</span>
-                <span className="font-medium">{formatCurrency(payment.amount)}</span>
+              <div key={idx}>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">{payment.method}:</span>
+                  <span className="font-medium">{formatCurrency(payment.amount)}</span>
+                </div>
+                {/* Surcharge and cash-discount must be their own labelled lines. */}
+                {(payment.feeLines ?? []).map((line, li) => (
+                  <div key={li} className="flex justify-between text-sm text-gray-600">
+                    <span>{line.label}:</span>
+                    <span>{line.value}</span>
+                  </div>
+                ))}
+                {/* Processor card evidence: masked PAN, approval code, entry mode,
+                    AID/TVR, terminal, descriptor. */}
+                {payment.card && (
+                  <div className="ms-4 mt-1 mb-2 text-sm border-s-2 border-gray-200 ps-3">
+                    {payment.card.approvalLabel && (
+                      <p className="font-semibold text-green-700">{payment.card.approvalLabel}</p>
+                    )}
+                    <dl className="grid grid-cols-[auto_1fr] gap-x-3">
+                      {payment.card.lines.map((line, li) => (
+                        <div key={li} className="contents">
+                          <dt className="text-gray-500">{line.label}</dt>
+                          <dd className="font-mono">{line.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    {payment.card.missing.length > 0 && (
+                      <p className="text-xs text-amber-700 mt-1">
+                        Not reported by the processor: {payment.card.missing.join(', ')}
+                      </p>
+                    )}
+                    {payment.card.signatureLine && (
+                      <p className="mt-2 text-gray-700">{payment.card.signatureLine}</p>
+                    )}
+                  </div>
+                )}
               </div>
             ))}
             {receipt.change > 0 && (
@@ -340,6 +404,9 @@ export default function ReceiptPage() {
         {/* Footer */}
         <div className="text-center pt-6 border-t-2 border-gray-300">
           <p className="text-gray-600 whitespace-pre-line">{receipt.receiptFooter}</p>
+          {receipt.card?.retainLine && (
+            <p className="text-xs text-gray-500 mt-2">{receipt.card.retainLine}</p>
+          )}
           <p className="text-sm text-gray-500 mt-4">
             Thank you for your business!
           </p>

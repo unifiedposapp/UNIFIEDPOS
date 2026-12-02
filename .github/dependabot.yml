@@ -1,0 +1,67 @@
+# ─── Dependabot: the lockfile is only safe if someone keeps it current ───────
+# The CI gate installs with `npm ci` from the committed lockfile, which makes
+# installs reproducible but also freezes transitive dependencies in place. Without
+# a service opening update PRs, "pinned and reproducible" quietly becomes "pinned
+# to the version that got CVE'd in March". These two ecosystems close that gap:
+# npm for runtime/dev dependencies, and the actions that run the pipeline itself
+# (a compromised or stale action is a supply-chain path too).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: '/'           # workspace root; covers packages/{server,web,shared}
+    schedule:
+      interval: weekly
+      day: tuesday
+      time: '06:00'
+      timezone: UTC
+    open-pull-requests-limit: 8
+    # Security PRs are exempt from the limit above, so an emergency fix is never
+    # queued behind a batch of minor bumps.
+    ignore:
+      # Prisma 6 changed the client/migrate CLI contract; a major bump there is a
+      # deliberate, reviewed migration rather than an automatic PR.
+      - dependency-name: 'prisma'
+        versions: ['>=6']
+      - dependency-name: '@prisma/client'
+        versions: ['>=6']
+    groups:
+      # One PR for the routine noise, so review capacity goes to the risky ones.
+      minor-and-patch:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+      dev-tooling:
+        patterns:
+          - 'vitest'
+          - '@vitest/*'
+          - 'typescript'
+          - 'eslint*'
+          - '@types/*'
+          - 'vite'
+          - '@vitejs/*'
+        update-types:
+          - minor
+          - patch
+          - major
+    commit-message:
+      prefix: 'chore(deps)'
+      include: 'scope'
+    labels:
+      - dependencies
+      - npm
+
+  - package-ecosystem: github-actions
+    directory: '/'
+    schedule:
+      interval: weekly
+      day: tuesday
+      time: '06:15'
+      timezone: UTC
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: 'chore(ci)'
+    labels:
+      - dependencies
+      - ci

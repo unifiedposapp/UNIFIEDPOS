@@ -14,6 +14,8 @@
  * Form-encoded bodies (not JSON) are what Stripe's REST API expects.
  */
 
+import { cardEvidence, type CardEvidence } from './paymentProvider.js';
+
 const STRIPE_API = 'https://api.stripe.com/v1';
 
 export type TerminalReaderType =
@@ -51,6 +53,12 @@ export interface TerminalIntent {
   clientSecret?: string | null;
   readerId?: string | null;
   simulated?: boolean;
+  /**
+   * The card data the reader reported back: brand, last four, approval code, AID,
+   * TVR, ARN. This is the only moment it exists — Stripe does not hand it out
+   * again later, so a slip printed without it can never be completed.
+   */
+  card?: CardEvidence | null;
 }
 
 export type TerminalFailure = { ok: false; reason: string; message: string; status?: number };
@@ -273,6 +281,7 @@ export function toIntent(raw: any, captureMethod: 'automatic' | 'manual', reader
     captureMethod: (raw?.capture_method ?? captureMethod) as 'automatic' | 'manual',
     clientSecret: raw?.client_secret ?? null,
     readerId: readerId ?? null,
+    card: cardEvidence(raw),
   };
 }
 

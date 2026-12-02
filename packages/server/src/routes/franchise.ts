@@ -184,7 +184,7 @@ const previewSchema = z.object({
   period: z.object({
     grossSales: z.number().min(0),
     unitsSold: z.number().int().min(0).optional(),
-    excludedByCategory: z.record(z.number().min(0)).optional().nullable(),
+    excludedByCategory: z.record(z.string(), z.number().min(0)).optional().nullable(),
     taxableBaseOverride: z.number().min(0).optional().nullable(),
   }),
 });

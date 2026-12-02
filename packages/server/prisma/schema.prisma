@@ -404,6 +404,15 @@ model Product {
   taxRuleId      String?
   imageUrl       String?
   isActive       Boolean  @default(true)
+  // ── Automatic availability sync (inventory-driven sellability) ──
+  // `trackInventory` marks a stock-bearing product whose sellability is derived
+  // from live balances; non-tracked types (SERVICE/DIGITAL/GIFT_CARD/…) are never
+  // auto-hidden. `availableForSale` is the persisted result recomputed on every
+  // stock change: false hides the item from POS/storefront while keeping the
+  // product row, sales history and reports intact (distinct from `isActive`,
+  // which is a manual active/deactivate soft-delete).
+  trackInventory   Boolean @default(true)
+  availableForSale Boolean @default(true)
   // ── Units of measure & weighted retail ──
   // `EACH` products sell in whole units; `KG`/`G`/`L`/`ML`/`M` sell by a
   // decimal quantity entered on a scale keypad or decoded from a scale barcode.
@@ -845,8 +854,12 @@ model StoreSettings {
   phone                String?
   phoneDialCode        String? // international dial code (e.g. "+234")
   email                String?
-  receiptFooter        String?
+  receiptFooter      String?
   lowStockAlertEnabled Boolean @default(true)
+  // Master switch for the automatic inventory-availability engine: when true, a
+  // product's `availableForSale` is recomputed on every stock change so out-of-
+  // stock items hide from the selling surfaces and replenished items reappear.
+  autoAvailabilitySync Boolean @default(true)
 
   // ── Branding & business customization ──
   tagline             String? // short brand slogan
@@ -1262,6 +1275,8 @@ model Dispute {
   status         String    @default("OPEN") // OPEN, UNDER_REVIEW, WON, LOST
   filedAt        DateTime  @default(now())
   resolvedAt     DateTime?
+  // Link to the full representment case for this dispute, when one is opened.
+  caseId         String?
 
   @@map("disputes")
 }
@@ -1272,14 +1287,30 @@ model Payout {
   paymentId      String?
   amount         Decimal   @db.Decimal(12, 2)
   currency       String    @default("USD")
-  status         String    @default("PENDING") // PENDING, PROCESSING, COMPLETED, FAILED
+  status         String    @default("PENDING") // PENDING, PROCESSING, COMPLETED, FAILED, CANCELLED, RETURNED
   scheduledAt    DateTime?
   completedAt    DateTime?
   createdAt      DateTime  @default(now())
+  // Payout scheduling depth: which destination, which speed, what it cost, and
+  // what happened when the bank rejected it. A payout with no fee record cannot
+  // be reconciled against the acquirer statement.
+  destinationId  String?
+  settlementBatchId String?
+  method         String    @default("STANDARD") // STANDARD | NEXT_DAY | INSTANT
+  grossAmount    Decimal   @default(0) @db.Decimal(12, 2)
+  fee            Decimal   @default(0) @db.Decimal(10, 2)
+  reserveWithheld Decimal  @default(0) @db.Decimal(12, 2)
+  arrivalAt      DateTime?
+  attempts       Int       @default(0)
+  nextRetryAt    DateTime?
+  lastError      String?
+  idempotencyKey String?   @unique
+  bankReference  String?
 
   organization Organization @relation(fields: [organizationId], references: [id])
   payment      Payment?     @relation(fields: [paymentId], references: [id])
 
+  @@index([organizationId, status, scheduledAt])
   @@map("payouts")
 }
 
@@ -2598,12 +2629,130 @@ model AppInstallation {
   tokenHash      String? // sha256 of the issued API token (never the token)
   status         String   @default("INSTALLED") // INSTALLED, DISABLED, UNINSTALLED
   installedBy    String?
+  entitlementId  String?  // link to AppEntitlement; null for free/legacy installs
+  billingMode    String?  // FREE | RECURRING | ONE_TIME | USAGE (snapshot at install)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
   @@unique([organizationId, appCode])
   @@index([organizationId, status])
   @@map("app_installations")
+}
+
+// ═══ PAID ADD-ONS: ENTITLEMENT, PURCHASE LEDGER, USAGE METERING ═══
+// An add-on is only "real" while entitled. AppEntitlement is the single source
+// of truth the install gate and the live adapters read; AddonPurchase is the
+// platform-revenue ledger (mirrors platform_payments); the usage models record
+// metered events and their periodic invoice rollup. All relation-free (like the
+// global hardening wave) so the additive migration applies cleanly to a live DB.
+
+// One tenant's paid/trialing/free standing on a catalog app.
+model AppEntitlement {
+  id                   String    @id @default(uuid())
+  organizationId       String
+  appCode              String
+  billingMode          String // FREE | RECURRING | ONE_TIME | USAGE
+  status               String    @default("TRIALING") // TRIALING, ACTIVE, PAST_DUE, GRACE, CANCELLED, EXPIRED
+  trialEnd             DateTime?
+  currentPeriodStart   DateTime?
+  currentPeriodEnd     DateTime? // paid-through boundary; the gate reads this
+  cancelAtPeriodEnd    Boolean   @default(false)
+  stripeCustomerId     String?
+  stripeSubscriptionId String? // externalId analogue; RECURRING only
+  mandateId            String? // stored card for off-session renewals
+  setupFeePaid         Boolean   @default(false)
+  activatedAt          DateTime?
+  deauthorizedAt       DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  @@unique([organizationId, appCode])
+  @@index([organizationId, status])
+  @@index([currentPeriodEnd, status]) // renewal + grace sweeps
+  @@map("app_entitlements")
+}
+
+// Platform revenue from an add-on purchase / renewal / usage invoice.
+model AddonPurchase {
+  id                 String    @id @default(uuid())
+  organizationId     String
+  appCode            String
+  entitlementId      String?
+  kind               String // CHECKOUT, RENEWAL, USAGE_INVOICE, SETUP_FEE, MANUAL
+  amount             Decimal   @db.Decimal(14, 2)
+  currency           String    @default("USD")
+  status             String    @default("PENDING") // PENDING, PAID, FAILED, REFUNDED, SIMULATED
+  provider           String    @default("stripe")
+  providerReference  String? // PaymentIntent / Invoice / Session id
+  periodCoveredFrom  DateTime?
+  periodCoveredUntil DateTime?
+  failureCode        String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([organizationId, appCode])
+  @@index([providerReference])
+  @@map("addon_purchases")
+}
+
+// One billable usage unit, idempotent by (org, app, dedupKey).
+model AppUsageEvent {
+  id             String   @id @default(uuid())
+  organizationId String
+  appCode        String
+  unit           String
+  quantity       Float    @default(1)
+  occurredAt     DateTime @default(now())
+  dedupKey       String?
+  metadata       Json?
+  billed         Boolean  @default(false)
+  invoiceId      String?
+  createdAt      DateTime @default(now())
+
+  @@unique([organizationId, appCode, dedupKey])
+  @@index([organizationId, appCode, occurredAt, billed])
+  @@map("app_usage_events")
+}
+
+// Periodic rollup of unbilled usage → charged via the stored mandate.
+model AppUsageInvoice {
+  id                String    @id @default(uuid())
+  organizationId    String
+  appCode           String
+  periodStart       DateTime
+  periodEnd         DateTime
+  quantity          Float
+  rate              Decimal   @db.Decimal(14, 4)
+  freeAllowance     Float     @default(0)
+  amount            Decimal   @db.Decimal(14, 2)
+  currency          String    @default("USD")
+  status            String    @default("OPEN") // OPEN, PAID, FAILED, VOID
+  attemptCount      Int       @default(0)
+  nextRetryAt       DateTime?
+  providerReference String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([organizationId, appCode, status])
+  @@map("app_usage_invoices")
+}
+
+// Short-lived record tying a client's checkout intent to a verified webhook.
+model AddonCheckoutSession {
+  id               String   @id @default(uuid())
+  organizationId   String
+  appCode          String
+  kind             String // SUBSCRIPTION, PAYMENT (setup-fee / one-time)
+  billingMode      String
+  stripeSessionId  String?
+  status           String   @default("OPEN") // OPEN, COMPLETED, EXPIRED, CANCELLED
+  expiresAt        DateTime @default(now())
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([stripeSessionId])
+  @@index([organizationId, appCode, status])
+  @@map("addon_checkout_sessions")
 }
 
 model CustomFieldDefinition {
@@ -2757,6 +2906,15 @@ model SubscriptionInvoice {
   status         String    @default("OPEN") // OPEN, PAID, UNPAID, DUNNING, VOID
   attemptCount   Int       @default(0)
   nextRetryAt    DateTime?
+  // Collection evidence: which stored card and consent were used, and what the
+  // PSP said back. A renewal that cannot be tied to an authorisation cannot be
+  // defended in a dispute.
+  provider       String?
+  providerReference String?
+  cardMethodId   String?
+  mandateId      String?
+  failureCode    String?
+  failureReason  String?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
@@ -3340,4 +3498,939 @@ model Backorder {
   @@index([organizationId, productId])
   @@index([customerId])
   @@map("backorders")
+}
+
+// ─── RELIABILITY: SLOs, SLIs, incidents, outside-in probes, SLA credits ────
+// An SLO is only a promise if something measures it. `SliSample` is the
+// durable minute-grain ledger of good/total events (the in-process counters in
+// observability.ts reset on restart and are per-replica, so they cannot carry
+// a 30-day window on their own); `SloSnapshot` is the rolled-up window result
+// the dashboard, the Prometheus gauges and the SLA credit ladder all read.
+// `scope` is 'PLATFORM' for the service-wide objective or an organizationId
+// for a tenant's own availability. A plain String (never a nullable FK) is
+// used deliberately so the unique constraints also dedupe platform rows.
+
+model SloTarget {
+  id          String   @id @default(uuid())
+  scope       String   @default("PLATFORM")
+  sli         String // availability | latency_p95 | payment_success | probe_availability
+  objective   Float // 0.999 = three nines
+  windowDays  Int      @default(30)
+  updatedById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([scope, sli])
+  @@index([scope])
+  @@map("slo_targets")
+}
+
+model SliSample {
+  id          String   @id @default(uuid())
+  scope       String   @default("PLATFORM")
+  sli         String
+  bucketStart DateTime // truncated to the minute
+  totalEvents Int      @default(0)
+  goodEvents  Int      @default(0)
+  latencyP95Ms Float?
+  // The latency histogram buckets ({ "10": n, "25": n, ... "le" style }) so a
+  // window p95 can be merged exactly instead of averaging minute p95s.
+  buckets     Json?
+  source      String   @default("process") // process | probe
+  createdAt   DateTime @default(now())
+
+  @@unique([scope, sli, bucketStart])
+  @@index([sli, bucketStart])
+  @@index([scope, bucketStart])
+  @@map("sli_samples")
+}
+
+model SloSnapshot {
+  id                   String   @id @default(uuid())
+  scope                String   @default("PLATFORM")
+  sli                  String
+  windowDays           Int // 7 or 30
+  windowStart          DateTime
+  windowEnd            DateTime
+  objective            Float
+  currentRatio         Float // measured good/total (1 when no traffic yet)
+  totalEvents          Int      @default(0)
+  badEvents            Int      @default(0)
+  downtimeSeconds      Int      @default(0) // incident minutes converted to seconds
+  budgetTotalRatio     Float // 1 - objective
+  budgetConsumedRatio  Float // (1 - currentRatio) / (1 - objective)
+  budgetRemainingRatio Float // 1 - consumed, floored at 0
+  burnRateShort        Float // 1h-window burn (fast page)
+  burnRateLong         Float // 6h-window burn (slow page)
+  status               String // HEALTHY | WATCH | AT_RISK | BREACHED
+  computedAt           DateTime @default(now())
+
+  @@unique([scope, sli, windowDays, windowEnd])
+  @@index([sli, windowEnd])
+  @@index([scope, windowDays])
+  @@map("slo_snapshots")
+}
+
+// Operator-recorded downtime. Availability is (uptime - recorded downtime) /
+// uptime, so a partially observed outage must be subtractable by hand or the
+// SLA would be measured by the thing that broke.
+model SloIncident {
+  id                String   @id @default(uuid())
+  scope             String   @default("PLATFORM")
+  startedAt         DateTime
+  endedAt           DateTime?
+  durationMs        Int      @default(0)
+  severity          String   @default("SEV2") // SEV1..SEV4
+  summary           String
+  cause             String?
+  customerImpact    String?
+  slaCreditEligible Boolean  @default(false)
+  reportedById      String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([scope, startedAt])
+  @@index([severity, startedAt])
+  @@map("slo_incidents")
+}
+
+// Outside-in evidence: a check that runs OUTSIDE the perimeter (CDN/edge or a
+// hosted runner) and reports in. Nothing inside the app can prove the app is
+// reachable from the public internet.
+model UptimeProbe {
+  id                String   @id @default(uuid())
+  scope             String   @default("PLATFORM")
+  region            String? // probe's own label, e.g. "github-runner:eu"
+  source            String   @default("outside-in") // outside-in | internal
+  ok                Boolean
+  latencyMs         Int      @default(0)
+  httpStatus        Int?
+  checks            Json? // [{ name, ok, detail }] per assertion
+  error             String?
+  certDaysRemaining Int?
+  probedAt          DateTime
+  createdAt         DateTime @default(now())
+
+  @@index([scope, probedAt])
+  @@index([ok, probedAt])
+  @@map("uptime_probes")
+}
+
+// The SLA is only real if a breach costs something. Credits are proposed from
+// the measured monthly availability against the published ladder, so the
+// promise in /legal/sla is backed by a number and an audit trail.
+model SlaCredit {
+  id               String   @id @default(uuid())
+  organizationId   String
+  periodStart      DateTime
+  periodEnd        DateTime
+  availability     Float // measured for that tenant in the period
+  tierCode         String   @default("enterprise")
+  feeBasis         Decimal  @db.Decimal(14, 2) // what they paid in the period
+  creditRatio      Float // 0.10 / 0.25 / 0.50 per the ladder
+  creditAmount     Decimal  @db.Decimal(14, 2)
+  status           String   @default("PROPOSED") // PROPOSED | APPLIED | WAIVED
+  note             String?
+  createdByUserId  String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([organizationId, periodStart])
+  @@index([status, periodEnd])
+  @@map("sla_credits")
+}
+
+// ─── SECURITY: network telemetry, IP anomaly detection, adaptive limits ────
+// The application tier already limited per-IP request counts on a fixed
+// window; these tables add the missing half — telemetry durable enough to
+// detect a pattern, verdicts the adaptive ceiling reads, and an exportable
+// blocklist the edge (AWS WAF / CloudFront) can be fed from.
+
+// Raw ledger, one row per security-relevant observation. Written through the
+// in-memory buffer in ipTelemetry.ts (never one query per request).
+model SecurityEvent {
+  id             String   @id @default(uuid())
+  organizationId String?
+  kind           String // LOGIN_FAIL | LOGIN_OK | PIN_FAIL | RATE_LIMIT | PAYMENT | SCAN_PROBE | BLOCKED_REQUEST | TRAFFIC_BURST
+  ip             String
+  country        String? // from the edge header (CF-IPCountry / X-Client-Country)
+  userAgent      String?
+  userId         String?
+  account        String? // identifier attempted - what credential spread groups by
+  path           String?
+  weight         Int      @default(1)
+  detail         Json?
+  createdAt      DateTime @default(now())
+
+  @@index([ip, createdAt])
+  @@index([kind, createdAt])
+  @@index([account, createdAt])
+  @@index([organizationId, createdAt])
+  @@map("security_events")
+}
+
+// 15-minute rollup per IP - the aggregate the detectors read. Keeps detection
+// cost flat no matter how many raw events the window covered.
+model IpWindow {
+  id                  String   @id @default(uuid())
+  ip                  String
+  bucketStart         DateTime
+  requests            Int      @default(0)
+  rateLimited         Int      @default(0)
+  loginFailures       Int      @default(0)
+  loginSuccesses      Int      @default(0)
+  distinctAccounts    Int      @default(0)
+  distinctOrganizations Int    @default(0)
+  payments            Int      @default(0)
+  scanProbes          Int      @default(0)
+  blockedHits         Int      @default(0)
+  peakRequestsPerMin  Int      @default(0)
+  firstSeenAt         DateTime @default(now())
+  lastSeenAt          DateTime @default(now())
+
+  @@unique([ip, bucketStart])
+  @@index([lastSeenAt])
+  @@index([bucketStart])
+  @@map("ip_windows")
+}
+
+// One row per IP that has a standing verdict. `ceilingRatio` is what the
+// adaptive limiter multiplies the static ceiling by; `blockedUntil` is the
+// enforcement field the edge blocklist export reads.
+model IpVerdict {
+  id            String   @id @default(uuid())
+  ip            String   @unique
+  score         Int      @default(0)
+  level         String   @default("LOW") // LOW | SUSPECT | THROTTLE | BLOCKED
+  reasons       Json? // [{ rule, detail, weight }]
+  autoBlocked   Boolean  @default(false)
+  manual        Boolean  @default(false)
+  blockedUntil  DateTime?
+  ceilingRatio  Float    @default(1) // 1 = static ceiling; 0.25 = quarter of it
+  hits          Int      @default(0)
+  note          String?
+  updatedById   String?
+  firstSeenAt   DateTime @default(now())
+  lastSeenAt    DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([level, lastSeenAt])
+  @@index([blockedUntil])
+  @@map("ip_verdicts")
+}
+
+// Detection output, parallel to FraudAlert (which scores money path) but for
+// the network tier: brute force, credential spread, scanner probing, abuse of
+// an unusual source mix.
+model AnomalyAlert {
+  id             String   @id @default(uuid())
+  organizationId String?
+  rule           String // BRUTE_FORCE | CREDENTIAL_SPREAD | DISTRIBUTED_GUESS | SCANNER_PROBE | TRAFFIC_BURST | NEW_JURISDICTION | RATE_CEILING_STRESS
+  severity       String // LOW | MEDIUM | HIGH | CRITICAL
+  ip             String?
+  account        String?
+  country        String?
+  score          Int      @default(0)
+  status         String   @default("OPEN") // OPEN | REVIEWING | RESOLVED | DISMISSED
+  message        String
+  autoAction     String?  @default("NONE") // NONE | THROTTLE | BLOCK
+  metadata       Json?
+  resolvedById   String?
+  resolvedAt     DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([rule, createdAt])
+  @@index([ip, createdAt])
+  @@map("anomaly_alerts")
+}
+
+// Learned normal traffic per metric, so "abnormal" is measured against this
+// deployment instead of a constant someone typed into an env file.
+model SecurityBaseline {
+  id          String   @id @default(uuid())
+  scope       String   @default("PLATFORM")
+  metric      String // requests_per_min | login_failures_per_min | rate_limited_per_min
+  mean        Float    @default(0)
+  stdDev      Float    @default(0)
+  samples     Int      @default(0)
+  windowStart DateTime
+  windowEnd   DateTime
+  updatedAt   DateTime @updatedAt
+
+  @@unique([scope, metric, windowStart])
+  @@index([scope, metric])
+  @@map("security_baselines")
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PAYMENTS-PARITY SUBSYSTEM (merchant-services depth: pricing transparency,
+// Level 2/3 data, card vault + mandates, fee programs, dispute representment,
+// pre-dispute alerts, payout scheduling, acquirer routing, KYB onboarding,
+// terminal fleet, ISO residuals and ISV revenue share)
+// ═══════════════════════════════════════════════════════════════════════════
+
+// A merchant-services provider sells on the honesty of its fee model. That is
+// only provable when the agreed model itself is a versioned record: every plan
+// row carries the period during which it applied, so "you never raised my rate"
+// is a query, not a promise.
+model ProcessingPlan {
+  id               String    @id @default(uuid())
+  organizationId   String
+  name             String
+  // INTERCHANGE_PLUS (wholesale + markup), TIERED (qualified/mid/other),
+  // FLAT (single blended rate), MEMBERSHIP (flat monthly + at-cost).
+  model            String    @default("INTERCHANGE_PLUS")
+  markupBps        Float     @default(0) // acquirer/platform markup in basis points
+  perTransaction   Decimal   @default(0) @db.Decimal(8, 4)
+  monthlyFee       Decimal   @default(0) @db.Decimal(10, 2)
+  pciFee           Decimal   @default(0) @db.Decimal(8, 2)
+  statementFee     Decimal   @default(0) @db.Decimal(8, 2)
+  batchFee         Decimal   @default(0) @db.Decimal(8, 2)
+  chargebackFee    Decimal   @default(0) @db.Decimal(8, 2)
+  // FLAT / MEMBERSHIP blend and TIERED buckets. Without these a Square-style
+  // flat quote or a qualified/mid/other statement cannot be represented at all.
+  flatRatePercent     Decimal? @db.Decimal(6, 3)
+  flatPerTransaction  Decimal? @db.Decimal(8, 4)
+  qualifiedRatePercent Decimal? @db.Decimal(6, 3)
+  midRatePercent       Decimal? @db.Decimal(6, 3)
+  otherRatePercent     Decimal? @db.Decimal(6, 3)
+  currency         String    @default("USD")
+  acquirerCode     String?   // which acquirer this plan is priced against
+  volumeTiers      Json?     // [{ upTo: number, markupBps: number }] auto-discount ladder
+  version          Int       @default(1)
+  status           String    @default("ACTIVE") // DRAFT, ACTIVE, SUPERSEDED, CANCELLED
+  effectiveFrom    DateTime  @default(now())
+  effectiveTo      DateTime?
+  acknowledgedAt   DateTime? // merchant accepted these terms (price-lock evidence)
+  acknowledgedBy   String?
+  notes            String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([organizationId, status, effectiveFrom])
+  @@map("processing_plans")
+}
+
+// The per-transaction cost decomposition a wholesale statement shows: what the
+// network took, what the issuer took, what the acquirer took, what we took.
+model CardCostLine {
+  id              String   @id @default(uuid())
+  organizationId  String
+  paymentId       String
+  planId          String?
+  cardBrand       String? // VISA, MASTERCARD, AMEX, DISCOVER, JCB, DINERS, UNIONPAY
+  cardType        String? // CREDIT | DEBIT | PREPAID | COMMERCIAL
+  regulated       Boolean  @default(false) // Regulated (>=10bn issuer) => capped interchange
+  level           Int      @default(1) // 1 | 2 | 3 — richer data qualifies lower rates
+  interchange     Decimal  @default(0) @db.Decimal(10, 4)
+  scheme          Decimal  @default(0) @db.Decimal(10, 4) // network/assessment fees
+  acquirerFee     Decimal  @default(0) @db.Decimal(10, 4)
+  platformFee     Decimal  @default(0) @db.Decimal(10, 4)
+  surcharge       Decimal  @default(0) @db.Decimal(10, 2) // amount recovered from the cardholder
+  cashDiscount    Decimal  @default(0) @db.Decimal(10, 2) // amount surrendered for a cash sale
+  totalCost       Decimal  @default(0) @db.Decimal(10, 2)
+  effectiveBps    Float    @default(0) // total cost per 10,000 of gross
+  estimated       Boolean  @default(true) // modelled vs. taken from an imported statement
+  currency        String   @default("USD")
+  createdAt       DateTime @default(now())
+
+  @@unique([paymentId])
+  @@index([organizationId, createdAt])
+  @@index([organizationId, cardBrand])
+  @@map("card_cost_lines")
+}
+
+// Card-present / card-on-file evidence the networks require on the merchant
+// copy and a dispute response needs: brand, masked PAN, entry mode, approval
+// code, terminal and descriptor. One row per card-routed payment.
+model CardChargeDetail {
+  id                 String   @id @default(uuid())
+  organizationId     String
+  paymentId          String
+  cardBrand          String?
+  cardLast4          String? // never the PAN; four digits only
+  cardFunding        String? // CREDIT | DEBIT | PREPAID
+  expiryMonth        Int?
+  expiryYear         Int?
+  entryMode          String? // CONTACTLESS | CHIP | SWIPE | MANUAL | FEDERATED_TOKEN
+  authCode           String? // issuer approval code
+  aid                String? // EMV application identifier (AID/label)
+  applicationCryptogram String? // EMV TC — proves the chip was read; dispute-grade evidence
+  tvr                String? // template verification results
+  acquirerRef        String? // ARN / acquirer reference number
+  mid                String? // merchant id at the acquirer
+  terminalId         String? // fleet serial that took the card
+  statementDescriptor String?
+  cvvResult          String? // MATCH | NO_MATCH | NOT_CHECKED
+  avsResult          String? // street/postal match codes
+  threeDSResult      String? // SUCCESS | ATTEMPTED | FAIL | NOT_REQUIRED
+  liabilityShift     Boolean  @default(false) // 3DS shifted chargeback liability
+  networkToken       Boolean  @default(false)
+  accountUpdaterSeq  String?  // card-updater batch reference
+  level              Int      @default(1)
+  provider           String? // stripe | adyen | simulator: which connector issued this evidence
+  capturedAt         DateTime? // capture instant; the slip prints it as the approval date
+  createdAt          DateTime @default(now())
+
+  @@unique([paymentId])
+  @@index([organizationId, createdAt])
+  @@map("card_charge_details")
+}
+
+// Level 2 / Level 3 business-to-business fields. Interchange drops when the
+// transaction carries tax, customer and line-item detail, so the payload is
+// built and validated here and echoed onto the acquirer request.
+model LevelSubmission {
+  id             String    @id @default(uuid())
+  organizationId String
+  paymentId      String
+  level          Int // 2 | 3
+  payload        Json // the exact fields sent: taxId, customerCode, invoiceNumber, lines[]
+  lineCount      Int       @default(0)
+  freightAmount  Decimal   @default(0) @db.Decimal(10, 2)
+  dutyAmount     Decimal   @default(0) @db.Decimal(10, 2)
+  taxAmount      Decimal   @default(0) @db.Decimal(10, 2)
+  shippingAmount Decimal   @default(0) @db.Decimal(10, 2)
+  destinationZip String?
+  originZip      String?
+  summaryCommodityCode String?
+  qualifiable    Boolean   @default(false)
+  savingsBps     Float     @default(0) // modelled interchange reduction from sending it
+  submittedAt    DateTime  @default(now())
+  acceptedAt     DateTime?
+  provider       String?
+  providerRef    String?
+  rejection      String?
+
+  @@index([organizationId, paymentId])
+  @@map("level_submissions")
+}
+
+// Tokenised card kept on file. We store the PROVIDER token and a display
+// fragment only — never a PAN — so PCI scope stays SAQ-A/SAQ-A-EP.
+model CardMethod {
+  id                    String    @id @default(uuid())
+  organizationId        String
+  customerId            String?
+  provider              String    @default("stripe") // stripe | adyen
+  providerCustomerId    String? // cus_... / shopperReference
+  providerToken         String // pm_... / recurring detail reference
+  displayBrand          String?
+  last4                 String?
+  expiryMonth           Int?
+  expiryYear            Int?
+  funding               String? // CREDIT | DEBIT | PREPAID
+  networkTokenised      Boolean   @default(false)
+  cardholderName        String?
+  billingCountry        String?
+  status                String    @default("ACTIVE") // ACTIVE, DETACHED, EXPIRED, SUSPECT
+  isDefault             Boolean   @default(false)
+  consentSource         String? // CIT_FIRST | MIGRATED | SUBSCRIPTION_SIGNUP
+  addedAt               DateTime  @default(now())
+  lastUsedAt            DateTime?
+  expiryNotifiedAt      DateTime?
+
+  @@unique([provider, providerToken])
+  @@index([organizationId, status])
+  @@index([customerId])
+  @@map("card_methods")
+}
+
+// The mandate that makes a merchant-initiated (recurring) charge legal. CIT
+// captures consent; every MIT must point at one, or the charge is a violation
+// of the network rules regardless of whether the issuer approves it.
+model PaymentMandate {
+  id               String    @id @default(uuid())
+  organizationId   String
+  cardMethodId     String
+  customerId       String?
+  type             String // RECURRING | UNSPECIFIED | UNACCOUNTPROMISSORY
+  interval         String? // DAY | WEEK | MONTH | QUARTER | YEAR | ADHOC
+  amountCap        Decimal?  @db.Decimal(10, 2)
+  firstAmount      Decimal?  @db.Decimal(10, 2)
+  notificationDays Int?      @default(3) // advance-notice window before a renewal
+  consentText      String
+  consentAt        DateTime  @default(now())
+  consentIp        String?
+  consentChannel   String? // WEB | IN_STORE | PHONE | API
+  mandateReference String?
+  status           String    @default("ACTIVE") // ACTIVE, REVOKED, EXPIRED
+  revokedAt        DateTime?
+  revokeReason     String?
+
+  @@index([organizationId, status])
+  @@index([cardMethodId])
+  @@map("payment_mandates")
+}
+
+// Surcharge / cash-discount / dual-pricing programs. The rate, the brand and
+// jurisdiction gates, and the exact disclosure text are all recorded so a
+// program can be audited after the fact against what was actually shown.
+model FeeProgram {
+  id                 String    @id @default(uuid())
+  organizationId     String
+  kind               String // SURCHARGE | CASH_DISCOUNT | DUAL_PRICING
+  percent            Float     @default(0)
+  capPercent         Float     @default(3)
+  fixedAmount        Decimal   @default(0) @db.Decimal(8, 2)
+  appliesToBrands    String[] // which card brands carry the fee
+  excludesFunding    String[] // e.g. ["DEBIT"] — surcharging debit is prohibited
+  blockedRegions     String[] // states/countries where the program is not permitted
+  requiresDisclosure Boolean   @default(true)
+  disclosureText     String
+  receiptLabel       String
+  defaultCashPrice   Boolean   @default(false) // dual pricing: posted price is the cash price
+  status             String    @default("ACTIVE") // ACTIVE | PAUSED
+  effectiveFrom      DateTime  @default(now())
+  effectiveTo        DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([organizationId, kind, status])
+  @@map("fee_programs")
+}
+
+// Dispute representment: the evidence packet, the network deadline and the
+// cascade of outcomes. A lost dispute that was never answered is money given
+// away, so the case carries its own lifecycle separate from the bare record.
+model DisputeCase {
+  id                String    @id @default(uuid())
+  organizationId    String
+  disputeId         String? // the legacy lightweight record, when one exists
+  paymentId         String
+  network           String? // VISA | MASTERCARD | AMEX | DISCOVER
+  caseNumber        String?
+  reasonCode        String?
+  reasonLabel       String?
+  category          String? // FRAUD | AUTHORIZATION | PROCESSING_ERROR | CONSUMER
+  amount            Decimal   @db.Decimal(10, 2)
+  currency          String    @default("USD")
+  fee               Decimal   @default(0) @db.Decimal(8, 2)
+  stage             String    @default("OPEN") // OPEN, EVIDENCE_DRAFT, SUBMITTED, RESUBMITTED, WON, LOST, ACCEPTED, EXPIRED
+  openedAt          DateTime  @default(now())
+  respondBy         DateTime? // network deadline — missing it is an automatic loss
+  submittedAt       DateTime?
+  resolvedAt        DateTime?
+  autoResolved      Boolean   @default(false) // RDR / pre-dispute closure
+  evidenceCount     Int       @default(0)
+  coveragePercent   Float     @default(0) // how much of the recommended packet is present
+  representments    Int       @default(0)
+  outcomeNote       String?
+  liabilityShifted  Boolean   @default(false) // 3DS / token meant the issuer ate it
+  metadata          Json?
+  updatedAt         DateTime  @updatedAt
+
+  @@index([organizationId, stage])
+  @@index([respondBy])
+  @@map("dispute_cases")
+}
+
+model DisputeEvidence {
+  id           String   @id @default(uuid())
+  organizationId String
+  caseId       String
+  kind         String // RECEIPT | DELIVERY_PROOF | SIGNATURE | INVOICE | TERM_SHEET | IP_DEVICE | CUSTOMER_HISTORY | AVS_CVV | REFUND_PROOF | CORRECTION
+  title        String
+  detail       String?
+  payload      Json?
+  fileRef      String? // media asset id / url
+  included     Boolean  @default(true)
+  submittedAt  DateTime?
+  createdAt    DateTime @default(now())
+
+  @@index([caseId])
+  @@map("dispute_evidence")
+}
+
+// Pre-dispute alerts (Ethoca / Verifi / RDR style) arrive BEFORE a chargeback
+// exists. Responding under a merchant-set threshold is cheaper than fighting
+// one, so the alert is its own record with its own clock.
+model PreDisputeAlert {
+  id               String    @id @default(uuid())
+  organizationId   String
+  provider         String // ETHOCA | VERIFI_RDR | VERIFI_ALERTS | ACQUIRER_RDR
+  networkRef       String?
+  providerRef      String?
+  paymentId        String?
+  acquirerRef      String? // ARN lookup
+  cardToken        String?
+  last4            String?
+  amount           Decimal   @db.Decimal(10, 2)
+  currency         String    @default("USD")
+  alertType        String // RETRIEVAL | COMPLIANCE_REQUEST | RDR_FRAUD | RDR_NON_FRAUD | PRE_COMPLIANCE
+  severity         String    @default("STANDARD")
+  receivedAt       DateTime  @default(now())
+  respondBy        DateTime?
+  autoRefundEligible Boolean @default(false)
+  action           String    @default("NONE") // NONE | REFUND | CANCEL_SUBSCRIPTION | REPRESENT | ACCEPT
+  status           String    @default("OPEN") // OPEN, ACTIONED, EXPIRED, CLOSED, DUPLICATE
+  refundedPaymentId String?
+  resolvedAt       DateTime?
+  rawPayload       Json?
+
+  @@unique([provider, networkRef])
+  @@index([organizationId, status])
+  @@index([respondBy])
+  @@map("pre_dispute_alerts")
+}
+
+// Where the money lands, and when. Standard / next-day / instant per
+// destination, each with its own fee — plus the rolling reserve a riskier
+// merchant is placed on.
+model PayoutDestination {
+  id               String   @id @default(uuid())
+  organizationId   String
+  label            String
+  country          String   @default("US")
+  currency         String   @default("USD")
+  identifierKind   String   @default("ROUTING_ACCOUNT") // ROUTING_ACCOUNT | IBAN | SORT_CODE_ACCOUNT | BSB_ACCOUNT | IFSC_ACCOUNT | CLABE | NUBAN
+  identifier       String   // normalised via paymentRails validators; never a PAN
+  bankName         String?
+  isDefault        Boolean  @default(false)
+  supportsInstant  Boolean  @default(false)
+  instantFeePercent Float   @default(1.5)
+  instantFeeFixed  Decimal  @default(0) @db.Decimal(8, 2)
+  verified         Boolean  @default(false)
+  verifiedAt       DateTime?
+  status           String   @default("ACTIVE") // ACTIVE | PENDING_VERIFICATION | DISABLED
+  createdAt        DateTime @default(now())
+
+  @@index([organizationId, status])
+  @@map("payout_destinations")
+}
+
+model PayoutPolicy {
+  id                  String    @id @default(uuid())
+  organizationId      String    @unique
+  frequency           String    @default("DAILY") // DAILY | WEEKLY | BIWEEKLY | MANUAL
+  weekday             Int?      @default(1) // 0-6 for WEEKLY/BIWEEKLY
+  cutoffTime          String    @default("23:59") // local HH:mm; batches after it roll over
+  cutoffTimezone      String    @default("UTC")
+  destinationId       String?
+  instantEnabled      Boolean   @default(false)
+  instantFeePercent   Float     @default(1.5)
+  instantFeeFixed     Decimal   @default(0) @db.Decimal(8, 2)
+  nextDayEnabled      Boolean   @default(false)
+  nextDayFeePercent   Float     @default(0.5)
+  minimumAmount       Decimal   @default(0) @db.Decimal(12, 2)
+  reservePercent      Float     @default(0) // rolling reserve withheld from each payout
+  reserveDays         Int       @default(0)
+  reserveCap          Decimal?  @db.Decimal(12, 2)
+  holidayCalendar     Json?     // [{ date, label }] merchant-declared non-business days
+  failedRetryDays     Json?     // retry ladder, e.g. [1,2,4]; defaults in code
+  status              String    @default("ACTIVE")
+  updatedAt           DateTime  @updatedAt
+
+  @@map("payout_policies")
+}
+
+// One withheld slice of one payout, with the date it becomes payable. A
+// reserve that never releases is a float the acquirer took for nothing, so
+// each hold is individually tracked and the job sweeps it.
+model ReserveHold {
+  id             String    @id @default(uuid())
+  organizationId String
+  payoutId       String?
+  settlementId   String?
+  amount         Decimal   @db.Decimal(12, 2)
+  currency       String    @default("USD")
+  reason         String    @default("ROLLING_RESERVE") // ROLLING_RESERVE | CHARGEBACK_ESCALATION | NEW_MERCHANT
+  heldAt         DateTime  @default(now())
+  releaseAt      DateTime
+  status         String    @default("HELD") // HELD | RELEASED | APPLIED
+  releasedAt     DateTime?
+  appliedTo      String? // chargeback/dispute id when it was clawed back
+
+  @@index([organizationId, status, releaseAt])
+  @@map("reserve_holds")
+}
+
+// Global acquirer catalogue (which rails exist and what they cost) plus the
+// tenant's routing intent. Live connectors are the ones with a code path in
+// paymentProvider.ts; the rest are documented availability, nothing more.
+model AcquirerCatalog {
+  id              String   @id @default(uuid())
+  code            String   @unique // STRIPE, ADYEN, WORLDPAY, ELAVON, CHECKOUT, NUVEI, AUTHORIZE_NET
+  name            String
+  connector       String   @default("none") // stripe | adyen | none (directory entry)
+  countries       String[]
+  cardBrands      String[]
+  supports        String[] // ECOMMERCE | CARD_PRESENT | LEVEL3 | ACH | DCC | VAULT | INSTALLMENTS
+  markupBps       Float    @default(0) // indicative wholesale markup
+  settledInDays   Int      @default(2)
+  riskTiers       String[] // LOW | MEDIUM | HIGH — which merchant tiers it will take
+  monthlyMinimum  Decimal?  @db.Decimal(10, 2)
+  status          String    @default("AVAILABLE")
+  @@map("acquirer_catalog")
+}
+
+model AcquirerRoute {
+  id             String    @id @default(uuid())
+  organizationId String
+  acquirerCode   String
+  priority       Int       @default(1) // lowest wins; ties break on cost
+  enabled        Boolean   @default(true)
+  weight         Int       @default(100) // split-testing / volume distribution
+  mccAllow       String[]  // empty = all
+  brandAllow     String[]  // empty = all
+  countryAllow   String[]  // empty = all
+  monthlyVolumeCap Decimal? @db.Decimal(14, 2)
+  markupBpsOverride Float?  // negotiated markup beating the catalogue figure
+  healthStatus   String    @default("HEALTHY") // HEALTHY | DEGRADED | DOWN
+  consecutiveFailures Int  @default(0)
+  lastError      String?
+  lastProbedAt   DateTime?
+  failedOverAt   DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([organizationId, acquirerCode])
+  @@index([organizationId, enabled, priority])
+  @@map("acquirer_routes")
+}
+
+// Merchant onboarding: know-your-business underwriting that decides whether an
+// acquirer will take the merchant at all, and on what terms.
+model MerchantApplication {
+  id                String    @id @default(uuid())
+  organizationId    String
+  reference         String    @unique
+  legalName         String
+  tradingName       String?
+  entityType        String    @default("LLC") // SOLE_PROPRIETORSHIP | PARTNERSHIP | LLC | CORPORATION | NGO | GOVERNMENT
+  country           String
+  taxId             String    // EIN / VAT / RC number
+  registrationNumber String?
+  mcc               String    // ISO 18245 category code
+  mccName           String?
+  vertical          String?
+  description       String?   // what the business actually sells, in its own words
+  websiteUrl        String?   // checked by the acquirer; drives CNP risk
+  processingHistory Json?     // { months, chargebackRate, volume, priorDecline }
+  documents         Json?     // ["ARTICLES_INCORPORATION", ...] what has been uploaded
+  estimatedMonthlyVolume Decimal @default(0) @db.Decimal(14, 2)
+  averageTicket     Decimal   @default(0) @db.Decimal(10, 2)
+  ticketMax         Decimal   @default(0) @db.Decimal(10, 2)
+  onlineSharePercent Float    @default(0)
+  cardNotPresentPercent Float @default(0)
+  establishedMonths Int       @default(0)
+  beneficialOwners  Json?     // [{ name, role, ownershipPercent, dob, country, idType, idNumberMasked }]
+  principals        Json?     // [{ name, title, ssnLast4, homeCountry }]
+  bankAccount       String?
+  riskTier          String?   @default("LOW") // LOW | MEDIUM | HIGH | PROHIBITED
+  score             Int?      @default(0)
+  declineReasons    String[]
+  status            String    @default("DRAFT") // DRAFT | SUBMITTED | UNDER_REVIEW | CHANGES_REQUESTED | APPROVED | DECLINED
+  submittedAt       DateTime?
+  decidedAt         DateTime?
+  decidedBy         String?
+  decisionNote      String?
+  mid               String?   // issued on approval
+  acquirerCode      String?
+  assignedPlanId    String?
+  // Per-tenant pre-dispute webhook secret (AES-256-GCM via services/crypto).
+  // When set it overrides the global PREDISPUTE_WEBHOOK_SECRET for alerts
+  // attributed to this merchant, so one leaked tenant secret cannot forge
+  // another tenant's alerts. Null means "fall back to the env secret".
+  preDisputeSecretEncrypted String?
+  terms             Json?     // underwriting terms issued with the decision (reserve, cap, monitoring)
+  screening         Json?     // { sanctions, pep, adverseMedia } verdicts + source + asOf
+  recheckDueAt      DateTime? // periodic KYB refresh
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([organizationId, status])
+  @@index([riskTier])
+  @@map("merchant_applications")
+}
+
+// Terminal hardware: what exists, what the merchant owns, and what is on
+// exchange. Fleet truth is what makes "the reader at lane 4 is offline" a
+// queryable statement instead of a phone call.
+model TerminalModel {
+  id              String   @id @default(uuid())
+  code            String   @unique
+  vendor          String   // VERIFONE, PAX, INGENICO, BBPOS, NEWLAND, CLOVER, DEJAVOO
+  name            String
+  formFactor      String   @default("SMART_TERMINAL") // PIN_PAD | SMART_TERMINAL | MOBILE_READER | SOFTSPACE | STATION
+  connectivity    String[] // WIFI, ETHERNET, CELLULAR, BLUETOOTH, USB
+  os              String?
+  contactless     Boolean  @default(true)
+  pinPad          Boolean  @default(true)
+  checkedBalance  Boolean  @default(false)
+  p2pe            Boolean  @default(true) // PCI PTS / P2PE approved
+  ptsVersion      String?  // e.g. "PTS 6.x"
+  serialFormat    String?  // regex the serial must satisfy
+  msrp            Decimal?  @db.Decimal(10, 2)
+  monthlyLease    Decimal?  @db.Decimal(8, 2)
+  warrantyMonths  Int       @default(12)
+  supportedAcquirers String[]
+  documentationUrl String?
+  status          String   @default("ORDERABLE")
+
+  @@map("terminal_models")
+}
+
+model TerminalUnit {
+  id             String    @id @default(uuid())
+  organizationId String
+  modelCode      String
+  serial         String    @unique
+  assetTag       String?
+  firmware       String?
+  publicKeyRef   String?   // key-injection (PGP/DUKPT) ceremony reference
+  locationId     String?
+  registerId     String?
+  readerId       String?   // linked live reader (terminal_readers)
+  status         String    @default("IN_STOCK") // IN_STOCK | ASSIGNED | ACTIVE | OFFLINE | FAULT | RMA | RETIRED | LOST
+  provisionedAt  DateTime?
+  activatedAt    DateTime?
+  lastSeenAt     DateTime?
+  batteryPercent Int?
+  warrantyEndsAt DateTime?
+  leased         Boolean   @default(false)
+  monthlyFee     Decimal   @default(0) @db.Decimal(8, 2)
+  notes          String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([organizationId, status])
+  @@index([modelCode])
+  @@map("terminal_units")
+}
+
+model RmaCase {
+  id               String    @id @default(uuid())
+  organizationId   String
+  unitId           String
+  caseNumber       String    @unique
+  reason           String // NO_POWER | READER_FAULT | BATTERY | SCREEN | NETWORK | DAMAGE | SUSPECTED_TAMPER
+  symptom          String?
+  status           String    @default("OPEN") // OPEN | APPROVED | SHIPPED | RECEIVED | RESOLVED | DENIED | REPLACED
+  openedAt         DateTime  @default(now())
+  shipBy           DateTime?
+  receivedAt       DateTime?
+  resolvedAt       DateTime?
+  replacementSerial String?
+  replacementUnitId String?
+  advanceExchange  Boolean   @default(false)
+  chargeable       Boolean   @default(false)
+  fee              Decimal   @default(0) @db.Decimal(8, 2)
+  disposition      String?   // REPAIRED | REPLACED | REFUNDED | NO_FAULT_FOUND | TERMINATED
+  notes            String?
+  updatedAt        DateTime  @updatedAt
+
+  @@index([organizationId, status])
+  @@map("rma_cases")
+}
+
+// Distribution: an ISO/agent book of merchants earning a residual, and the
+// marketplace ISVs earning a revenue share. Both are accrual ledgers so a
+// payout is always backed by the arithmetic that produced it.
+model ChannelPartner {
+  id                String    @id @default(uuid())
+  organizationId    String?   // null = platform-level partner
+  name              String
+  kind              String    @default("ISO") // ISO | REFERRAL | RESELLER | ISV
+  externalRef       String?   @unique
+  contactEmail      String?
+  residualBps       Float     @default(0) // share of platform fee on referred merchants
+  tierTable         Json?     // [{ minVolume, bps }] escalating residual
+  revenueSharePercent Float   @default(0) // marketplace app revenue share to the ISV
+  // Per-partner overrides of the env-global policy: an ISO on a bespoke clawback
+  // deal has a different chargeback deduction and reserve than the platform
+  // default. Null means "inherit PARTNER_CHARGEBACK_FEE / PARTNER_RESERVE_PERCENT".
+  chargebackFee     Decimal?  @db.Decimal(8, 2)
+  reservePercent    Float?
+  paymentTerms      String    @default("MONTHLY") // MONTHLY | QUARTERLY | ON_THRESHOLD
+  payoutThreshold   Decimal   @default(0) @db.Decimal(12, 2)
+  parentId          String?   // sub-agent relationship
+  status            String    @default("ACTIVE") // ACTIVE | PAUSED | TERMINATED
+  effectiveFrom     DateTime  @default(now())
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([kind, status])
+  @@map("channel_partners")
+}
+
+model PartnerMerchant {
+  id             String   @id @default(uuid())
+  partnerId      String
+  organizationId String
+  source         String   @default("REFERRAL") // REFERRAL | TRANSFER | MARKETPLACE
+  assignedAt     DateTime @default(now())
+  volumeBasis    Boolean  @default(true) // does this merchant generate residuals
+  @@unique([partnerId, organizationId])
+  @@index([organizationId])
+  @@map("partner_merchants")
+}
+
+model ResidualAccrual {
+  id             String    @id @default(uuid())
+  partnerId      String
+  period         String    // YYYY-MM
+  organizationIds String[] // which merchants contributed (JSON for portability)
+  volume         Decimal   @default(0) @db.Decimal(14, 2)
+  qualifiedVolume Decimal  @default(0) @db.Decimal(14, 2)
+  bps            Float     @default(0)
+  gross          Decimal   @default(0) @db.Decimal(12, 2)
+  chargebackDeductions Decimal @default(0) @db.Decimal(12, 2)
+  reserveHeld    Decimal   @default(0) @db.Decimal(12, 2)
+  net            Decimal   @default(0) @db.Decimal(12, 2)
+  currency       String    @default("USD")
+  status         String    @default("CALCULATED") // CALCULATED | APPROVED | PAID | DISPUTED
+  approvedAt     DateTime?
+  paidAt         DateTime?
+  paymentRef     String?
+  createdAt      DateTime  @default(now())
+
+  @@unique([partnerId, period])
+  @@index([status, period])
+  @@map("residual_accruals")
+}
+
+model IsvRevenueEvent {
+  id             String   @id @default(uuid())
+  partnerId      String?
+  appCode        String
+  organizationId String
+  period         String   // YYYY-MM
+  grossAmount    Decimal  @db.Decimal(12, 2)
+  sharePercent   Float    @default(0)
+  netAmount      Decimal  @db.Decimal(12, 2)
+  kind           String   @default("SUBSCRIPTION") // SUBSCRIPTION | USAGE | ONE_TIME
+  currency       String   @default("USD")
+  occurredAt     DateTime @default(now())
+  settledAccrualId String?
+
+  @@index([appCode, period])
+  @@index([partnerId, period])
+  @@map("isv_revenue_events")
+}
+
+// ─── RESTRICTED-TENDER POLICY ─────────────────────────────────────
+// Cash back, cheque acceptance and which benefit programs a register may offer
+// are per-merchant settings with real money attached: a $400 cash-back limit on a
+// $200 card is a decline, and accepting a guaranteed item past the limit is the
+// merchant's loss. Stored rather than hard-coded so the rules the counter follows
+// are the rules the owner signed off on.
+model TenderPolicy {
+  id             String   @id @default(uuid())
+  organizationId String   @unique
+  // CashBackConfig overrides (services/tenderRules.ts); null = code defaults.
+  cashBack       Json?
+  // CheckAcceptanceConfig overrides: mode, guarantee limit, ID requirement.
+  check          Json?
+  // Tender kinds this merchant is allowed to offer at the counter. An empty
+  // list means everything the platform supports is available.
+  enabledTenders String[]
+  // Benefit programs that require the item-level eligibility check before the
+  // tender is accepted (SNAP/WIC/FSA/HSA).
+  requireEligibility Boolean @default(true)
+  updatedAt      DateTime @updatedAt
+
+  @@map("tender_policies")
 }

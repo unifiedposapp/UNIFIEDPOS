@@ -4,11 +4,14 @@ import { defineConfig } from 'vitest/config';
 // `src/`) so they are excluded from the production `tsc` build.
 export default defineConfig({
   test: {
-    include: ['packages/*/test/**/*.test.ts'],
+    include: ['packages/*/test/**/*.test.{ts,tsx}'],
     environment: 'node',
     globals: false,
     // The pure-function suites need no database; keep them fast and isolated.
     testTimeout: 10000,
+    // Component / accessibility suites opt into jsdom with a
+    // `// @vitest-environment jsdom` docblock; the default stays `node` so the
+    // large pure-function surface keeps running without a DOM.
     // Some pure modules (fraud.ts, scheduler.ts) live in files that also import
     // the Prisma client, which constructs a PrismaClient at module load and
     // requires a datasource URL to be present. Provide a dummy fallback so those
@@ -43,12 +46,27 @@ export default defineConfig({
         'packages/server/src/data/taxProfiles.ts',
         'packages/server/src/data/complianceProfiles.ts',
         'packages/server/src/services/regionalGateways.ts',
+        // Reliability and abuse-defense path: the arithmetic the published SLA
+        // is measured against, and the telemetry that feeds it.
+        'packages/server/src/services/slo.ts',
+        'packages/server/src/services/sloPipeline.ts',
+        'packages/server/src/services/observability.ts',
+        'packages/server/src/services/ipRanges.ts',
+        'packages/server/src/services/ipAnomaly.ts',
+        'packages/server/src/services/adaptiveRate.ts',
+        'packages/server/src/services/ipTelemetry.ts',
+        // Inventory availability engine: the pure stock→sellability decision.
+        'packages/server/src/services/inventoryAvailability.ts',
+        'packages/web/src/api/rateControl.ts',
       ],
+      // Levels sit just under the measured report (93.1 / 82.1 / 94.7 / 95.1) so
+      // the gate fails on a coverage regression in the SLA-measurement path rather
+      // than only on a wholesale deletion of its tests.
       thresholds: {
-        statements: 70,
-        branches: 60,
-        functions: 70,
-        lines: 70,
+        statements: 88,
+        branches: 77,
+        functions: 90,
+        lines: 90,
       },
     },
   },

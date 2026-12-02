@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api } from '../api/client';
+import { formatAmount } from '../data/currencies';
 import { CreditCard, Lock, CheckCircle2, AlertCircle } from 'lucide-react';
 
 // Public, unauthenticated checkout for a §9 payment link. Reached by scanning or
@@ -78,7 +79,7 @@ export default function PayLinkPage() {
               <div className="text-center">
                 <div className="text-sm text-gray-500">{link.description || 'Amount due'}</div>
                 <div className="text-4xl font-bold text-ink-900 mt-1">
-                  {Number(link.amount).toFixed(2)} <span className="text-lg text-gray-500">{link.currency}</span>
+                  {formatAmount(link.amount, link.currency)} <span className="text-lg text-gray-500">{link.currency}</span>
                 </div>
                 {link.simulator && (
                   <div className="mt-2 text-xs text-amber-600 bg-amber-50 border border-amber-200 rounded px-2 py-1 inline-block">
@@ -104,7 +105,7 @@ export default function PayLinkPage() {
 
               <button onClick={pay} disabled={state === 'paying'}
                 className="w-full bg-ink-900 text-white py-3 rounded-lg font-medium hover:bg-ink-800 disabled:opacity-50 flex items-center justify-center gap-2">
-                <Lock size={16} /> {state === 'paying' ? 'Processing…' : `Pay ${Number(link.amount).toFixed(2)} ${link.currency}`}
+                <Lock size={16} /> {state === 'paying' ? 'Processing…' : `Pay ${formatAmount(link.amount, link.currency)} ${link.currency}`}
               </button>
               <p className="text-center text-xs text-gray-400">Payments are processed securely by {link.provider || 'the payment provider'}.</p>
             </>

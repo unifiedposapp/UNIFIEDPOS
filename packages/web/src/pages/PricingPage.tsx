@@ -401,6 +401,14 @@ export default function PricingPage() {
       <p className="text-xs text-gray-400 text-center">
         Trials are managed by the recurring-billing engine and convert to paid automatically at the trial end date unless cancelled.
       </p>
+      <p className="text-xs text-gray-400 text-center max-w-2xl mx-auto">
+        The Enterprise uptime commitment quoted above is measured, not assumed &mdash; see the{' '}
+        <Link to="/legal/sla" className="text-blue-600 hover:underline">Service Level Agreement</Link>{' '}
+        for the availability target, error budget and service-credit tiers, and the{' '}
+        <Link to="/legal/msa" className="text-blue-600 hover:underline">Master Service Agreement</Link>{' '}
+        for the contract it sits within. Live figures are on the{' '}
+        <Link to="/system" className="text-blue-600 hover:underline">System &amp; Observability</Link> page.
+      </p>
     </div>
   );
 }

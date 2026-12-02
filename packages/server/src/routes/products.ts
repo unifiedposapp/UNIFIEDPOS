@@ -6,6 +6,7 @@ import { validateRequest, handleError, HttpError } from '../middleware/error.js'
 import { buildLabel, scannedCodeCandidates } from '../services/barcodes.js';
 import { round2 } from '../services/moneyMath.js';
 import { UOMS, decodeScaleBarcode, formatQuantity, isUom, normalizeQuantity } from '../services/units.js';
+import { isStockTracked } from '../services/inventoryAvailability.js';
 
 const router = Router();
 
@@ -41,6 +42,8 @@ router.get('/', authMiddleware, async (req: AuthRequest, res: Response) => {
     if (categoryId) where.categoryId = String(categoryId);
     if (type) where.type = String(type);
     if (isActive !== undefined) where.isActive = isActive === 'true';
+    // Selling surfaces pass availableOnly to drop out-of-stock items from the grid.
+    if (String(req.query.availableOnly ?? '') === 'true') where.availableForSale = true;
     
     const products = await prisma.product.findMany({
       where,
@@ -184,11 +187,13 @@ router.get('/scan/:code', authMiddleware, async (req: AuthRequest, res: Response
       include: { inventory: { select: { quantity: true, reserved: true } }, category: { select: { name: true } } },
     });
     if (!product) return res.status(404).json({ success: false, message: 'No product carries that code' });
+    const stock = product.inventory.reduce((s, i) => s + i.quantity - i.reserved, 0);
     res.json({
       success: true,
       data: {
         ...product,
-        stock: product.inventory.reduce((s, i) => s + i.quantity - i.reserved, 0),
+        stock,
+        inStock: !isStockTracked(product.type, product.trackInventory) || stock > 0,
       },
     });
   } catch (error) {
@@ -209,11 +214,13 @@ router.get('/plu/:plu', authMiddleware, async (req: AuthRequest, res: Response) 
     if (!product) return res.status(404).json({ success: false, message: `No product is assigned PLU ${plu}` });
 
     const uom = isUom(product.unitOfMeasure) ? product.unitOfMeasure : 'EACH';
+    const pluStock = product.inventory.reduce((s, i) => s + Number(i.quantity) - Number(i.reserved), 0);
     res.json({
       success: true,
       data: {
         ...product,
-        stock: product.inventory.reduce((s, i) => s + Number(i.quantity) - Number(i.reserved), 0),
+        stock: pluStock,
+        inStock: !isStockTracked(product.type, product.trackInventory) || pluStock > 0,
         uom,
         weighed: Boolean(product.isWeighed),
         // The keypad must know whether to ask for a decimal amount.

@@ -25,7 +25,9 @@ export function validateRequest(schema: z.ZodSchema) {
         res.status(400).json({
           success: false,
           error: 'Validation failed',
-          details: error.errors.map((e) => ({
+          // Zod 4 renamed `errors` to `issues`; the payload shape clients receive
+          // (field + message pairs) is intentionally unchanged.
+          details: error.issues.map((e) => ({
             field: e.path.join('.'),
             message: e.message,
           })),
@@ -41,7 +43,7 @@ export function handleError(error: unknown, res: Response): void {
   console.error('Server error:', error);
 
   if (error instanceof z.ZodError) {
-    res.status(400).json({ success: false, error: 'Validation error', details: error.errors });
+    res.status(400).json({ success: false, error: 'Validation error', details: error.issues });
     return;
   }
 

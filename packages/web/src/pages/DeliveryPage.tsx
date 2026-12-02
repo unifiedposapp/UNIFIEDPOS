@@ -16,6 +16,7 @@ import {
   Globe2,
   AlertTriangle,
 } from 'lucide-react';
+import PasswordField from '../components/PasswordField';
 
 // ─── Delivery channels ──────────────────────────────────────────────────────
 // One place to wire the shop to a courier network and then watch orders move.
@@ -279,10 +280,10 @@ export default function DeliveryPage() {
               <input value={draft.statusUrlTemplate} onChange={(e) => setDraft({ ...draft, statusUrlTemplate: e.target.value })} placeholder="https://api.partner.com/v1/jobs/{id}" className={inputCls} />
             </Field>
             <Field label={connections.find((c) => c.provider === draft.provider)?.hasApiKey ? 'API key (stored — leave blank to keep)' : 'API key'}>
-              <input value={draft.apiKey} onChange={(e) => setDraft({ ...draft, apiKey: e.target.value })} type="password" autoComplete="off" placeholder={draft.apiKey ? '••••••' : 'optional'} className={inputCls} />
+              <PasswordField value={draft.apiKey} onChange={(e) => setDraft({ ...draft, apiKey: e.target.value })} autoComplete="off" showLabel="Show key" hideLabel="Hide key" placeholder={draft.apiKey ? '••••••' : 'optional'} className={inputCls} />
             </Field>
             <Field label={connections.find((c) => c.provider === draft.provider)?.hasWebhookSecret ? 'Webhook secret (stored — leave blank to keep)' : 'Webhook signing secret'}>
-              <input value={draft.webhookSecret} onChange={(e) => setDraft({ ...draft, webhookSecret: e.target.value })} type="password" autoComplete="off" placeholder={draft.webhookSecret ? '••••••' : 'shared secret for HMAC verification'} className={inputCls} />
+              <PasswordField value={draft.webhookSecret} onChange={(e) => setDraft({ ...draft, webhookSecret: e.target.value })} autoComplete="off" showLabel="Show secret" hideLabel="Hide secret" placeholder={draft.webhookSecret ? '••••••' : 'shared secret for HMAC verification'} className={inputCls} />
             </Field>
           </div>
 

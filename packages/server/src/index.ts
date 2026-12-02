@@ -78,17 +78,34 @@ import customReportRoutes from './routes/customReports.js';
 import promotionEngineRoutes from './routes/promotionEngine.js';
 import loyaltyTierRoutes from './routes/loyaltyTiers.js';
 import backorderRoutes from './routes/backorders.js';
+// ─── Payments operations (processing plans, card vault, fee programs, restricted
+// tenders, disputes, payouts, acquirer routing, onboarding, fleet, partners) ───
+import processingRoutes from './routes/processing.js';
+import cardRoutes from './routes/cards.js';
+import feeProgramRoutes from './routes/feePrograms.js';
+import tenderRoutes from './routes/tenders.js';
+import disputeCaseRoutes from './routes/disputeCases.js';
+import preDisputeRoutes, { preDisputeWebhookHandler } from './routes/preDispute.js';
+import payoutRoutes from './routes/payoutOps.js';
+import acquirerRoutes from './routes/acquirers.js';
+import onboardingRoutes from './routes/onboarding.js';
+import fleetRoutes from './routes/fleet.js';
+import partnerRoutes from './routes/partners.js';
 import ageVerificationRoutes from './routes/ageVerifications.js';
+import sloRoutes from './routes/slo.js';
+import securityRoutes from './routes/security.js';
 import { requestLogger, errorLogger } from './middleware/logger.js';
-import { apiRateLimiter, paymentRateLimiter } from './middleware/rateLimiter.js';
+import { apiRateLimiter, paymentRateLimiter, setRateLimitHooks } from './middleware/rateLimiter.js';
 import { idempotencyMiddleware } from './middleware/idempotency.js';
 import { prisma } from './db/client.js';
 import helmet from 'helmet';
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import { csrfProtection } from './middleware/csrf.js';
-import { stripeWebhookHandler } from './routes/paymentWebhooks.js';
+import { stripeWebhookHandler, adyenWebhookHandler, stripePlatformWebhookHandler } from './routes/paymentWebhooks.js';
 import { initObservability, metricsMiddleware, renderMetrics, metricsAuthorized, captureException } from './services/observability.js';
+import { ipGuard, dynamicMax, recordRateLimited } from './services/ipTelemetry.js';
+import { ensureSloTargets } from './services/sloPipeline.js';
 import { reviewProductionConfig, formatConfigReview, strictProdConfig } from './services/productionConfig.js';
 import { startScheduler, stopScheduler } from './services/scheduler.js';
 import { registerAllJobs } from './services/scheduledJobs.js';
@@ -182,9 +199,35 @@ app.use(
   })
 );
 
+// Collapse duplicated leading slashes before anything matches on the path.
+// A reverse proxy written as `proxy_pass http://origin/` in front of a client (or
+// a monitoring script) whose base URL also ends in `/` produces `//api/health`,
+// which matches no route. It also slipped past the JSON 404 handler below — that
+// one is mounted on the *prefix* `/api`, and `//api/…` is not under it — and landed
+// in the SPA history fallback, so an API request was answered with `index.html` and
+// HTTP 200. A status code that says "success" over a body that is not JSON is the
+// worst possible outcome: the client fails somewhere far from the cause, the
+// availability SLI records a good response, and an outside-in prober reports a
+// healthy server as broken. Normalising here means a request either reaches its
+// real route or 404s as JSON — never silently succeeds with the wrong type.
+app.use((req, _res, next) => {
+  if (req.url.startsWith('//')) req.url = req.url.replace(/^\/+/, '/');
+  next();
+});
+
 // Stripe webhooks need the RAW body for HMAC signature verification, so this
 // route is mounted BEFORE the global JSON body parser below.
 app.post('/api/webhooks/stripe', express.raw({ type: 'application/json' }), stripeWebhookHandler);
+
+// Paid add-on (platform-collection) Stripe events: a separate raw mount verified
+// with its own secret, so entitlement state only moves on a signed delivery.
+app.post('/api/webhooks/stripe-platform', express.raw({ type: 'application/json' }), stripePlatformWebhookHandler);
+
+// Adyen notifications carry their HMAC inside the payload, but the raw body is
+// still taken so the exact bytes reach the parser untouched; fails closed with
+// no ADYEN_WEBHOOK_SECRET configured.
+app.post('/api/webhooks/adyen', express.raw({ type: 'application/json' }), adyenWebhookHandler);
+app.post('/api/v1/webhooks/adyen', express.raw({ type: 'application/json' }), adyenWebhookHandler);
 
 // Delivery-partner status callbacks are HMAC-verified the same way: raw bytes,
 // any content type, on both API prefixes.
@@ -194,6 +237,12 @@ app.post('/api/v1/delivery/webhooks/:provider', express.raw({ type: () => true }
 // Regional payment-gateway callbacks (Paystack / Flutterwave / M-Pesa) must see the
 // exact bytes to verify their signature, so mount them raw before the JSON parser.
 app.post('/api/regional/webhooks/:provider', express.raw({ type: () => true }), regionalWebhookHandler);
+
+// Pre-dispute (alerting-network) callbacks carry an HMAC over the exact bytes and
+// name the tenant only inside the payload, so they are verified raw before the
+// JSON parser and resolved to an organization there.
+app.post('/api/webhooks/pre-dispute/:provider', express.raw({ type: () => true }), preDisputeWebhookHandler);
+app.post('/api/v1/webhooks/pre-dispute/:provider', express.raw({ type: () => true }), preDisputeWebhookHandler);
 
 // Marketplace/webshop callbacks (Shopify / WooCommerce / BigCommerce) verify an
 // HMAC over the exact body bytes, so the connection id is resolved from the path
@@ -206,9 +255,14 @@ app.use(express.urlencoded({ extended: false, limit: '2mb' })); // SAML POST-bin
 app.use(cookieParser()); // Parse cookies so the httpOnly session + CSRF cookies are readable (§37)
 app.use(requestLogger); // Structured request logging (§39)
 app.use(metricsMiddleware); // In-process request metrics (§39) — exposed at /api/metrics
+app.use(ipGuard); // Network-defense tier (§37): records telemetry, enforces blocks before limiters/routes
 app.use(apiRateLimiter); // Global rate limiting (§37)
 app.use(idempotencyMiddleware()); // Idempotency for POST/PUT/PATCH (§36)
 app.use(csrfProtection); // Double-submit-cookie CSRF guard for cookie-authenticated writes (§37)
+
+// Wire the adaptive ceiling + throttle telemetry into the limiters without
+// creating an import cycle (rateLimiter owns no dependency on ipTelemetry).
+setRateLimitHooks({ dynamicMax, onThrottle: recordRateLimited });
 
 // Routes — every router is mounted at BOTH /api/* and the §28 versioned alias
 // /api/v1/* (non-breaking: existing /api/* clients keep working unchanged, while
@@ -259,6 +313,8 @@ const routeTable: { path: string; stack: any[] }[] = [
   { path: '/notifications', stack: [notificationRoutes] }, // §5 Notification domain
   { path: '/compliance', stack: [complianceRoutes] }, // Privacy / GDPR / CCPA / PCI-DSS compliance center
   { path: '/fraud', stack: [fraudRoutes] }, // §37 fraud alert queue
+  { path: '/slo', stack: [sloRoutes] }, // §39 reliability console: SLOs / error budgets / incidents / SLA credits (SUPER_ADMIN)
+  { path: '/security', stack: [securityRoutes] }, // §37 network-defense console: IP verdicts / anomaly alerts / blocklist export (SUPER_ADMIN)
   { path: '/payment-links', stack: [paymentLinkRoutes] }, // §9 payment links (+ public checkout)
   { path: '/public', stack: [publicOrderingRoutes] }, // §17 public guest QR ordering (no auth)
   { path: '/storefront', stack: [storefrontRoutes] }, // online storefront: merchant CRUD + public /storefront/public/:slug shop
@@ -294,6 +350,18 @@ const routeTable: { path: string; stack: any[] }[] = [
   // AFTER it. Our paths (stations/tickets/tabs/fire) never overlap, and the
   // existing ones keep working.
   { path: '/restaurant', stack: [kitchenOpsRoutes] },
+  // ── Payments operations ──
+  { path: '/processing', stack: [processingRoutes] }, // interchange++ plans, estimates, statements, cost audit
+  { path: '/cards', stack: [paymentRateLimiter, cardRoutes] }, // SAQ-A token vault + CIT/MIT mandates
+  { path: '/fee-programs', stack: [feeProgramRoutes] }, // surcharge / cash discount / dual pricing
+  { path: '/tenders', stack: [tenderRoutes] }, // SNAP/WIC/FSA/HSA splits, cash back, cheque acceptance
+  { path: '/disputes', stack: [disputeCaseRoutes] }, // representment cases: triage, evidence, packets, outcomes
+  { path: '/pre-dispute', stack: [paymentRateLimiter, preDisputeRoutes] }, // ethoca-style alerts + automatic refunds (callbacks are raw-mounted above)
+  { path: '/payouts', stack: [paymentRateLimiter, payoutRoutes] }, // payout scheduling, destinations, reserves, retries
+  { path: '/acquirers', stack: [acquirerRoutes] }, // multi-acquirer catalogue, routing, failover health
+  { path: '/onboarding', stack: [onboardingRoutes] }, // merchant underwriting: KYB, MCC, owners, decisions
+  { path: '/fleet', stack: [fleetRoutes] }, // terminal fleet: SKUs, intake, heartbeat, RMA
+  { path: '/partners', stack: [partnerRoutes] }, // ISO/agent residuals, ISV marketplace share
 ];
 for (const r of routeTable) {
   app.use(`/api${r.path}`, ...r.stack);
@@ -303,13 +371,19 @@ for (const r of routeTable) {
 // Machine-facing discovery documents for buying agents (RFC 8615).
 app.use('/.well-known', wellKnownRoutes);
 
+// The three operational probes are registered on BOTH prefixes, like every
+// router in `routeTable` above. `app.use('/api', …)` and `app.use('/api/v1', …)`
+// do not cover them, because they are app-level routes rather than routers — so a
+// client pinned to the §28 versioned API got a JSON 404 from a perfectly healthy
+// server, which an outside-in prober (correctly) scores as an outage.
+
 // Liveness probe — process is up.
-app.get('/api/health', (_req, res) => {
+app.get(['/api/health', '/api/v1/health'], (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
 // Prometheus-style metrics (token-gated when METRICS_TOKEN is set).
-app.get('/api/metrics', (req, res) => {
+app.get(['/api/metrics', '/api/v1/metrics'], (req, res) => {
   if (!metricsAuthorized(req)) {
     res.status(401).set('Content-Type', 'text/plain').send('Unauthorized\n');
     return;
@@ -318,7 +392,7 @@ app.get('/api/metrics', (req, res) => {
 });
 
 // Readiness probe — verifies the database before traffic is routed in.
-app.get('/api/ready', async (_req, res) => {
+app.get(['/api/ready', '/api/v1/ready'], async (_req, res) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
     res.json({ status: 'ready', timestamp: new Date().toISOString() });
@@ -364,6 +438,9 @@ if (isMainProcess) {
     // retention purge, expiry + reconciliation) once HTTP is accepting traffic.
     registerAllJobs();
     startScheduler();
+    // Ensure the published SLO objectives exist so the first rollup has targets
+    // to measure against (idempotent: never overwrites an operator edit).
+    void ensureSloTargets().catch((e) => console.error('[slo] target bootstrap failed:', e));
     // Ensure the platform operator account + default SaaS tiers exist so the
     // admin console is reachable without a destructive reseed (idempotent).
     void ensureDefaultPlatformPlans().catch((e) => console.error('[platform] plan bootstrap failed:', e));
@@ -371,6 +448,15 @@ if (isMainProcess) {
     // Multi-replica SSE fan-out (no-op unless REALTIME_MODE=pg-notify).
     void startPgListener();
   });
+
+  // Connection hardening (§37 / DDoS response). Node 18+ defaults a keep-alive
+  // socket open far longer than most load balancers/idle timeouts, which lets a
+  // slow-loris or a connection-exhaustion burst tie up sockets. Cap how long a
+  // header may trickle in and keep the keep-alive idle window short and above
+  // any upstream proxy's idle timeout so we never serve a half-written response.
+  server.headersTimeout = Number(process.env.HTTP_HEADERS_TIMEOUT_MS || 15_000);
+  server.keepAliveTimeout = Number(process.env.HTTP_KEEP_ALIVE_TIMEOUT_MS || 65_000);
+  server.requestTimeout = Number(process.env.HTTP_REQUEST_TIMEOUT_MS || 120_000);
 
   // Graceful shutdown — stop accepting connections, drain, then close the DB pool.
   function shutdown(signal: string) {

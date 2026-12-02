@@ -14,6 +14,7 @@ import { AuthRequest, authMiddleware, requireRole } from '../middleware/auth.js'
 import { validateRequest, handleError, HttpError } from '../middleware/error.js';
 import { createAuditEvent } from '../utils/audit.js';
 import { emitEvent } from '../services/eventBus.js';
+import { reconcileProductAvailability } from '../services/inventoryAvailability.js';
 import { sendEmail, isEmailConfigured } from '../services/email.js';
 import { round2 } from '../services/moneyMath.js';
 
@@ -339,6 +340,7 @@ router.post('/orders/:id/receive', authMiddleware, requireRole('OWNER', 'ADMIN',
     const performedBy = req.user!.employeeId || null;
     let receivedLines = 0;
     let fullyReceived = true;
+    const receivedProductIds = new Set<string>();
 
     const summary = await prisma.$transaction(async (tx) => {
       const movements: string[] = [];
@@ -359,6 +361,7 @@ router.post('/orders/:id/receive', authMiddleware, requireRole('OWNER', 'ADMIN',
         await tx.purchaseOrderItem.update({ where: { id: line.id }, data: { receivedQty: { increment: qty } } });
         movements.push(movement.id);
         receivedLines++;
+        receivedProductIds.add(line.productId);
         if (line.receivedQty + qty < line.quantity) fullyReceived = false;
       }
       if (!movements.length) throw new HttpError(400, 'Nothing left to receive on this order');
@@ -392,6 +395,9 @@ router.post('/orders/:id/receive', authMiddleware, requireRole('OWNER', 'ADMIN',
       data: { purchaseOrderId: po.id, lines: receivedLines, status: summary.updated.status, locationId },
       metadata: { source: 'purchasing' },
     });
+
+    // Incoming replacement stock has landed: re-list any item it revived.
+    for (const pid of receivedProductIds) await reconcileProductAvailability(pid);
     await createAuditEvent({
       organizationId: orgId,
       actorId: req.user!.employeeId,

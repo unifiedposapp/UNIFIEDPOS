@@ -51,6 +51,24 @@ export interface ReceiptPayment {
   reference?: string;
 }
 
+/**
+ * The card block a processor-grade slip must carry.
+ *
+ * Visa/Mastercard card-present rules require the masked PAN, approval code, entry
+ * mode, terminal and merchant descriptor on the customer copy. The server builds
+ * this from the stored CardChargeDetail; the printer only renders it, so a field
+ * the connector never reported simply is not printed — and `missing` says which
+ * ones were expected, so the slip can state that rather than look complete.
+ */
+export interface ReceiptCardBlock {
+  headline?: string | null;
+  approvalLabel?: string | null;
+  lines?: Array<{ label: string; value: string }>;
+  signatureLine?: string | null;
+  retainLine?: string | null;
+  missing?: string[];
+}
+
 export interface ReceiptData {
   storeName: string;
   addressLine?: string;
@@ -68,6 +86,10 @@ export interface ReceiptData {
   tip?: number;
   total: number;
   payments?: ReceiptPayment[];
+  /** Processor card evidence for the tender that took the card. */
+  card?: ReceiptCardBlock | null;
+  /** Surcharge / cash-discount disclosure lines, printed as their own items. */
+  feeLines?: Array<{ label: string; value: string }>;
   footer?: string;
   /** Print a CODE128 barcode of this value (defaults to the order number). */
   barcode?: string | null;
@@ -132,6 +154,13 @@ export function columnLine(left: string, right: string, width: number): string {
 /** A dashed separator line across the paper width. */
 export function divider(width: number, char = '-'): string {
   return char.repeat(width);
+}
+
+/** Centre a string in `width` characters, trimming from the left if it overflows. */
+function center(text: string, width: number): string {
+  const clean = text.length > width ? text.slice(0, width) : text;
+  const pad = Math.max(0, Math.floor((width - clean.length) / 2));
+  return ' '.repeat(pad) + clean;
 }
 
 /**
@@ -210,8 +239,40 @@ export function buildReceipt(data: ReceiptData): Uint8Array {
     }
   }
 
+  // Card evidence: printed after the tenders because that is where a cardholder
+  // looks for the approval code they will be asked for on the phone to the bank.
+  if (data.card) {
+    parts.push(encodeText(divider(width)), CMD.LF);
+    if (data.card.approvalLabel) {
+      parts.push(CMD.bold(true), encodeText(center(data.card.approvalLabel, width)), CMD.LF, CMD.bold(false));
+    } else if (data.card.headline) {
+      parts.push(encodeText(center(data.card.headline, width)), CMD.LF);
+    }
+    for (const line of data.card.lines ?? []) {
+      parts.push(encodeText(columnLine(`${line.label}:`, String(line.value).slice(0, width - 14), width)), CMD.LF);
+    }
+    // Honest gap notice beats a silent omission: the cashier learns the slip is
+    // short of the field that answers a dispute.
+    if (data.card.missing?.length) {
+      parts.push(encodeText(`Data not available: ${data.card.missing.join(', ')}`), CMD.LF);
+    }
+    if (data.card.signatureLine) {
+      parts.push(CMD.LF, encodeText(data.card.signatureLine.slice(0, width)), CMD.LF);
+    }
+  }
+
+  // A surcharge must be its own labelled line; burying it in the total fails the
+  // disclosure rules in the states that allow surcharging at all.
+  if (data.feeLines?.length) {
+    parts.push(encodeText(divider(width)), CMD.LF);
+    for (const line of data.feeLines) {
+      parts.push(encodeText(columnLine(line.label, line.value, width)), CMD.LF);
+    }
+  }
+
   // ─── Footer / barcode ──────────────────────────────────────────────────
   parts.push(CMD.align(1), CMD.feed(1));
+  if (data.card?.retainLine) parts.push(encodeText(data.card.retainLine), CMD.LF);
   const code = data.barcode === undefined ? data.orderNumber : data.barcode;
   if (code) {
     const bc = barcodeBytes(code);

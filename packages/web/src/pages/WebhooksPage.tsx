@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api/client';
 import { Webhook, Plus, Trash2 } from 'lucide-react';
+import PasswordField from '../components/PasswordField';
 
 export default function WebhooksPage() {
   const [webhooks, setWebhooks] = useState<any[]>([]);
@@ -58,7 +59,7 @@ export default function WebhooksPage() {
           <h3 className="font-semibold">New Webhook Subscription</h3>
           <div className="grid grid-cols-2 gap-3">
             <input placeholder="Webhook URL" value={form.url} onChange={e => setForm({ ...form, url: e.target.value })} className="border rounded px-3 py-2" />
-            <input placeholder="Secret (min 8 chars)" value={form.secret} onChange={e => setForm({ ...form, secret: e.target.value })} className="border rounded px-3 py-2" />
+            <PasswordField autoComplete="new-password" showLabel="Show secret" hideLabel="Hide secret" placeholder="Secret (min 8 chars)" value={form.secret} onChange={e => setForm({ ...form, secret: e.target.value })} className="border rounded px-3 py-2 w-full" />
           </div>
           <input placeholder="Description" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} className="border rounded px-3 py-2 w-full" />
 

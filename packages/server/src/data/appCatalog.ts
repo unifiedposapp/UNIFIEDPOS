@@ -27,6 +27,26 @@ export type AppScope =
   | 'webhook:subscribe'
   | 'fiscal:transmit';
 
+export type AppBillingMode = 'FREE' | 'RECURRING' | 'ONE_TIME' | 'USAGE';
+
+/**
+ * How a catalog app is paid for. Kept beside the manifest so the price is one
+ * curated, code-reviewed source of truth rather than a runtime-editable secret.
+ * The platform collects this money from the merchant for its own software —
+ * standard SaaS billing, not funds held on a third party's behalf.
+ */
+export interface AppBilling {
+  mode: AppBillingMode;
+  /** ISO 4217; defaults USD when omitted. */
+  currency?: string;
+  amountMonthly?: number;   // RECURRING
+  amountAnnual?: number;    // RECURRING, optional annual discount
+  setupFee?: number;        // optional one-time on first activation
+  usage?: { unit: string; rate: number; freeAllowance?: number; cap?: number }; // USAGE
+  /** Free-trial length in days; falls back to ADDON_TRIAL_DAYS when omitted. */
+  trialDays?: number;
+}
+
 export interface CatalogApp {
   code: string;
   name: string;
@@ -43,6 +63,8 @@ export interface CatalogApp {
   writes: boolean;
   handlesPersonalData: boolean;
   pricing: 'FREE' | 'ADDON' | 'USAGE';
+  /** Structured price descriptor; see `billingFor` for the resolved view. */
+  billing?: AppBilling;
   description: string;
   /** Env var the live adapter reads, when one exists. */
   envKey?: string | null;
@@ -253,4 +275,53 @@ export function appsForMarket(countryCode?: string | null): CatalogApp[] {
 
 export function appCategories(): string[] {
   return [...new Set(APP_CATALOG.flatMap((a) => a.categories))].sort();
+}
+
+// ─── billing descriptors ─────────────────────────────────────────────────────
+// Price lives in a keyed map rather than inline on every entry so the curated
+// catalog above stays a pure manifest. `billingFor` merges the map with a value
+// derived from the coarse `pricing` label, so an app can never be left without a
+// resolved billing mode; a missing entry degrades safely to the label's default.
+export const APP_BILLING: Record<string, AppBilling> = {
+  ACCOUNTING_BRIDGE: { mode: 'FREE' },
+  ANALYTICS_LENS: { mode: 'FREE' },
+  CUSTOM_FIELDS_STUDIO: { mode: 'FREE' },
+  ECOMMERCE_SYNC: { mode: 'RECURRING', currency: 'USD', amountMonthly: 29, amountAnnual: 290, trialDays: 14 },
+  LOYALTY_PLUS: { mode: 'RECURRING', currency: 'USD', amountMonthly: 19, trialDays: 14 },
+  WORKFORCE_SCHED: { mode: 'RECURRING', currency: 'USD', amountMonthly: 39, amountAnnual: 390, trialDays: 14 },
+  PROCUREMENT_AGENT: { mode: 'RECURRING', currency: 'USD', amountMonthly: 49, trialDays: 14 },
+  AGENT_STOREFRONT: { mode: 'RECURRING', currency: 'USD', amountMonthly: 15, trialDays: 14 },
+  DELIVERY_DISPATCH: { mode: 'USAGE', currency: 'USD', usage: { unit: 'dispatch', rate: 0.1, freeAllowance: 100 } },
+  FISCAL_BRIDGE: { mode: 'USAGE', currency: 'USD', usage: { unit: 'transmission', rate: 0.05, freeAllowance: 50 } },
+  WHATSAPP_NOTIFIER: { mode: 'USAGE', currency: 'USD', usage: { unit: 'message', rate: 0.01, freeAllowance: 200 } },
+};
+
+/** Default trial days applied when neither the descriptor nor ADDON_TRIAL_DAYS says otherwise. */
+function defaultTrialDays(): number {
+  const raw = process.env.ADDON_TRIAL_DAYS;
+  if (raw === undefined || String(raw).trim() === '') return 14;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 14;
+}
+
+/** Resolve the billing view for an app: explicit map → derived from `pricing` → FREE. */
+export function billingFor(code: unknown): AppBilling {
+  const app = appByCode(code);
+  const explicit = app ? APP_BILLING[app.code] : undefined;
+  if (explicit) return { ...explicit, currency: explicit.currency || 'USD' };
+  // No curated entry: fall back to a safe default from the coarse label.
+  if (app?.pricing === 'ADDON') return { mode: 'RECURRING', currency: 'USD', amountMonthly: 0 };
+  if (app?.pricing === 'USAGE') return { mode: 'USAGE', currency: 'USD', usage: { unit: 'unit', rate: 0 } };
+  return { mode: 'FREE', currency: 'USD' };
+}
+
+/** Whether installing this app requires an active (paid or trialing) entitlement. */
+export function requiresPayment(code: unknown): boolean {
+  return billingFor(code).mode !== 'FREE';
+}
+
+/** Trial days to grant on first subscribe for this app. */
+export function trialDaysFor(code: unknown): number {
+  const b = billingFor(code);
+  return typeof b.trialDays === 'number' ? b.trialDays : defaultTrialDays();
 }

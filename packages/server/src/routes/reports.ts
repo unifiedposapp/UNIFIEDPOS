@@ -22,6 +22,11 @@ router.get('/today', authMiddleware, async (req: AuthRequest, res: Response) => 
     yesterdayStart.setDate(yesterdayStart.getDate() - 1);
     const lastWeekStart = new Date(todayStart);
     lastWeekStart.setDate(lastWeekStart.getDate() - 7);
+    // The comparison the KPI means is "this time last week": the SAME weekday,
+    // one day wide. Reading the whole trailing week here made today's takings
+    // look ~90% down against seven days of trade.
+    const lastWeekEnd = new Date(lastWeekStart);
+    lastWeekEnd.setDate(lastWeekEnd.getDate() + 1);
 
     const [todayOrders, yesterdayOrders, lastWeekOrders, todayCustomers, refunds, lowStock] = await Promise.all([
       prisma.order.findMany({
@@ -33,7 +38,7 @@ router.get('/today', authMiddleware, async (req: AuthRequest, res: Response) => 
         select: { totalAmount: true },
       }),
       prisma.order.findMany({
-        where: { organizationId: orgId, status: { in: ['PAID', 'COMPLETED'] }, createdAt: { gte: lastWeekStart, lt: todayStart } },
+        where: { organizationId: orgId, status: { in: ['PAID', 'COMPLETED'] }, createdAt: { gte: lastWeekStart, lt: lastWeekEnd } },
         select: { totalAmount: true },
       }),
       prisma.order.count({

@@ -160,6 +160,8 @@ export default function POSPage() {
       const params: Record<string, string> = {};
       if (search) params.search = search;
       if (selectedCategory) params.categoryId = selectedCategory;
+      // Automatic availability sync: the register grid shows only sellable stock.
+      params.availableOnly = 'true';
 
       const [prodRes, catRes, setRes, custRes, heldRes] = await Promise.all([
         api.getProducts(params),
@@ -428,6 +430,10 @@ export default function POSPage() {
       }
 
       const lookup = await api.lookupPlu(code);
+      if (lookup?.data?.inStock === false) {
+        setScaleError('That item is out of stock');
+        return;
+      }
       setScaleOpen(false);
       setScaleCode('');
       addScannedProduct(lookup.data);

@@ -1,0 +1,202 @@
+name: Outside-in monitoring
+
+# ─────────────────────────────────────────────────────────────────────────────
+# THE ONLY CHECK IN THIS REPO THAT RUNS FROM OUTSIDE THE PERIMETER.
+#
+#   • perimeter — on a schedule, probes the live deployment the way a customer's
+#                 browser does (DNS, TLS certificate, SPA shell, history
+#                 fallback, /api/health + /api/ready, the /api/v1 alias, security
+#                 headers) and posts the verdict into the platform's own
+#                 UptimeProbe ledger, where it becomes the `probe_availability`
+#                 SLI behind the published SLA.
+#   • artifact  — builds the production image, boots it against a throwaway
+#                 Postgres on a different network namespace, and points the same
+#                 probe at it. A Dockerfile or web-build regression that only
+#                 shows up once the app is served from a container fails here
+#                 rather than in the customer's browser.
+#
+# A failing schedule is the alert: GitHub notifies the watchers of this repo, and
+# the probe row it writes (or fails to write) is visible in the SLO console, so
+# "the dashboard says green while the internet says red" cannot persist.
+# ─────────────────────────────────────────────────────────────────────────────
+on:
+  schedule:
+    # Every 15 minutes. GitHub's scheduler can delay shared runners by a few
+    # minutes; the probe window in the SLI is tolerant of that by design.
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Target to probe (defaults to the PROBE_URL secret)
+        required: false
+        default: ''
+      ingest:
+        description: Report the result into the platform's probe ledger
+        type: boolean
+        required: false
+        default: true
+  push:
+    branches: [main]
+    paths:
+      - 'Dockerfile'
+      - 'docker-entrypoint.sh'
+      - 'packages/web/**'
+      - 'packages/server/src/index.ts'
+      - 'scripts/outside-in.mjs'
+      - '.github/workflows/outside-in.yml'
+
+# Keep probe runs out of each other's way, but never cancel a scheduled uptime
+# check mid-flight — a cancelled probe looks exactly like a missed one.
+concurrency:
+  group: outside-in-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '20'
+
+jobs:
+  # ── Live deployment: from three different egress networks ───────────────────
+  perimeter:
+    name: Probe live deployment (${{ matrix.os }})
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Different runner providers mean different outbound paths and edge
+        # caches — a cheap approximation of multi-region probing without
+        # pretending to be a real distributed probe network.
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Resolve target
+        id: target
+        env:
+          INPUT_URL: ${{ github.event.inputs.url }}
+          SECRET_URL: ${{ secrets.PROBE_URL }}
+        run: |
+          url="${INPUT_URL:-$SECRET_URL}"
+          if [ -z "$url" ]; then
+            echo "::notice::No PROBE_URL configured - skipping the live-site probe"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+            echo "url=$url" >> "$GITHUB_OUTPUT"
+          fi
+        shell: bash
+
+      - name: Probe (posix)
+        if: steps.target.outputs.skip != 'true' && matrix.os != 'windows-latest'
+        env:
+          PROBE_URL: ${{ steps.target.outputs.url }}
+          PROBE_TOKEN: ${{ secrets.PROBE_TOKEN }}
+          PROBE_REGION: ${{ matrix.os }}
+          PROBE_REQUIRE_HTTPS: '1'
+          # Set the PROBE_EXPECT_METRICS_AUTH repository variable to 'true' once
+          # METRICS_TOKEN is configured, and the probe starts failing if the
+          # metrics endpoint ever answers to the public internet.
+          PROBE_EXPECT_METRICS_AUTH: ${{ vars.PROBE_EXPECT_METRICS_AUTH == 'true' && '1' || '0' }}
+        run: |
+          if [ -n "$PROBE_TOKEN" ] && [ "${{ github.event.inputs.ingest }}" != "false" ]; then
+            node scripts/outside-in.mjs --ingest
+          else
+            node scripts/outside-in.mjs
+          fi
+
+      - name: Probe (windows)
+        if: steps.target.outputs.skip != 'true' && matrix.os == 'windows-latest'
+        shell: pwsh
+        env:
+          PROBE_URL: ${{ steps.target.outputs.url }}
+          PROBE_TOKEN: ${{ secrets.PROBE_TOKEN }}
+          PROBE_REGION: ${{ matrix.os }}
+          PROBE_REQUIRE_HTTPS: '1'
+        run: |
+          # $args is a PowerShell automatic variable - use another name.
+          $probeArgs = @()
+          if ($env:PROBE_TOKEN -and "${{ github.event.inputs.ingest }}" -ne "false") { $probeArgs += "--ingest" }
+          node scripts/outside-in.mjs @probeArgs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      # The schedule is the alerting channel, so a failure is also summarized in
+      # the run annotation rather than only in the log.
+      - name: Annotate failure
+        if: failure()
+        run: echo "::error::Outside-in probe failed for ${{ steps.target.outputs.url }} from ${{ matrix.os }} — the platform may be unreachable from the public internet even though internal health checks pass."
+        shell: bash
+
+  # ── The image itself, probed from outside the container ────────────────────
+  artifact:
+    name: Probe the production image
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: pos
+          POSTGRES_PASSWORD: pos
+          POSTGRES_DB: unified_pos_probe
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pos"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Build production image
+        run: docker build -t unified-pos:probe .
+
+      - name: Run the container
+        run: |
+          docker run -d --name pos-probe \
+            --network host \
+            -e NODE_ENV=production \
+            -e PORT=3001 \
+            -e DATABASE_URL=postgresql://pos:pos@127.0.0.1:5432/unified_pos_probe?schema=public \
+            -e JWT_SECRET=probe-only-secret-not-used-for-auth-flows-0123456789 \
+            -e ENCRYPTION_KEY=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef \
+            -e CORS_ORIGIN=http://localhost:3001 \
+            -e SCHEDULER_ENABLED=false \
+            unified-pos:probe
+          # Give the entrypoint time to migrate and bind the port.
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:3001/api/health >/dev/null 2>&1; then echo "up after ${i}s"; break; fi
+            sleep 2
+          done
+
+      - name: Probe from the host (outside the container)
+        run: node scripts/outside-in.mjs
+        env:
+          PROBE_URL: http://localhost:3001
+          PROBE_REGION: artifact
+          PROBE_SOURCE: ci-image
+
+      - name: Show server log on failure
+        if: failure()
+        run: |
+          docker logs --tail 200 pos-probe || true
+          docker inspect pos-probe --format '{{json .State}}' || true
+
+      - name: Stop the container
+        if: always()
+        run: docker rm -f pos-probe || true

@@ -6,6 +6,7 @@ import {
   Tablet, Users,
 } from 'lucide-react';
 import clsx from 'clsx';
+import PasswordField from '../components/PasswordField';
 
 // Roles allowed to see (and clear) other people's drawers — mirrors SUPERVISOR_ROLES
 // on the server, which is what actually enforces it.
@@ -313,8 +314,11 @@ export default function RegistersPage() {
                   the server matches it against this cashier's hash either way. */}
               {session.locked && (
                 <div className="mt-4 flex items-center gap-2">
-                  <input
-                    type="password"
+                  <PasswordField
+                    // Unmasking an existing code on an open shop-floor screen is a
+                    // shoulder-surfacing risk, so no reveal here (and none on the
+                    // POS lock screen, which doesn't use this component at all).
+                    revealable={false}
                     inputMode="numeric"
                     autoComplete="off"
                     value={unlockPin}
@@ -379,9 +383,11 @@ export default function RegistersPage() {
             <form onSubmit={handleSavePin} className="grid gap-4 sm:grid-cols-4">
               {pinStatus?.pinConfigured && (
                 <div>
-                  <label className="block text-sm font-medium mb-1">Current PIN</label>
-                  <input
-                    type="password"
+                  <label className="block text-sm font-medium mb-1" htmlFor="pin-current">Current PIN</label>
+                  <PasswordField
+                    id="pin-current"
+                    // Same reason as the unlock field: this authenticates an existing PIN.
+                    revealable={false}
                     inputMode="numeric"
                     autoComplete="off"
                     required
@@ -392,11 +398,16 @@ export default function RegistersPage() {
                 </div>
               )}
               <div>
-                <label className="block text-sm font-medium mb-1">New PIN</label>
-                <input
-                  type="password"
+                <label className="block text-sm font-medium mb-1" htmlFor="pin-new">New PIN</label>
+                <PasswordField
+                  id="pin-new"
+                  // A code being created is the opposite case: the person typing it
+                  // is the one who has to get it right, and a mismatched confirmation
+                  // means another trip to this form.
                   inputMode="numeric"
                   autoComplete="new-password"
+                  showLabel="Show PIN"
+                  hideLabel="Hide PIN"
                   required
                   minLength={4}
                   maxLength={8}
@@ -407,11 +418,13 @@ export default function RegistersPage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Confirm PIN</label>
-                <input
-                  type="password"
+                <label className="block text-sm font-medium mb-1" htmlFor="pin-confirm">Confirm PIN</label>
+                <PasswordField
+                  id="pin-confirm"
                   inputMode="numeric"
                   autoComplete="new-password"
+                  showLabel="Show PIN"
+                  hideLabel="Hide PIN"
                   required
                   minLength={4}
                   maxLength={8}

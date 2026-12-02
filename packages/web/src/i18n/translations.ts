@@ -88,6 +88,19 @@ export const en = {
   'nav.kiosks': 'Kiosks & Displays',
   'nav.reportBuilder': 'Report Builder',
   'nav.channels': 'Channel Sync',
+  // Payments-operations surfaces
+  'nav.group.paymentsOps': 'Payments Operations',
+  'nav.processing': 'Processing & Plans',
+  'nav.cardVault': 'Card Vault',
+  'nav.feePrograms': 'Fee Programs',
+  'nav.tenders': 'Alternate Tenders',
+  'nav.disputes': 'Disputes & Chargebacks',
+  'nav.preDisputes': 'Pre-Dispute Alerts',
+  'nav.payoutOps': 'Payout Control',
+  'nav.acquirers': 'Acquirer Routing',
+  'nav.onboarding': 'Merchant Onboarding',
+  'nav.fleet': 'Terminal Fleet',
+  'nav.partners': 'Channel Partners',
 
   // Global-expansion subsystems
   'nav.group.global': 'Global',
@@ -235,6 +248,19 @@ export const es: Dictionary = {
   'nav.kiosks': 'Kioscos y pantallas',
   'nav.reportBuilder': 'Constructor de informes',
   'nav.channels': 'Sincronización de canales',
+  // Payments-operations surfaces
+  'nav.group.paymentsOps': 'Operaciones de pagos',
+  'nav.processing': 'Procesamiento y planes',
+  'nav.cardVault': 'Bóveda de tarjetas',
+  'nav.feePrograms': 'Planes de comisiones',
+  'nav.tenders': 'Métodos de pago alternativos',
+  'nav.disputes': 'Disputas y contracargos',
+  'nav.preDisputes': 'Alertas predisputa',
+  'nav.payoutOps': 'Control de pagos',
+  'nav.acquirers': 'Enrutamiento adquirente',
+  'nav.onboarding': 'Alta de comercios',
+  'nav.fleet': 'Parque de terminales',
+  'nav.partners': 'Socios de canal',
 };
 
 export const fr: Dictionary = {
@@ -339,6 +365,19 @@ export const fr: Dictionary = {
   'nav.kiosks': 'Bornes et écrans',
   'nav.reportBuilder': 'Créateur de rapports',
   'nav.channels': 'Synchronisation des canaux',
+  // Payments-operations surfaces
+  'nav.group.paymentsOps': 'Opérations de paiement',
+  'nav.processing': 'Traitement et forfaits',
+  'nav.cardVault': 'Coffre de cartes',
+  'nav.feePrograms': 'Programmes de frais',
+  'nav.tenders': 'Moyens de paiement alternatifs',
+  'nav.disputes': 'Litiges et rétrofacturations',
+  'nav.preDisputes': 'Alertes pré-litige',
+  'nav.payoutOps': 'Contrôle des virements',
+  'nav.acquirers': 'Routage acquéreur',
+  'nav.onboarding': 'Intégration des marchands',
+  'nav.fleet': 'Parc de terminaux',
+  'nav.partners': 'Partenaires de canal',
 };
 
 export const de: Dictionary = {
@@ -443,6 +482,19 @@ export const de: Dictionary = {
   'nav.kiosks': 'Kioske und Displays',
   'nav.reportBuilder': 'Berichtsgenerator',
   'nav.channels': 'Kanal-Synchronisierung',
+  // Payments-operations surfaces
+  'nav.group.paymentsOps': 'Zahlungsoperationen',
+  'nav.processing': 'Verarbeitung & Pläne',
+  'nav.cardVault': 'Kartentresor',
+  'nav.feePrograms': 'Gebührenprogramme',
+  'nav.tenders': 'Alternative Zahlarten',
+  'nav.disputes': 'Streitfälle & Rückbuchungen',
+  'nav.preDisputes': 'Vorab-Streitwarnungen',
+  'nav.payoutOps': 'Auszahlungssteuerung',
+  'nav.acquirers': 'Acquirer-Routing',
+  'nav.onboarding': 'Händler-Onboarding',
+  'nav.fleet': 'Terminalflotte',
+  'nav.partners': 'Kanalpartner',
 };
 
 export const pt: Dictionary = {
@@ -457,6 +509,19 @@ export const pt: Dictionary = {
   'nav.kiosks': 'Quiosques e ecrãs',
   'nav.reportBuilder': 'Construtor de relatórios',
   'nav.channels': 'Sincronização de canais',
+  // Payments-operations surfaces
+  'nav.group.paymentsOps': 'Operações de pagamento',
+  'nav.processing': 'Processamento e planos',
+  'nav.cardVault': 'Cofre de cartões',
+  'nav.feePrograms': 'Programas de taxas',
+  'nav.tenders': 'Formas de pagamento alternativas',
+  'nav.disputes': 'Disputas e chargebacks',
+  'nav.preDisputes': 'Alertas de pré-disputa',
+  'nav.payoutOps': 'Controle de repasses',
+  'nav.acquirers': 'Roteamento de adquirentes',
+  'nav.onboarding': 'Onboarding de lojistas',
+  'nav.fleet': 'Frota de terminais',
+  'nav.partners': 'Parceiros de canal',
   'nav.group.global': 'Global',
   'nav.fiscalization': 'Fiscalização',
   'nav.rails': 'Canais de pagamento',
@@ -563,6 +628,19 @@ export const ar: Dictionary = {
   'nav.kiosks': 'الأكشاك والشاشات',
   'nav.reportBuilder': 'منشئ التقارير',
   'nav.channels': 'مزامنة القنوات',
+  // Payments-operations surfaces
+  'nav.group.paymentsOps': 'عمليات الدفع',
+  'nav.processing': 'المعالجة والخطط',
+  'nav.cardVault': 'خزنة البطاقات',
+  'nav.feePrograms': 'برامج الرسوم',
+  'nav.tenders': 'طرق دفع بديلة',
+  'nav.disputes': 'النزاعات والاستردادات',
+  'nav.preDisputes': 'تنبيهات ما قبل النزاع',
+  'nav.payoutOps': 'التحكم في التحويلات',
+  'nav.acquirers': 'توجيه المعاملات',
+  'nav.onboarding': 'تسجيل التجار',
+  'nav.fleet': 'أسطول الأجهزة',
+  'nav.partners': 'شركاء القناة',
   'common.loading': 'جارٍ التحميل…',
   'a11y.skip': 'الانتقال إلى المحتوى الرئيسي',
   'a11y.mainNav': 'التنقل الرئيسي',
@@ -667,6 +745,19 @@ export const zh: Dictionary = {
   'nav.kiosks': '自助终端与显示屏',
   'nav.reportBuilder': '报表生成器',
   'nav.channels': '渠道同步',
+  // Payments-operations surfaces
+  'nav.group.paymentsOps': '支付运营',
+  'nav.processing': '处理与方案',
+  'nav.cardVault': '卡片保险库',
+  'nav.feePrograms': '费率方案',
+  'nav.tenders': '其他支付方式',
+  'nav.disputes': '争议与拒付',
+  'nav.preDisputes': '争议预警',
+  'nav.payoutOps': '结算管控',
+  'nav.acquirers': '收单路由',
+  'nav.onboarding': '商户入驻',
+  'nav.fleet': '终端设备',
+  'nav.partners': '渠道伙伴',
   'common.loading': '加载中…',
   'a11y.skip': '跳至主要内容',
   'a11y.mainNav': '主导航',
@@ -771,6 +862,19 @@ export const hi: Dictionary = {
   'nav.kiosks': 'कियोस्क और डिस्प्ले',
   'nav.reportBuilder': 'रिपोर्ट बिल्डर',
   'nav.channels': 'चैनल सिंक',
+  // Payments-operations surfaces
+  'nav.group.paymentsOps': 'भुगतान संचालन',
+  'nav.processing': 'प्रोसेसिंग और योजनाएँ',
+  'nav.cardVault': 'कार्ड वॉल्ट',
+  'nav.feePrograms': 'शुल्क योजनाएँ',
+  'nav.tenders': 'वैकल्पिक भुगतान माध्यम',
+  'nav.disputes': 'विवाद और चार्जबैक',
+  'nav.preDisputes': 'पूर्व-विवाद चेतावनी',
+  'nav.payoutOps': 'भुगतान नियंत्रण',
+  'nav.acquirers': 'अक्रॉयर रूटिंग',
+  'nav.onboarding': 'व्यापारी ऑनबोर्डिंग',
+  'nav.fleet': 'टर्मिनल बेड़ा',
+  'nav.partners': 'चैनल साझेदार',
   'common.loading': 'लोड हो रहा है…',
   'a11y.skip': 'मुख्य सामग्री पर जाएँ',
   'a11y.mainNav': 'मुख्य नेविगेशन',
@@ -968,6 +1072,19 @@ export const tr: Dictionary = {
   'nav.kiosks': 'Kiosk ve Ekranlar',
   'nav.reportBuilder': 'Rapor Oluşturucu',
   'nav.channels': 'Kanal Senkronizasyonu',
+  // Payments-operations surfaces
+  'nav.group.paymentsOps': 'Ödeme operasyonları',
+  'nav.processing': 'İşlem ve planlar',
+  'nav.cardVault': 'Kart kasası',
+  'nav.feePrograms': 'Ücret programları',
+  'nav.tenders': 'Alternatif ödeme yöntemleri',
+  'nav.disputes': 'İtirazlar ve chargeback',
+  'nav.preDisputes': 'İtiraz öncesi uyarılar',
+  'nav.payoutOps': 'Ödeme kontrolü',
+  'nav.acquirers': 'Acquirer yönlendirmesi',
+  'nav.onboarding': 'İşletme kaydı',
+  'nav.fleet': 'Terminal filosu',
+  'nav.partners': 'Kanal ortakları',
 };
 
 export const ja: Dictionary = {
@@ -1071,6 +1188,19 @@ export const ja: Dictionary = {
   'nav.kiosks': 'キオスクとディスプレイ',
   'nav.reportBuilder': 'レポートビルダー',
   'nav.channels': 'チャネル同期',
+  // Payments-operations surfaces
+  'nav.group.paymentsOps': '決済オペレーション',
+  'nav.processing': '処理とプラン',
+  'nav.cardVault': 'カード保管庫',
+  'nav.feePrograms': '手数料プログラム',
+  'nav.tenders': '代替支払手段',
+  'nav.disputes': 'チャージバック対応',
+  'nav.preDisputes': '予防アラート',
+  'nav.payoutOps': '振込管理',
+  'nav.acquirers': 'アクワイアリングルーティング',
+  'nav.onboarding': '加盟店オンボーディング',
+  'nav.fleet': '端末フリート',
+  'nav.partners': 'チャネルパートナー',
 };
 
 export const ko: Dictionary = {
@@ -1174,6 +1304,19 @@ export const ko: Dictionary = {
   'nav.kiosks': '키오스크 및 디스플레이',
   'nav.reportBuilder': '보고서 빌더',
   'nav.channels': '채널 동기화',
+  // Payments-operations surfaces
+  'nav.group.paymentsOps': '결제 운영',
+  'nav.processing': '처리 및 플랜',
+  'nav.cardVault': '카드 보관함',
+  'nav.feePrograms': '수수료 프로그램',
+  'nav.tenders': '대체 결제 수단',
+  'nav.disputes': '차지백 분쟁',
+  'nav.preDisputes': '분쟁 사전 알림',
+  'nav.payoutOps': '정산 관리',
+  'nav.acquirers': '매입처 라우팅',
+  'nav.onboarding': '가맹점 온보딩',
+  'nav.fleet': '단말기 운용',
+  'nav.partners': '채널 파트너',
 };
 
 export const vi: Dictionary = {
@@ -1277,6 +1420,19 @@ export const vi: Dictionary = {
   'nav.kiosks': 'Kiosk và màn hình',
   'nav.reportBuilder': 'Trình tạo báo cáo',
   'nav.channels': 'Đồng bộ kênh',
+  // Payments-operations surfaces
+  'nav.group.paymentsOps': 'Vận hành thanh toán',
+  'nav.processing': 'Xử lý và gói dịch vụ',
+  'nav.cardVault': 'Két lưu thẻ',
+  'nav.feePrograms': 'Chương trình phí',
+  'nav.tenders': 'Phương thức thanh toán khác',
+  'nav.disputes': 'Tranh chấp và hoàn tiền',
+  'nav.preDisputes': 'Cảnh báo trước tranh chấp',
+  'nav.payoutOps': 'Quản lý đối soát',
+  'nav.acquirers': 'Định tuyến acquiring',
+  'nav.onboarding': 'Onboarding thương nhân',
+  'nav.fleet': 'Quản lý thiết bị',
+  'nav.partners': 'Đối tác kênh',
 };
 
 export const id: Dictionary = {
@@ -1380,6 +1536,19 @@ export const id: Dictionary = {
   'nav.kiosks': 'Kios & Layar',
   'nav.reportBuilder': 'Pembuat Laporan',
   'nav.channels': 'Sinkronisasi Saluran',
+  // Payments-operations surfaces
+  'nav.group.paymentsOps': 'Operasi pembayaran',
+  'nav.processing': 'Pemrosesan & paket',
+  'nav.cardVault': 'Brankas kartu',
+  'nav.feePrograms': 'Program biaya',
+  'nav.tenders': 'Metode bayar alternatif',
+  'nav.disputes': 'Sengketa & chargeback',
+  'nav.preDisputes': 'Peringatan pra-sengketa',
+  'nav.payoutOps': 'Kontrol payout',
+  'nav.acquirers': 'Perutean akquirer',
+  'nav.onboarding': 'Onboarding merchant',
+  'nav.fleet': 'Armada terminal',
+  'nav.partners': 'Mitra kanal',
 };
 
 export const th: Dictionary = {
@@ -1483,6 +1652,19 @@ export const th: Dictionary = {
   'nav.kiosks': 'ตู้บริการและจอแสดงผล',
   'nav.reportBuilder': 'เครื่องมือสร้างรายงาน',
   'nav.channels': 'การซิงค์ช่องทาง',
+  // Payments-operations surfaces
+  'nav.group.paymentsOps': 'การดำเนินงานชำระเงิน',
+  'nav.processing': 'การประมวลผลและแพ็กเกจ',
+  'nav.cardVault': 'ตู้นิรภัยบัตร',
+  'nav.feePrograms': 'โปรแกรมค่าธรรมเนียม',
+  'nav.tenders': 'ช่องทางชำระเงินอื่น',
+  'nav.disputes': 'ข้อพิพาทและ chargeback',
+  'nav.preDisputes': 'เตือนก่อนข้อพิพาท',
+  'nav.payoutOps': 'ควบคุมการจ่ายเงิน',
+  'nav.acquirers': 'เส้นทางผู้รับบัตร',
+  'nav.onboarding': 'การลงทะเบียนร้านค้า',
+  'nav.fleet': 'กองอุปกรณ์',
+  'nav.partners': 'พันธมิตรช่องทาง',
 };
 
 export const sw: Dictionary = {
@@ -1586,6 +1768,19 @@ export const sw: Dictionary = {
   'nav.kiosks': 'Kioski na Skrini',
   'nav.reportBuilder': 'Kijenzi cha Ripoti',
   'nav.channels': 'Usawazishaji wa Njia',
+  // Payments-operations surfaces
+  'nav.group.paymentsOps': 'Uendeshaji wa malipo',
+  'nav.processing': 'Usindikaji na mipango',
+  'nav.cardVault': 'Hazina ya kadi',
+  'nav.feePrograms': 'Mipango ya ada',
+  'nav.tenders': 'Njia mbadala za malipo',
+  'nav.disputes': 'Migogoro na chargeback',
+  'nav.preDisputes': 'Arifa kabla ya mgogoro',
+  'nav.payoutOps': 'Udhibiti wa malipo',
+  'nav.acquirers': 'Uelekezi wa wakala wa kadi',
+  'nav.onboarding': 'Usajili wa wafanyabiashara',
+  'nav.fleet': 'Kundi la vifaa',
+  'nav.partners': 'Washirika wa njia',
 };
 
 export const he: Dictionary = {
@@ -1689,6 +1884,19 @@ export const he: Dictionary = {
   'nav.kiosks': 'קיוסקים ומסכים',
   'nav.reportBuilder': 'בונה הדוחות',
   'nav.channels': 'סנכרון ערוצים',
+  // Payments-operations surfaces
+  'nav.group.paymentsOps': 'תפעול תשלומים',
+  'nav.processing': 'עיבוד וחבילות',
+  'nav.cardVault': 'כספת כרטיסים',
+  'nav.feePrograms': 'תוכניות עמלות',
+  'nav.tenders': 'אמצעי תשלום חלופיים',
+  'nav.disputes': 'מחלוקות וחיובים חוזרים',
+  'nav.preDisputes': 'התראות לפני מחלוקת',
+  'nav.payoutOps': 'בקרת הפקדות',
+  'nav.acquirers': 'ניתוב סליקה',
+  'nav.onboarding': 'צירוף עסקים',
+  'nav.fleet': 'צי המכשירים',
+  'nav.partners': 'שותפי ערוץ',
 };
 
 export const fa: Dictionary = {
@@ -1792,6 +2000,19 @@ export const fa: Dictionary = {
   'nav.kiosks': 'کیوسک‌ها و نمایشگرها',
   'nav.reportBuilder': 'سازنده گزارش',
   'nav.channels': 'همگام‌سازی کانال',
+  // Payments-operations surfaces
+  'nav.group.paymentsOps': 'عملیات پرداخت',
+  'nav.processing': 'پردازش و طرح‌ها',
+  'nav.cardVault': 'گاوصندوق کارت',
+  'nav.feePrograms': 'طرح‌های کارمزد',
+  'nav.tenders': 'روش‌های پرداخت جایگزین',
+  'nav.disputes': 'اختلاف‌ها و برگشت وجه',
+  'nav.preDisputes': 'هشدارهای پیش از اختلاف',
+  'nav.payoutOps': 'مدیریت واریزها',
+  'nav.acquirers': 'مسیریابی پذیرنده',
+  'nav.onboarding': 'ثبت‌نام پذیرنده',
+  'nav.fleet': 'ناوگان دستگاه‌ها',
+  'nav.partners': 'شرکان کانال',
 };
 
 export const dictionaries: Record<Locale, Dictionary> = { en, es, fr, de, pt, ar, zh, hi, tr, ja, ko, vi, id, th, sw, he, fa };

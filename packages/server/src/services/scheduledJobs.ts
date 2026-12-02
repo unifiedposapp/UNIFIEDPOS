@@ -1,6 +1,7 @@
 // ─── Scheduled jobs (§19 campaigns, §10 payouts, §29 webhook retry, §12
 // low-stock, §37 retention purge, stored-value & loyalty expiry, §31
-// reconciliation) ─────────────────────────────────────────────────────────────
+// reconciliation, payments-ops: disputes / pre-dispute / payouts / reserve /
+// terminal fleet / partner residuals / KYB recheck) ───────────────────────────
 // Each job is idempotent and bounded (a per-run cap) so a backlog can never
 // stall the tick. Registered via registerAllJobs() before startScheduler().
 // Every `scheduledAt` / `expiresAt` / `dueDate` field in the schema that had
@@ -11,10 +12,31 @@ import { runSubscriptionCycle } from './subscriptionBilling.js';
 import { isOverdue } from './platformBilling.js';
 import { createAuditEvent } from '../utils/audit.js';
 import { registerJob, type JobResult } from './scheduler.js';
+import { addonRenewJob, addonGraceSweepJob, usageInvoiceJob } from './addonBilling.js';
 import { emitEvent } from './eventBus.js';
 import { sendEmail, isEmailConfigured } from './email.js';
 import { round2 } from './moneyMath.js';
 import { registerGlobalJobs } from './globalJobs.js';
+import {
+  sampleSli,
+  rollupSlo,
+  purgeReliabilityHistory,
+} from './sloPipeline.js';
+import {
+  flushBuffers,
+  detectAndEscalate,
+  buildBaseline,
+  refreshVerdicts,
+  purgeOlderThan as purgeIpTelemetry,
+} from './ipTelemetry.js';
+// Payments-operations legs. The arithmetic is in the pure services; these jobs are
+// the only thing that makes those numbers move on their own.
+import { triageQueue, type TriageCase } from './disputeOps.js';
+import { nextBusinessDay, nextRetry, reserveExposure } from './payoutPlan.js';
+import { HEARTBEAT_STALE_MINUTES, deviceHealth } from './terminalFleet.js';
+import { runAlertSweep } from './preDisputeOps.js';
+import { accrueClosedPeriod, reviewAgingAccruals } from './partnerOps.js';
+import { recheckQueue } from './merchantUnderwriting.js';
 
 const SEC = 1000;
 const MIN = 60 * SEC;
@@ -381,7 +403,7 @@ async function retentionPurge(): Promise<JobResult> {
 // in one idempotent tick (see services/subscriptionBilling.ts).
 async function subscriptionCycleJob(): Promise<JobResult> {
   const r = await runSubscriptionCycle();
-  const touched = r.trialsActivated + r.periodsAdvanced + r.invoicesCharged + r.dunned + r.cancelled;
+  const touched = r.trialsActivated + r.periodsAdvanced + r.invoicesCharged + r.dunned + r.needsConsent + r.cancelled;
   return { recordsProcessed: touched, ...r };
 }
 
@@ -416,6 +438,379 @@ async function suspendOverdueAccountsJob(): Promise<JobResult> {
   return { recordsProcessed: suspended, message: suspended ? `suspended ${suspended}` : undefined };
 }
 
+// ─── §39 Reliability: SLI sampling + SLO rollup ──────────────────────────────
+// The in-process counters in observability.ts are per-replica and reset on boot,
+// so a durable minute-grain ledger is the only way to carry a 30-day window. The
+// sample job runs on this replica only when it is the scheduler leader (single
+// writer), which is honest: a multi-region split still gets a correct global
+// picture wherever SCHEDULER_ENABLED is set. See services/sloPipeline.ts.
+async function sloSampleJob(): Promise<JobResult> {
+  const r = await sampleSli();
+  return { recordsProcessed: r.wrote, message: r.skipped };
+}
+
+async function sloRollupJob(): Promise<JobResult> {
+  const r = await rollupSlo();
+  return { recordsProcessed: r.snapshots.length, message: r.alerts.length ? `${r.alerts.length} alert(s)` : undefined };
+}
+
+// ─── §37 Network defense: flush / detect / baseline / cache refresh ──────────
+async function ipFlushJob(): Promise<JobResult> {
+  const r = await flushBuffers();
+  return { recordsProcessed: r.windows + r.events };
+}
+
+async function ipVerdictRefreshJob(): Promise<JobResult> {
+  await refreshVerdicts();
+  return { recordsProcessed: 0 };
+}
+
+async function ipDetectJob(): Promise<JobResult> {
+  // Persist the newest counters first so detection reads a fresh window, then
+  // escalate verdicts and refresh the cache the limiters read on every request.
+  await flushBuffers();
+  const r = await detectAndEscalate();
+  await refreshVerdicts();
+  return { recordsProcessed: r.ips, message: r.escalated ? `${r.escalated} escalated, ${r.alerts} alert(s)` : `${r.alerts} alert(s)` };
+}
+
+async function ipBaselineJob(): Promise<JobResult> {
+  const r = await buildBaseline();
+  return { recordsProcessed: r.metrics };
+}
+
+async function reliabilityPurgeJob(): Promise<JobResult> {
+  const days = Number(process.env.RELIABILITY_RETENTION_DAYS) || 120;
+  const rel = await purgeReliabilityHistory(days);
+  const sec = await purgeIpTelemetry(days);
+  return { recordsProcessed: rel.sli + rel.probes + rel.snapshots + sec.events + sec.windows + sec.alerts };
+}
+
+// ─── Payments operations: dispute deadlines ────────────────────────────────
+// A dispute is lost by the calendar far more often than by the evidence. The
+// network respond-by date is authoritative when the acquirer export carries one;
+// otherwise the window is derived per brand, and the case is triaged with the same
+// scoring the dispute board shows — so the alert names an action, not just a date.
+async function disputeDeadlineAlerts(): Promise<JobResult> {
+  const now = new Date();
+  const cases = await prisma.disputeCase.findMany({
+    where: { stage: { in: ['OPEN', 'EVIDENCE_DRAFT', 'SUBMITTED', 'RESUBMITTED'] } },
+    orderBy: { respondBy: 'asc' },
+    take: 400,
+  });
+  if (!cases.length) return { recordsProcessed: 0 };
+
+  const money = (value: unknown): number => Math.round((Number(value) || 0) * 100) / 100;
+  const [evidence, details] = await Promise.all([
+    prisma.disputeEvidence.findMany({ where: { caseId: { in: cases.map((c) => c.id) } }, select: { caseId: true, kind: true, included: true, fileRef: true, detail: true, submittedAt: true } }),
+    prisma.cardChargeDetail.findMany({ where: { paymentId: { in: [...new Set(cases.map((c) => c.paymentId))] } } }),
+  ]);
+  const byCase = new Map<string, typeof evidence>();
+  for (const row of evidence) {
+    const list = byCase.get(row.caseId);
+    if (list) list.push(row); else byCase.set(row.caseId, [row]);
+  }
+
+  // One recent-notification query per org → the cases already alerted in 24h.
+  const dayAgo = new Date(now.getTime() - DAY);
+  const orgs = [...new Set(cases.map((c) => c.organizationId))];
+  const alerted = new Set<string>();
+  for (const orgId of orgs) {
+    const recent = await prisma.notification.findMany({
+      where: { organizationId: orgId, type: 'DISPUTE_DEADLINE', createdAt: { gte: dayAgo } },
+      select: { data: true },
+      take: 300,
+    });
+    for (const n of recent) {
+      const cid = (n.data as any)?.caseId;
+      if (cid) alerted.add(`${orgId}:${cid}`);
+    }
+  }
+
+  let processed = 0;
+  let escalated = 0;
+  for (const orgId of orgs) {
+    const mine = cases.filter((c) => c.organizationId === orgId);
+    const shaped: TriageCase[] = mine.map((c) => {
+      const detail = details.find((d) => d.paymentId === c.paymentId);
+      return {
+        id: c.id,
+        amount: money(c.amount),
+        currency: c.currency,
+        fee: money(c.fee),
+        stage: c.stage,
+        network: c.network,
+        reasonCode: c.reasonCode,
+        reasonLabel: c.reasonLabel,
+        openedAt: c.openedAt,
+        respondBy: c.respondBy,
+        submittedAt: c.submittedAt,
+        evidence: byCase.get(c.id) ?? [],
+        liabilityShifted: c.liabilityShifted,
+        threeDSResult: detail?.threeDSResult ?? null,
+        autoResolved: c.autoResolved,
+      } as TriageCase;
+    });
+    const rows = triageQueue(shaped, { now });
+    for (const row of rows) {
+      const src = mine.find((c) => c.id === row.id)!;
+      // Keep the board honest: coverage and the derived deadline are stored back.
+      await prisma.disputeCase.update({
+        where: { id: row.id },
+        data: { coveragePercent: row.packet.coveragePercent, evidenceCount: row.packet.present.length, respondBy: src.respondBy ?? row.deadline.respondBy },
+      }).catch(() => undefined);
+      if (!row.deadline.overdue && !row.deadline.urgent) continue;
+      if (alerted.has(`${orgId}:${row.id}`)) continue;
+      await emitEvent({
+        organizationId: orgId,
+        event: 'dispute.deadline',
+        data: {
+          caseId: row.id,
+          caseNumber: src.caseNumber,
+          amount: row.amount,
+          currency: src.currency,
+          daysRemaining: row.deadline.daysRemaining,
+          overdue: row.deadline.overdue,
+          action: row.action,
+          grade: row.packet.grade,
+          missing: row.packet.missing,
+        },
+      });
+      alerted.add(`${orgId}:${row.id}`);
+      processed++;
+      if (row.action === 'ESCALATE') escalated++;
+    }
+  }
+  return { recordsProcessed: processed, message: processed ? `${processed} case(s) at or past deadline, ${escalated} escalated` : undefined };
+}
+
+// ─── Payments operations: pre-dispute alert sweep ──────────────────────────
+// Alerts carry a 24-72h response window. Left alone they become chargebacks with
+// the fee and the ratio hit; this expires what nobody answered (so the queue
+// reflects reality) and, only when PREDISPUTE_AUTO_REFUND_ENABLED is set, refunds
+// the alerts the policy says are safe to refund without a human. See
+// services/preDisputeOps.ts.
+async function preDisputeAlertSweep(): Promise<JobResult> {
+  const r = await runAlertSweep();
+  return { recordsProcessed: r.recordsProcessed, message: r.message };
+}
+
+// ─── Payments operations: failed-payout retry ladder ───────────────────────
+// A payout the bank returned for a fixable reason (temporary hold, no funds at
+// the cutoff) must come back on the merchant's own ladder; one it rejected for a
+// dead account must stop immediately and be escalated, because retrying an
+// INVALID_ACCOUNT thirty times is how a merchant loses money to per-attempt fees.
+async function payoutRetrySweep(): Promise<JobResult> {
+  const now = new Date();
+  const due = await prisma.payout.findMany({
+    where: {
+      status: { in: ['FAILED', 'RETURNED'] },
+      OR: [{ nextRetryAt: null }, { nextRetryAt: { lte: now } }],
+    },
+    orderBy: { nextRetryAt: 'asc' },
+    take: 50,
+  });
+  if (!due.length) return { recordsProcessed: 0 };
+
+  const policies = await prisma.payoutPolicy.findMany({ where: { organizationId: { in: [...new Set(due.map((p) => p.organizationId))] } } });
+  let rescheduled = 0;
+  let givenUp = 0;
+  for (const row of due) {
+    const policy = policies.find((p) => p.organizationId === row.organizationId) ?? null;
+    const attempts = Number(row.attempts || 0);
+    const verdict = nextRetry({ error: row.lastError, attempts, policy: policy as any, from: now });
+    if (verdict.giveUp) {
+      // Clearing nextRetryAt is what makes the give-up durable: the row leaves the
+      // retry pool and can only come back when a human fixes the destination.
+      await prisma.payout.update({ where: { id: row.id }, data: { nextRetryAt: null, attempts: verdict.attempt } });
+      await emitEvent({
+        organizationId: row.organizationId,
+        event: 'payout.failed_permanently',
+        data: { id: row.id, amount: Number(row.amount), currency: row.currency, reason: verdict.reason, error: row.lastError, attempts: verdict.attempt },
+      });
+      await createAuditEvent({
+        organizationId: row.organizationId,
+        action: 'PAYOUT_RETRY_EXHAUSTED',
+        resourceType: 'PAYOUT',
+        resourceId: row.id,
+        metadata: { by: 'system:payout.retry-sweep', reason: verdict.reason, attempts: verdict.attempt },
+      });
+      givenUp++;
+      continue;
+    }
+    const when = verdict.nextRetryAt ? nextBusinessDay(verdict.nextRetryAt, (policy as any)?.holidayCalendar) : null;
+    await prisma.payout.update({
+      where: { id: row.id },
+      data: { status: 'PENDING', scheduledAt: when, attempts: verdict.attempt, nextRetryAt: when, lastError: row.lastError },
+    });
+    await createAuditEvent({
+      organizationId: row.organizationId,
+      action: 'PAYOUT_RETRY_SCHEDULED',
+      resourceType: 'PAYOUT',
+      resourceId: row.id,
+      previousValue: { status: row.status, attempts },
+      newValue: { status: 'PENDING', attempts: verdict.attempt, nextRetryAt: when, ladder: verdict.ladder },
+      metadata: { by: 'system:payout.retry-sweep', reason: verdict.reason },
+    });
+    rescheduled++;
+  }
+  return { recordsProcessed: rescheduled + givenUp, message: givenUp ? `${rescheduled} rescheduled, ${givenUp} payout(s) need new account details` : rescheduled ? `${rescheduled} rescheduled` : undefined };
+}
+
+// ─── Payments operations: rolling-reserve release ──────────────────────────
+// A reserve that never releases is a float the acquirer took for nothing, so each
+// hold is swept on its own release date and the merchant is told the money is
+// theirs. Overdue holds (release date already past when the job first sees them)
+// are reported rather than silently paid.
+async function reserveReleaseSweep(): Promise<JobResult> {
+  const now = new Date();
+  const due = await prisma.reserveHold.findMany({ where: { status: 'HELD', releaseAt: { lte: now } }, orderBy: { releaseAt: 'asc' }, take: 500 });
+  let released = 0;
+  let amount = 0;
+  for (const orgId of [...new Set(due.map((h) => h.organizationId))]) {
+    const rows = due.filter((h) => h.organizationId === orgId);
+    if (!rows.length) continue;
+    await prisma.reserveHold.updateMany({ where: { id: { in: rows.map((h) => h.id) } }, data: { status: 'RELEASED', releasedAt: now } });
+    const sum = Math.round(rows.reduce((total, h) => total + Number(h.amount), 0) * 100) / 100;
+    await createAuditEvent({
+      organizationId: orgId,
+      action: 'RESERVE_RELEASED',
+      resourceType: 'RESERVE_HOLD',
+      resourceId: rows[0].id,
+      newValue: { count: rows.length, amount: sum, by: 'system:reserve.release' },
+    });
+    await emitEvent({ organizationId: orgId, event: 'reserve.released', data: { count: rows.length, amount: sum, currency: rows[0].currency } });
+    // Anything still HELD past its date after the sweep is an exception worth
+    // naming, not a footnote: it means a hold was re-flagged after a chargeback.
+    const held = await prisma.reserveHold.findMany({ where: { organizationId: orgId, status: 'HELD' }, select: { id: true, amount: true, releaseAt: true, heldAt: true, status: true }, take: 300 });
+    const exposure = reserveExposure(held.map((h) => ({ ...h, amount: Number(h.amount) })), now);
+    if (exposure.overdue > 0) {
+      await emitEvent({ organizationId: orgId, event: 'reserve.overdue', data: { amount: exposure.overdue, ids: exposure.overdueIds, oldest: exposure.oldest } });
+    }
+    released += rows.length;
+    amount = Math.round((amount + sum) * 100) / 100;
+  }
+  return { recordsProcessed: released, message: released ? `${released} hold(s) worth ${amount.toFixed(2)} released` : undefined };
+}
+
+// ─── Payments operations: terminal fleet heartbeat ─────────────────────────
+// Fleet truth is what makes "the reader at lane 4 is offline" a queryable
+// statement. A device is judged by how long ago it last checked in, and a unit
+// that has never been seen at all is a provisioning problem rather than a fault.
+// Already-dead units are not re-alerted every tick — one notification per device
+// per day is the limit.
+async function terminalHeartbeatSweep(): Promise<JobResult> {
+  const now = new Date();
+  const staleMinutes = Math.max(1, Number(process.env.FLEET_HEARTBEAT_STALE_MINUTES) || HEARTBEAT_STALE_MINUTES);
+  const units = await prisma.terminalUnit.findMany({
+    where: { status: { in: ['ACTIVE', 'ASSIGNED'] }, updatedAt: { gte: new Date(now.getTime() - 30 * DAY) } },
+    take: 1000,
+  });
+  if (!units.length) return { recordsProcessed: 0 };
+
+  const dayAgo = new Date(now.getTime() - DAY);
+  const orgs = [...new Set(units.map((u) => u.organizationId))];
+  const alerted = new Set<string>();
+  for (const orgId of orgs) {
+    const recent = await prisma.notification.findMany({
+      where: { organizationId: orgId, type: { in: ['DEVICE_OFFLINE'] }, createdAt: { gte: dayAgo } },
+      select: { data: true },
+      take: 300,
+    });
+    for (const n of recent) {
+      const did = (n.data as any)?.deviceId;
+      if (did) alerted.add(`${orgId}:${did}`);
+    }
+  }
+
+  let marked = 0;
+  let notified = 0;
+  for (const unit of units) {
+    const view = deviceHealth({ lastSeenAt: unit.lastSeenAt, batteryPercent: unit.batteryPercent, status: unit.status }, { now, staleMinutes });
+    if (view.health === 'ONLINE') continue;
+    if (['OFFLINE', 'DEAD'].includes(view.health) && unit.status !== 'OFFLINE') {
+      await prisma.terminalUnit.update({ where: { id: unit.id }, data: { status: 'OFFLINE' } });
+      marked++;
+    }
+    const key = `${unit.organizationId}:${unit.id}`;
+    if (alerted.has(key) || view.health === 'STALE') continue;
+    await emitEvent({
+      organizationId: unit.organizationId,
+      event: 'device.offline',
+      data: { deviceId: unit.id, deviceName: `${unit.modelCode} ${unit.serial}`, serial: unit.serial, health: view.health, minutesSinceSeen: view.minutesSinceSeen, batteryPercent: view.batteryPercent, actionable: view.actionable },
+    });
+    alerted.add(key);
+    notified++;
+  }
+  return { recordsProcessed: marked + notified, message: notified ? `${notified} device(s) alerted, ${marked} marked offline` : marked ? `${marked} marked offline` : undefined };
+}
+
+// ─── Payments operations: partner residuals + aging ────────────────────────
+// Monthly accrual for the month that has actually closed, plus the aged-payable
+// and dormancy review. Both are idempotent: the accrual upserts on
+// (partner, period) and refuses to re-write a row finance already approved.
+async function partnerResidualAccrualJob(): Promise<JobResult> {
+  const r = await accrueClosedPeriod();
+  return { recordsProcessed: r.recordsProcessed, message: r.message };
+}
+
+async function partnerAgingJob(): Promise<JobResult> {
+  const r = await reviewAgingAccruals();
+  return { recordsProcessed: r.recordsProcessed, message: r.overdue || r.dormant ? `${r.overdue} overdue residual(s), ${r.dormant} dormant partner(s)` : undefined };
+}
+
+// ─── Payments operations: KYB / underwriting recheck ──────────────────────
+// Underwriting is not a one-time gate: a merchant approved as LOW risk two years
+// ago whose chargeback rate has since climbed is still trading on stale consent.
+// The cadence is per risk tier; this flags the queue and asks a human, because an
+// automated job must never change a risk decision on its own.
+async function kybRecheckSweep(): Promise<JobResult> {
+  const now = new Date();
+  const apps = await prisma.merchantApplication.findMany({ where: { status: 'APPROVED' }, take: 2000 });
+  if (!apps.length) return { recordsProcessed: 0 };
+  const due = recheckQueue(apps.map((a) => ({ id: a.id, status: a.status, riskTier: a.riskTier, decidedAt: a.decidedAt, recheckDueAt: a.recheckDueAt, screening: a.screening as any })), now);
+  if (!due.length) return { recordsProcessed: 0 };
+
+  // Re-alerting daily would bury the queue, so a flagged application stays quiet
+  // for a week; the real recheck (POST /api/onboarding/:id/recheck) resets it.
+  const weekAgo = new Date(now.getTime() - 7 * DAY);
+  const orgs = [...new Set(due.map((d) => apps.find((a) => a.id === d.id)?.organizationId).filter(Boolean) as string[])];
+  const alerted = new Set<string>();
+  for (const orgId of orgs) {
+    const recent = await prisma.notification.findMany({
+      where: { organizationId: orgId, type: 'KYB_RECHECK', createdAt: { gte: weekAgo } },
+      select: { data: true },
+      take: 200,
+    });
+    for (const n of recent) {
+      const aid = (n.data as any)?.applicationId;
+      if (aid) alerted.add(String(aid));
+    }
+  }
+
+  let flagged = 0;
+  for (const item of due) {
+    const app = apps.find((a) => a.id === item.id);
+    if (!app || alerted.has(app.id)) continue;
+    await emitEvent({
+      organizationId: app.organizationId,
+      event: 'kyb.recheck_due',
+      data: { applicationId: app.id, id: app.id, legalName: app.legalName, tier: item.tier, due: item.due, overdueDays: item.overdueDays, mid: app.mid },
+    });
+    await prisma.merchantApplication.update({ where: { id: app.id }, data: { recheckDueAt: new Date(now.getTime() + 7 * DAY) } });
+    await createAuditEvent({
+      organizationId: app.organizationId,
+      action: 'KYB_RECHECK_DUE',
+      resourceType: 'MERCHANT_APPLICATION',
+      resourceId: app.id,
+      metadata: { by: 'system:kyb.recheck', tier: item.tier, overdueDays: item.overdueDays },
+    });
+    alerted.add(app.id);
+    flagged++;
+  }
+  return { recordsProcessed: flagged, message: flagged ? `${due.length} application(s) due, ${flagged} flagged` : undefined };
+}
+
 /** Register every scheduled job. Idempotent (registerJob replaces by name). */
 export function registerAllJobs(): void {
   registerJob({ name: 'webhooks.retry-failed', intervalMs: 30 * SEC, runOnStart: true, handler: retryFailedWebhooks });
@@ -429,6 +824,32 @@ export function registerAllJobs(): void {
   registerJob({ name: 'compliance.retention-purge', intervalMs: DAY, handler: retentionPurge });
   registerJob({ name: 'billing.subscription-cycle', intervalMs: 15 * MIN, runOnStart: true, handler: subscriptionCycleJob });
   registerJob({ name: 'platform.suspend-overdue', intervalMs: 6 * HOUR, runOnStart: true, handler: suspendOverdueAccountsJob });
+  // §39 Reliability + §37 network defense. The sample/flush jobs are frequent and
+  // cheap (bounded in-memory drain); rollup/detect/baseline are heavier and run
+  // on their own cadence; the verdict refresh keeps the adaptive ceiling warm.
+  registerJob({ name: 'slo.sample', intervalMs: MIN, runOnStart: true, handler: sloSampleJob });
+  registerJob({ name: 'slo.rollup', intervalMs: HOUR, runOnStart: true, handler: sloRollupJob });
+  registerJob({ name: 'ip.flush', intervalMs: MIN, runOnStart: true, handler: ipFlushJob });
+  registerJob({ name: 'ip.verdict-refresh', intervalMs: 30 * SEC, runOnStart: true, handler: ipVerdictRefreshJob });
+  registerJob({ name: 'ip.detect', intervalMs: Number(process.env.IP_DETECT_INTERVAL_MS) || 5 * MIN, handler: ipDetectJob });
+  registerJob({ name: 'ip.baseline', intervalMs: 6 * HOUR, handler: ipBaselineJob });
+  registerJob({ name: 'reliability.purge', intervalMs: DAY, handler: reliabilityPurgeJob });
+  // Payments operations. Deadlines are checked hourly (a dispute lost is a written-off
+  // sale), the money-moving sweeps daily, and the fleet heartbeat runs often enough
+  // that a dead reader at lane 4 is known before the queue forms.
+  registerJob({ name: 'disputes.deadline-alerts', intervalMs: HOUR, runOnStart: true, handler: disputeDeadlineAlerts });
+  registerJob({ name: 'predispute.alert-sweep', intervalMs: 30 * MIN, runOnStart: true, handler: preDisputeAlertSweep });
+  registerJob({ name: 'payout.retry-sweep', intervalMs: 15 * MIN, handler: payoutRetrySweep });
+  registerJob({ name: 'reserve.release-sweep', intervalMs: 6 * HOUR, runOnStart: true, handler: reserveReleaseSweep });
+  registerJob({ name: 'fleet.heartbeat', intervalMs: 5 * MIN, handler: terminalHeartbeatSweep });
+  registerJob({ name: 'partners.residual-accrual', intervalMs: DAY, handler: partnerResidualAccrualJob });
+  registerJob({ name: 'partners.aging-review', intervalMs: DAY, handler: partnerAgingJob });
+  registerJob({ name: 'kyb.recheck-sweep', intervalMs: DAY, runOnStart: true, handler: kybRecheckSweep });
+  // Paid add-ons: renew stored-card subscriptions, sweep lapsed ones past grace and
+  // revoke their tokens, and roll up + invoice USAGE meters on their own cadence.
+  registerJob({ name: 'addons.renew', intervalMs: 6 * HOUR, runOnStart: true, handler: addonRenewJob });
+  registerJob({ name: 'addons.grace-sweep', intervalMs: DAY, runOnStart: true, handler: addonGraceSweepJob });
+  registerJob({ name: 'addons.usage-invoice', intervalMs: DAY, handler: usageInvoiceJob });
   // Global-expansion jobs (fiscal chain, sweeps, replenishment drafts, royalty
   // close, benchmark cells, mesh leases) live in their own registry module.
   registerGlobalJobs();

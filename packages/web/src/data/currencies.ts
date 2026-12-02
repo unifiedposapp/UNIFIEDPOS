@@ -209,3 +209,18 @@ export function isValidCurrency(code: string): boolean {
 export function currencySymbol(code: string): string {
   return CURRENCY_BY_CODE[(code || '').toUpperCase()]?.symbol || code.toUpperCase();
 }
+
+// Minor-unit exponent for a currency. Falls back to 2 for unknown codes and
+// for special/unit-of-account codes whose `decimals` is -1 (not applicable),
+// so amounts always render with a sane precision instead of collapsing.
+export function currencyDecimals(code: string): number {
+  const d = CURRENCY_BY_CODE[(code || '').toUpperCase()]?.decimals;
+  return d == null || d < 0 ? 2 : d;
+}
+
+// Format a raw amount using the currency's own minor-unit precision
+// (JPY → 0, KWD → 3, USD → 2). Used by every money display so global
+// currencies are neither over- nor under-rounded.
+export function formatAmount(amount: number | string, code: string): string {
+  return Number(amount || 0).toFixed(currencyDecimals(code));
+}

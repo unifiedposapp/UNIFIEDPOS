@@ -16,8 +16,11 @@ import {
   methodsByCategory,
   paymentMethodsForCountry,
 } from '../data/paymentMethods.js';
-import { createCharge, refundCharge, activeProvider, isStripeConfigured } from '../services/paymentProvider.js';
+import { createCharge, refundCharge, activeProvider, isStripeConfigured, scaRequiredForMandate, type CardEvidence } from '../services/paymentProvider.js';
+import { recordCardCharge } from '../services/cardLedger.js';
+import { authorizeCharge, type ChargeOrigin, type MandateLike } from '../services/cardVault.js';
 import { evaluateFraud } from '../services/fraud.js';
+import { recordPaymentAttempt, fraudVelocitySignals, clientIp } from '../services/ipTelemetry.js';
 
 const router = Router();
 
@@ -42,6 +45,69 @@ const processPaymentSchema = z.object({
   paymentMethodId: z.string().optional(),
   // false = authorize only (capture later); default captures immediately.
   capture: z.boolean().optional(),
+  // ─── Card-on-file / mandate plumbing ────────────────────────────────────
+  /** Charge a token already in the vault instead of a freshly collected one. */
+  storedMethodId: z.string().optional(),
+  /**
+   * Who is initiating the charge. CIT is the normal checkout; MOTO is a stored
+   * card used while the customer is on the phone (on-premise MIT); MIT is a
+   * merchant-initiated charge and is refused without a live mandate.
+   */
+  initiation: z.enum(['CIT', 'MIT', 'MOTO']).optional(),
+  chargeOrigin: z.enum(['RECURRING_SUBSCRIPTION', 'UNSCHEDULED_CONSENT', 'DELAYED_CHARGE', 'NO_SHOW']).optional(),
+  /** Remember this card for later charges (raises the PSP-side mandate). */
+  saveCardForLater: z.boolean().optional(),
+  /**
+   * Reader that took the card, when the sale was rung up at a terminal. It belongs
+   * on the slip: a cardholder scanning a statement line looks for the terminal as
+   * much as the merchant name.
+   */
+  terminalId: z.string().max(60).optional(),
+  /** Override the entry mode when the connector reported none (keyed/MOTO sales). */
+  entryMode: z.enum(['CONTACTLESS', 'CHIP', 'SWIPE', 'MANUAL', 'CARD_ON_FILE', 'FEDERATED_TOKEN']).optional(),
+  /** Consent wording recorded alongside the PSP mandate. Nothing is invented here. */
+  mandate: z.object({
+    type: z.enum(['RECURRING', 'UNSPECIFIED', 'UNACCOUNTPROMISSORY']).optional(),
+    interval: z.enum(['DAY', 'WEEK', 'MONTH', 'QUARTER', 'YEAR', 'ADHOC']).optional(),
+    amountCap: z.number().min(0).max(1e9).nullable().optional(),
+    consentText: z.string().min(10).max(2000).optional(),
+    consentChannel: z.enum(['WEB', 'IN_STORE', 'PHONE', 'API']).optional(),
+  }).nullable().optional(),
+  /**
+   * Level 2/3 commercial-card detail collected at the register. The provider
+   * validates it before sending; an incomplete submission is dropped rather than
+   * billed at the consumer rate, so the POS may post it optimistically.
+   */
+  levelData: z.object({
+    level: z.number().int().min(1).max(3).optional(),
+    invoiceNumber: z.string().max(40).nullable().optional(),
+    purchaseOrderNumber: z.string().max(40).nullable().optional(),
+    taxId: z.string().max(40).nullable().optional(),
+    taxIdType: z.string().max(6).nullable().optional(),
+    customerCode: z.string().max(40).nullable().optional(),
+    taxAmount: z.number().min(0).nullable().optional(),
+    freightAmount: z.number().min(0).nullable().optional(),
+    dutyAmount: z.number().min(0).nullable().optional(),
+    discountAmount: z.number().min(0).nullable().optional(),
+    shipToPostal: z.string().max(10).nullable().optional(),
+    shipToCountry: z.string().max(2).nullable().optional(),
+    merchantCountry: z.string().max(2).nullable().optional(),
+    summaryCommodityCode: z.string().max(8).nullable().optional(),
+    items: z.array(z.object({
+      name: z.string().max(120).nullable().optional(),
+      sku: z.string().max(60).nullable().optional(),
+      quantity: z.number().min(0).nullable().optional(),
+      unitPrice: z.number().min(0).nullable().optional(),
+      lineTotal: z.number().min(0).nullable().optional(),
+      discountAmount: z.number().min(0).nullable().optional(),
+      taxAmount: z.number().min(0).nullable().optional(),
+      commodityCode: z.string().max(8).nullable().optional(),
+      unitOfMeasure: z.string().max(8).nullable().optional(),
+      productCode: z.string().max(20).nullable().optional(),
+    })).max(500).nullable().optional(),
+  }).nullable().optional(),
+  /** Force a 3-D Secure challenge (first CIT raising an off-session mandate in an SCA region). */
+  requireThreeDS: z.boolean().optional(),
 });
 
 const refundPaymentSchema = z.object({
@@ -50,6 +116,27 @@ const refundPaymentSchema = z.object({
   reason: z.string().optional(),
   method: z.string().default('ORIGINAL'),
 });
+
+/**
+ * Decide whether this charge must carry an SCA challenge. An explicit request
+ * always wins. Otherwise a card-not-present charge that raises a stored mandate
+ * (`saveCardForLater`) in a PSD2 market is forced to challenge, because a renewal
+ * taken later against a mandate the cardholder never authenticated has no
+ * liability shift and is a chargeback waiting to happen.
+ */
+async function resolveRequireThreeDS(
+  organizationId: string,
+  ctx: { saveCardForLater?: boolean; requireThreeDS?: boolean; currency?: string; merchantCountry?: string | null; terminalId?: string | null },
+): Promise<boolean | undefined> {
+  if (ctx.requireThreeDS) return true;
+  if (!ctx.saveCardForLater || ctx.terminalId) return undefined;
+  const application = await prisma.merchantApplication.findFirst({
+    where: { organizationId, status: 'APPROVED' },
+    orderBy: { decidedAt: 'desc' },
+    select: { country: true },
+  });
+  return scaRequiredForMandate({ country: ctx.merchantCountry || application?.country, currency: ctx.currency }) || undefined;
+}
 
 // GET /api/payments - List payments with filters
 router.get('/', authMiddleware, async (req: AuthRequest, res: Response) => {
@@ -349,7 +436,7 @@ router.get('/:id', authMiddleware, async (req: AuthRequest, res: Response) => {
 // POST /api/payments/process - Process a payment with idempotency
 router.post('/process', authMiddleware, requireUnlockedRegister, validateRequest(processPaymentSchema), async (req: AuthRequest, res: Response) => {
   try {
-    const { orderId, amount, idempotencyKey, provider, reference, paymentMethodId, capture } = req.body;
+    const { orderId, amount, idempotencyKey, provider, reference, paymentMethodId, capture, storedMethodId, initiation, chargeOrigin, saveCardForLater, mandate, terminalId, entryMode, levelData, requireThreeDS } = req.body;
     // Fold aliases + upper-case to the canonical catalog id before storing.
     const method = normalizePaymentMethod(req.body.method) || String(req.body.method).toUpperCase();
     const orgId = req.user!.organizationId!;
@@ -385,6 +472,13 @@ router.post('/process', authMiddleware, requireUnlockedRegister, validateRequest
     // §37 Fraud detection — score the attempt before authorising. BLOCK stops the
     // charge (the FraudAlert is already persisted by evaluateFraud); REVIEW
     // proceeds but the response is flagged for manual follow-up.
+    //
+    // The IP telemetry layer (§37) now supplies the per-source velocity that the
+    // scorer's DEVICE_VELOCITY rule used to leave at zero: distinct accounts seen
+    // from this address in the last hour is the closest available proxy for one
+    // terminal / device being run through many customers.
+    recordPaymentAttempt(req, orgId);
+    const velocity = await fraudVelocitySignals(clientIp(req), 60 * 60 * 1000).catch(() => ({ distinctAccounts: 0, payments: 0 }));
     const fraud = await evaluateFraud({
       organizationId: orgId,
       amount,
@@ -392,6 +486,7 @@ router.post('/process', authMiddleware, requireUnlockedRegister, validateRequest
       method,
       customerId: order.customerId,
       orderId,
+      signals: { distinctCustomersOnDevice: velocity.distinctAccounts },
     });
     if (fraud.action === 'BLOCK') {
       await createAuditEvent({ organizationId: orgId, actorId: req.user!.employeeId, action: 'PAYMENT_BLOCKED_FRAUD', resourceType: 'ORDER', resourceId: orderId, newValue: { amount, method, score: fraud.score, rules: fraud.rules.map((r) => r.rule) } });
@@ -409,21 +504,97 @@ router.post('/process', authMiddleware, requireUnlockedRegister, validateRequest
     let authorizationId: string | undefined;
     let metadata: any;
     let clientSecret: string | undefined;
+    /** What the PSP came back with about the card: echoed into the vault below. */
+    let chargeInfo: { customerId?: string | null; mandateReference?: string | null; card?: CardEvidence | null; provider: string; storedMethodToken?: string | null; level?: { level: number; qualifiable: boolean; savingsBps: number; missing: string[] } | null } | null = null;
+    let storedCard: { id: string; providerToken: string; providerCustomerId: string | null; customerId: string | null; provider: string } | null = null;
+    let vaultWarning: string | null = null;
 
     if (isCardLike) {
+      // Resolve the vault side first: a charge against a card that is already on
+      // file needs the PSP customer it was attached to, or the mandate is useless.
+      if (storedMethodId) {
+        const found = await prisma.cardMethod.findFirst({
+          where: { id: storedMethodId, organizationId: orgId, status: 'ACTIVE' },
+        });
+        if (!found) return res.status(404).json({ success: false, message: 'Stored card not found or not active' });
+        storedCard = found;
+      }
+      const effectivePaymentMethodId = paymentMethodId ?? storedCard?.providerToken ?? undefined;
+      const providerCustomerId = storedCard?.providerCustomerId
+        ?? (order.customerId
+          ? (await prisma.cardMethod.findFirst({
+            where: { organizationId: orgId, customerId: order.customerId, provider: 'stripe', status: 'ACTIVE' },
+            orderBy: { isDefault: 'desc' },
+            select: { providerCustomerId: true },
+          }))?.providerCustomerId ?? null
+          : null);
+
+      // A merchant-initiated charge is only legal with a live mandate under the
+      // same customer. Refuse it here rather than let the issuer approve a charge
+      // the networks will reverse three months later with no liability shift.
+      let mandateForGate: MandateLike | null = null;
+      if (initiation === 'MIT') {
+        if (!storedCard) return res.status(422).json({ success: false, message: 'A merchant-initiated charge needs a stored card (storedMethodId).' });
+        const mandateRow = await prisma.paymentMandate.findFirst({ where: { cardMethodId: storedCard.id, status: 'ACTIVE' }, orderBy: { consentAt: 'desc' } });
+        mandateForGate = mandateRow
+          ? { ...mandateRow, amountCap: mandateRow.amountCap == null ? null : Number(mandateRow.amountCap), firstAmount: mandateRow.firstAmount == null ? null : Number(mandateRow.firstAmount) }
+          : null;
+        const verdict = authorizeCharge({
+          method: storedCard,
+          mandate: mandateForGate,
+          origin: 'MIT',
+          chargeOrigin: (chargeOrigin || 'UNSCHEDULED_CONSENT') as ChargeOrigin,
+          amount,
+          currency,
+          expectedCustomerId: order.customerId ?? null,
+          methodCustomerId: storedCard.customerId,
+        });
+        if (!verdict.ok) {
+          await createAuditEvent({ organizationId: orgId, actorId: req.user!.employeeId, action: 'PAYMENT_REFUSED_NO_MANDATE', resourceType: 'ORDER', resourceId: orderId, newValue: { amount, code: verdict.code, storedMethodId: storedCard.id } });
+          return res.status(422).json({
+            success: false,
+            message: verdict.reason,
+            code: verdict.code,
+            requiresCustomerPresent: verdict.requiresCustomerPresent ?? false,
+          });
+        }
+      }
+
       const charge = await createCharge({
         amount,
         currency,
-        paymentMethodId,
+        paymentMethodId: effectivePaymentMethodId,
+        customerId: providerCustomerId ?? undefined,
+        // A token only means something at the gateway that issued it, so the
+        // vault row decides the connector rather than the org-wide default.
+        connector: storedCard?.provider ?? provider,
+        // CIT stays customer-present; a phone order is an on-premise MIT; a renewal
+        // or penalty is a full off-session charge against the mandate.
+        offSession: initiation === 'MIT' ? true : initiation === 'MOTO' ? 'on_premise' : undefined,
+        mandateReference: mandateForGate?.mandateReference ?? undefined,
+        storeForLater: Boolean(saveCardForLater) || undefined,
+        terminalId,
         idempotencyKey,
         capture,
         description: `Order ${order.orderNumber}`,
         metadata: { orderId, orderNumber: order.orderNumber },
+        // Commercial-card detail travels with the charge; the invoice number
+        // defaults to the order number so a B2B sale qualifies without retyping.
+        levelData: levelData ? { invoiceNumber: order.orderNumber, ...levelData } : undefined,
+        requireThreeDS: await resolveRequireThreeDS(orgId, { saveCardForLater, requireThreeDS, currency, merchantCountry: levelData?.merchantCountry, terminalId }),
       });
       providerName = charge.provider;
       processorRef = charge.reference || processorRef;
       authorizationId = charge.authorizationId;
       clientSecret = charge.clientSecret;
+      chargeInfo = {
+        customerId: charge.customerId ?? providerCustomerId,
+        mandateReference: charge.mandateReference ?? mandateForGate?.mandateReference ?? null,
+        card: charge.card ?? null,
+        provider: charge.provider,
+        storedMethodToken: charge.storedMethodToken ?? null,
+        level: charge.level ?? null,
+      };
 
       if (charge.status === 'FAILED') {
         const declined = await prisma.payment.create({
@@ -458,6 +629,39 @@ router.post('/process', authMiddleware, requireUnlockedRegister, validateRequest
       },
     });
 
+    // Card evidence and the rate in force exist only in this instant: the connector
+    // echoes the approval code/AID/TVR/ARN on the authorisation response and never
+    // repeats them, and the plan's markup can be re-versioned tomorrow. Writing both
+    // now is what lets the receipt print processor-grade detail and a dispute answer
+    // itself. A failure here never loses the sale — /processing/costs/backfill and
+    // the statement importer recover what the response could not hold.
+    let cardLedger: { gaps: string[] } | null = null;
+    if (isCardLike && chargeInfo && !['DECLINED', 'FAILED'].includes(status)) {
+      const card: CardEvidence = {
+        ...(chargeInfo.card ?? {}),
+        entryMode: chargeInfo.card?.entryMode ?? entryMode ?? (initiation === 'MIT' ? 'CARD_ON_FILE' : initiation === 'MOTO' ? 'MANUAL' : null),
+      };
+      cardLedger = await recordCardCharge({
+        organizationId: orgId,
+        paymentId: payment.id,
+        amount,
+        currency,
+        card,
+        provider: chargeInfo.provider,
+        terminalId,
+        // A Level 2/3 submission that qualified is what lowered the rate; carry
+        // it into the cost model so the ledger shows the discount, not Level 1.
+        level: chargeInfo.level?.qualifiable ? chargeInfo.level.level : 1,
+        capturedAt: status === 'COMPLETED' ? new Date() : null,
+        surcharge: typeof payment.metadata === 'object' && payment.metadata && typeof (payment.metadata as any).surcharge === 'number'
+          ? Number((payment.metadata as any).surcharge)
+          : null,
+        monthlyVolume: Number(order.payments.reduce((sum, p) => sum + Number(p.amount), 0)) || null,
+        at: payment.createdAt,
+      }).then((r) => ({ gaps: r.gaps })).catch(() => null);
+      if (!cardLedger) vaultWarning = vaultWarning ?? 'The payment cleared but its card evidence could not be stored; re-run POST /api/processing/costs/backfill before printing a merchant copy.';
+    }
+
     // Check if order is now fully paid (only captured/settled funds count).
     const updatedPayments = await prisma.payment.findMany({
       where: { orderId, status: { in: SUCCESS_STATUSES } },
@@ -478,6 +682,72 @@ router.post('/process', authMiddleware, requireUnlockedRegister, validateRequest
       data: { id: payment.id, orderId, amount, method },
     });
 
+    // "Save this card" has to leave the checkout with a vault row, or the mandate
+    // the PSP just raised is unusable and the next visit starts from nothing.
+    let vaulted: { cardMethodId: string; mandateId: string | null } | null = null;
+    if (isCardLike && saveCardForLater && chargeInfo && status !== 'DECLINED') {
+      // The PSP's own stored reference wins: for Adyen the RECURRING detail id the
+      // gateway mints is not the token we sent, and vaulting the request value
+      // would store a card that can never be charged again.
+      const token = chargeInfo.storedMethodToken ?? paymentMethodId ?? storedCard?.providerToken;
+      if (token && chargeInfo.customerId) {
+        const known = await prisma.cardMethod.findUnique({ where: { provider_providerToken: { provider: chargeInfo.provider, providerToken: token } } });
+        const vaultMethod = known
+          ? await prisma.cardMethod.update({
+            where: { id: known.id },
+            data: {
+              status: 'ACTIVE',
+              customerId: order.customerId ?? known.customerId,
+              providerCustomerId: chargeInfo.customerId,
+              lastUsedAt: new Date(),
+            },
+          })
+          : await prisma.cardMethod.create({
+            data: {
+              organizationId: orgId,
+              customerId: order.customerId ?? null,
+              provider: chargeInfo.provider,
+              providerCustomerId: chargeInfo.customerId,
+              providerToken: token,
+              displayBrand: chargeInfo.card?.brand ?? null,
+              last4: chargeInfo.card?.last4 ?? null,
+              expiryMonth: chargeInfo.card?.expiryMonth ?? null,
+              expiryYear: chargeInfo.card?.expiryYear ?? null,
+              funding: chargeInfo.card?.funding ?? null,
+              networkTokenised: Boolean(chargeInfo.card?.networkToken),
+              status: 'ACTIVE',
+              consentSource: 'CIT_FIRST',
+              lastUsedAt: new Date(),
+            },
+          });
+        let mandateId: string | null = null;
+        if (mandate?.consentText) {
+          const row = await prisma.paymentMandate.create({
+            data: {
+              organizationId: orgId,
+              cardMethodId: vaultMethod.id,
+              customerId: vaultMethod.customerId,
+              type: mandate.type || 'RECURRING',
+              interval: mandate.interval || 'MONTH',
+              amountCap: mandate.amountCap ?? null,
+              firstAmount: amount,
+              consentText: mandate.consentText,
+              consentChannel: mandate.consentChannel || 'WEB',
+              consentIp: String(clientIp(req)),
+              mandateReference: chargeInfo.mandateReference ?? null,
+              status: 'ACTIVE',
+            },
+          });
+          mandateId = row.id;
+        } else if (mandate) {
+          vaultWarning = 'The PSP mandate was raised but no consent wording was supplied, so it is not recorded locally — add it via POST /api/cards/mandates before charging again.';
+        }
+        vaulted = { cardMethodId: vaultMethod.id, mandateId };
+      } else {
+        vaultWarning = 'The card could not be saved: the PSP returned no customer for this charge.';
+      }
+    }
+
     // Audit
     await createAuditEvent({
       organizationId: orgId,
@@ -488,7 +758,7 @@ router.post('/process', authMiddleware, requireUnlockedRegister, validateRequest
       newValue: { orderId, amount, method },
     });
 
-    res.status(201).json({ success: true, data: payment, requiresAction: status === 'AUTHORIZED', clientSecret, fraud: { score: fraud.score, level: fraud.level, action: fraud.action, review: fraud.action === 'REVIEW' } });
+    res.status(201).json({ success: true, data: payment, requiresAction: status === 'AUTHORIZED', clientSecret, vault: vaulted, warning: vaultWarning ?? undefined, cardGaps: cardLedger?.gaps ?? undefined, fraud: { score: fraud.score, level: fraud.level, action: fraud.action, review: fraud.action === 'REVIEW' } });
   } catch (error) {
     handleError(error, res);
   }
@@ -561,6 +831,7 @@ router.post('/refund', authMiddleware, requireUnlockedRegister, validateRequest(
         amount,
         currency: payment.currency || 'USD',
         reason,
+        connector: payment.provider,
         idempotencyKey: `${paymentId}:${totalRefunded}:${amount}`,
       });
       if (gw.status === 'FAILED') {

@@ -1,0 +1,12 @@
+{
+  "Name": "unified-pos-allowed-ipv4",
+  "Scope": "CLOUDFRONT",
+  "Description": "Addresses that must never be throttled or blocked at the edge: the Prometheus scraper, the outside-in probe runners, uptime services, and a named operator escape hatch. Mirror the same ranges in the app's IP_ALLOWLIST_CIDRS so the in-process adaptive limiter agrees with the edge. Kept separate from the blocklist sets because the WAF evaluates the allow rule at priority 0.",
+  "IPAddressVersion": "IPV4",
+  "Addresses": [
+    "192.0.2.254/32"
+  ],
+  "Tags": [
+    { "Key": "app", "Value": "unified-pos" }
+  ]
+}

@@ -40,6 +40,13 @@ the tests exposed.
 | Oracle MICROS | Tab / table merge and transfer | Tab open-close, table merge, table transfer | `/restaurant/tabs`, `/restaurant/tables/*` |
 | ZOHO POS | User-built reports without SQL | Closed-vocabulary report builder with `FilterSet`, grouping, CSV, cron | `server/src/services/reportBuilder.ts`, `/reports/*`, Report Builder page |
 | Aloha | Manager card-present flow with tip adjust | Stripe Terminal readers, card-present intents, capture, refund, tip adjust | `server/src/services/terminal.ts`, `/terminal`, Terminal page |
+| Payment Depot / Stax / Helcim | Level 2/3 commercial-card interchange submission | `buildLevelPayload` assessment + savings; routed per provider (Adyen native `lineItems`, Stripe metadata) | `server/src/services/levelData.ts`, wired into `paymentProvider.ts`, `/processing/level-assess`, Processing page |
+| Square | Ethoca / Rapid Dispute Resolution alerts that auto-refund before a chargeback | Alert→payment match (ARN first) + automatic refund + per-tenant signed callbacks | `server/src/services/preDispute.ts`, `/pre-dispute`, Pre-Dispute page |
+| Chargeback.io | Representment case management with evidence packets | Triage, evidence assembly, packet export, outcome tracking | `server/src/services/disputeOps.ts`, `/disputes`, Disputes page |
+| Adyen / Stripe | Second acquirer + failover routing with cooldown health | Acquirer catalogue, route choice, tripped-route cooldown a route cannot instantly re-enter | `server/src/services/acquirerRouting.ts`, `/acquirers`, Acquirers page |
+| Toast | Controlled payouts: scheduling, destinations, rolling reserve release | `payoutPlan` holiday roll, oldest-first reserve allocation, pinned destination | `server/src/services/payoutPlan.ts`, `/payouts`, Payout Ops page |
+| Clover Finance | Surcharge / cash-discount / dual-pricing programs | Fee-program engine with tender rules (SNAP/WIC/FSA/HSA splits) | `server/src/services/feePrograms.ts`, `tenderRules.ts`, `/fee-programs`, `/tenders` |
+| ISO / agent models | Residual income with per-partner fee & reserve overrides | `accrueResidual` gross→clawback→reserve→net, `ChannelPartner` overrides beat env policy | `server/src/services/partnerOps.ts`, `revenueShare.ts`, `/partners`, Partners page |
 
 ## 3. Capability detail
 
@@ -170,6 +177,39 @@ raw-mounted at `/api/channels/webhooks/:connectionId` because signature
 verification needs the exact bytes. `POST /commerce/integrations/:id/sync` now
 calls the provider instead of flipping a status flag.
 
+### 3.15 Payments operations (interchange, disputes, pre-dispute, payouts, partners)
+
+The card-acceptance gap is no longer "can we take a card" — it is whether the
+money is optimised and defensible. This build adds eleven subsystems, each a pure
+service + a guarded route module + a screen, with honesty as a hard constraint
+(no payment facilitation or fund holding, no invented physical terminals, and no
+provider field that does not actually exist):
+
+- **Level 2/3 interchange** (`levelData.ts`, wired into `paymentProvider.ts`) —
+  `buildLevelPayload` returns the level, the payload, what is `missing`, a
+  `savingsBps`/`savingsAmount`, a `downgradeTo` and per-brand `prompts`. The
+  charge path assembles it once and routes by connector: Adyen takes `lineItems`
+  + `additionalData` tax/invoice/commodity **natively, only when fully
+  qualifiable**; Stripe PaymentIntents carry no such fields, so the summary is
+  recorded as metadata — the code never claims a discount a provider cannot give.
+  A line-less Level-3 attempt correctly downgrades to Level 2. `POST
+  /api/processing/level-assess` surfaces this on the pricing screen.
+- **Adyen notifications + SCA** — `computeAdyenHmac` reproduces Adyen's
+  NUL-joined/escaped HMAC-SHA256 and `verifyAdyenWebhook` **fails closed** on an
+  unset secret, a missing signature or a tampered body; `scaRequiredForMandate`
+  forces 3DS on the CIT that raises an off-session mandate for EEA/UK/EUR.
+- **Pre-dispute (ethoca-style)** (`preDispute.ts`) — alerts matched to a payment
+  (ARN first, then heuristic) can auto-refund before a chargeback; `POST
+  /api/pre-dispute/webhook-secret` mints a **per-tenant** signing secret
+  (`MerchantApplication.preDisputeSecretEncrypted`) verified on the raw callback.
+- **Disputes, acquirers, payouts, fee programs, tenders, onboarding, fleet,
+  cards & partners** — `disputeOps.ts`, `acquirerRouting.ts`, `payoutPlan.ts`,
+  `feePrograms.ts` / `tenderRules.ts`, `merchantUnderwriting.ts`,
+  `terminalFleet.ts`, `cardLedger.ts` and `partnerOps.ts` (per-partner
+  `chargebackFee`/`reservePercent` overrides) — plus a scheduler leader guard
+  backed by a PostgreSQL advisory lock so a rolling deploy cannot double-run a
+  money job.
+
 ## 4. Verification
 
 | Suite | Tests | What it pins |
@@ -179,16 +219,26 @@ calls the provider instead of flipping a status flag.
 | `packages/web/test/i18n.test.ts` | 13 | every new navigation key present and translated in all 17 locales |
 
 ```bash
-npx vitest run            # whole repo: 745 passed / 19 DB-gated skipped, 44 suites
+npx vitest run            # whole repo: 1,836 passed / 19 DB-gated skipped, 75 suites
 npm run build             # shared → server → web, exits 0
 ```
 
-Schema changes ship as migrations, not `db push`: `20261028120000_competitor_parity`
-creates the 27 new tables and the weighed-item / PLU / age-gate columns. Verified by
+The payments-operations tranche ships its own suites: fifteen pure/near-pure
+service tests (360+ cases) plus `paymentsOpsSurface.test.ts` (25 — every route on the
+eleven routers is auth-guarded), `paymentsOpsFollowup.test.ts` (12 — SCA, Adyen HMAC
+fail-closed, level builder incl. the L3→L2 downgrade),
+`paymentProviderNetwork.test.ts` (14 — fetch-mocked Adyen/Stripe/vault paths), an
+extended `scheduler.test.ts` (advisory-lock leader), and the repo's first
+component/a11y suite `packages/web/test/paymentsOpsA11y.test.tsx` (3 — jsdom +
+axe-core over the Processing Level 2/3 form — it caught an unlabelled input).
+
+Schema changes ship as migrations, not `db push`: the payments chain
+`20261129000000_payment_processor_depth`, `..._followup` and
+`20261130000000_payments_ops_followup` create the 24 new tables. Verified by
 applying the whole chain to an empty database —
 
 ```bash
-prisma migrate deploy                                   # ten migrations, all applied
+prisma migrate deploy                                   # fourteen migrations, all applied
 prisma migrate diff --from-url $DATABASE_URL \
   --to-schema-datamodel prisma/schema.prisma --script  # "This is an empty migration."
 ```

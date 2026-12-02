@@ -153,7 +153,7 @@ const installSchema = z.object({
    * clear the longest one, otherwise the 428 gate could never be satisfied.
    */
   confirmations: z.array(z.string().max(300)).max(20).optional(),
-  config: z.record(z.any()).optional(),
+  config: z.record(z.string(), z.any()).optional(),
 });
 
 // POST /api/verticals/:code/install - apply a solution to this tenant
@@ -163,7 +163,7 @@ router.post('/:code/install', authMiddleware, requireRole('OWNER', 'ADMIN', 'MAN
     const solution = solutionByCode(req.params.code);
     if (!solution) return res.status(404).json({ success: false, message: `Unknown vertical solution ${req.params.code}` });
     const parsed = installSchema.safeParse(req.body ?? {});
-    if (!parsed.success) return res.status(400).json({ success: false, error: 'Validation failed', details: parsed.error.errors.map((e) => ({ field: e.path.join('.'), message: e.message })) });
+    if (!parsed.success) return res.status(400).json({ success: false, error: 'Validation failed', details: parsed.error.issues.map((e) => ({ field: e.path.join('.'), message: e.message })) });
 
     const active = await installedCapabilities(organizationId);
     const plan = planInstall(solution.code, active.capabilities, active.codes);

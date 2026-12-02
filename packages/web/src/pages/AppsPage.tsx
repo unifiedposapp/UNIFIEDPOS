@@ -43,6 +43,7 @@ export default function AppsPage() {
   const [overview, setOverview] = useState<any>(null);
   const [catalog, setCatalog] = useState<any>(null);
   const [installs, setInstalls] = useState<any>(null);
+  const [entitlements, setEntitlements] = useState<any[]>([]);
   const [fields, setFields] = useState<any>(null);
   const [manifest, setManifest] = useState<any>(null);
   const [issued, setIssued] = useState<any>(null);
@@ -65,7 +66,7 @@ export default function AppsPage() {
   const [valueForm, setValueForm] = useState({ entityUuid: '', entity: 'ORDER', values: '{"delivery_note": "Leave at reception"}' });
 
   const load = useCallback(async () => {
-    const [o, c, i, f] = await Promise.all([
+    const [o, c, i, e, f] = await Promise.all([
       call(() => api.getEcosystemOverview(), setError),
       call(
         () =>
@@ -76,11 +77,13 @@ export default function AppsPage() {
         setError
       ),
       call(() => api.getAppInstallations(), setError),
+      call(() => api.getAppEntitlements(), setError),
       call(() => api.getCustomFields(), setError),
     ]);
     setOverview(o);
     setCatalog(c);
     setInstalls(i);
+    setEntitlements(e?.entitlements || []);
     setFields(f);
   }, [filter.country, filter.all]);
 
@@ -123,6 +126,12 @@ export default function AppsPage() {
       setError(null);
       return;
     }
+    if (res.success === false && res.data?.checkoutRequired) {
+      // 402: the add-on is paid and there is no active entitlement yet.
+      setError(`${manifest?.app?.name || res.data.appCode} is a paid add-on (${priceLabel(res.data.billing)}) — subscribe first, then install.`);
+      setPendingRisk(null);
+      return;
+    }
     if (res.success === false) return;
     setPendingRisk(null);
     setIssued(res.data);
@@ -145,6 +154,34 @@ export default function AppsPage() {
   const uninstall = async (code: string) => {
     if (!confirm(`Revoke ${code}'s token? Its installations history and audit trail are kept.`)) return;
     await call(() => api.uninstallApp(code), setError);
+    load();
+  };
+
+  /** Human price for a billing descriptor (USD, from the catalog map). */
+  const priceLabel = (b: any): string => {
+    if (!b || b.mode === 'FREE') return 'Free';
+    if (b.mode === 'USAGE') return `$${Number(b.usage?.rate ?? 0).toFixed(2)}/${b.usage?.unit || 'unit'}${b.usage?.freeAllowance ? ` · ${b.usage.freeAllowance} free` : ''}`;
+    return `$${Number(b.amountMonthly ?? 0).toFixed(0)}/mo`;
+  };
+
+  const subscribe = async (code: string, startTrial = false, interval?: 'MONTH' | 'YEAR') => {
+    const res = await envelope(() => api.subscribeApp(code, { startTrial, ...(interval ? { interval } : {}) }), setError);
+    if (!res?.success) return;
+    if (res.data?.checkoutUrl) {
+      setError(null);
+      window.location.href = res.data.checkoutUrl; // hosted Stripe Checkout; card never touches us
+      return;
+    }
+    load();
+  };
+
+  const cancel = async (code: string) => {
+    await call(() => api.cancelApp(code), setError);
+    load();
+  };
+
+  const reactivate = async (code: string) => {
+    await call(() => api.reactivateApp(code), setError);
     load();
   };
 
@@ -267,7 +304,10 @@ export default function AppsPage() {
               </Td>
               <Td className="text-xs">{a.publisher}</Td>
               <Td className="text-xs tabular-nums">{a.version}</Td>
-              <Td><Badge tone={a.pricing === 'FREE' ? 'good' : 'info'}>{a.pricing}</Badge></Td>
+              <Td>
+                <Badge tone={a.billing?.mode === 'FREE' ? 'good' : a.billing?.mode === 'USAGE' ? 'warn' : 'info'}>{priceLabel(a.billing)}</Badge>
+                {a.entitlement?.active && <div className="text-[10px] text-green-600 mt-0.5">{a.entitlement.status.toLowerCase()}</div>}
+              </Td>
               <Td className="text-xs text-gray-600">{a.scopes.length} declared{a.handlesPersonalData ? ' · personal data' : ''}</Td>
               <Td><Badge tone={a.risk?.risk === 'HIGH' ? 'bad' : a.risk?.risk === 'MEDIUM' ? 'warn' : 'good'}>{a.risk?.risk || 'LOW'}</Badge></Td>
               <Td>{a.installed ? <Badge>{a.installed.status}</Badge> : a.availableInMarket ? <span className="text-xs text-gray-400">not installed</span> : <Badge tone="warn">other markets</Badge>}</Td>
@@ -295,6 +335,30 @@ export default function AppsPage() {
             Implied: <code>{(manifest.implied || []).join(', ')}</code> · endpoints <code>{(manifest.app.endpoints || []).join(', ')}</code> · events <code>{(manifest.app.events || []).join(', ')}</code>
             {manifest.app.envKey ? ` · env ${manifest.app.envKey}` : ''}
           </div>
+          {(() => {
+            const cur = apps.find((a: any) => a.code === manifest.app.code);
+            const b = cur?.billing || { mode: 'FREE' };
+            const ent = cur?.entitlement;
+            return (
+              <div className="flex flex-wrap items-center gap-2 mb-3 text-sm">
+                <span className="text-gray-600">Price:</span>
+                <Badge tone={b.mode === 'FREE' ? 'good' : b.mode === 'USAGE' ? 'warn' : 'info'}>{priceLabel(b)}</Badge>
+                {ent ? (
+                  <span className="text-xs text-gray-500">entitlement <strong>{ent.status}</strong>{ent.currentPeriodEnd ? ` · to ${new Date(ent.currentPeriodEnd).toLocaleDateString()}` : ''}</span>
+                ) : (
+                  <span className="text-xs text-gray-400">not subscribed</span>
+                )}
+                {b.mode !== 'FREE' && !ent?.active && (
+                  <>
+                    <button className={primaryButton} onClick={() => subscribe(manifest.app.code, false)}><Plug size={14} /> Subscribe · {priceLabel(b)}</button>
+                    <button className={ghostButton} onClick={() => subscribe(manifest.app.code, true)}>Start {b.trialDays ?? 14}-day trial</button>
+                  </>
+                )}
+                {ent?.status === 'ACTIVE' && !ent.cancelAtPeriodEnd && <button className={ghostButton} onClick={() => cancel(manifest.app.code)}>Cancel</button>}
+                {ent?.status === 'TRIALING' && <button className={ghostButton} onClick={() => subscribe(manifest.app.code, false)}>Subscribe now</button>}
+              </div>
+            );
+          })()}
           {pendingRisk && (
             <div className="text-sm bg-amber-50 border border-amber-200 text-amber-800 rounded px-3 py-2 mb-3">
               <ShieldAlert size={14} className="inline mr-1" />
@@ -350,6 +414,28 @@ export default function AppsPage() {
             <button className={primaryButton} onClick={() => saveScopes(editor.code)}>Save grant</button>
           </div>
         )}
+      </Card>
+
+      <Card title={`Add-on subscriptions (${entitlements.length})`} icon={<Plug size={18} />}>
+        <Table head={<tr><Th>App</Th><Th>Billing</Th><Th>Status</Th><Th>Renews / ends</Th><Th>Usage (30d)</Th><Th /></tr>}>
+          {entitlements.map((e: any) => (
+            <tr key={e.id}>
+              <Td className="font-medium">{e.appCode}</Td>
+              <Td><Badge tone={e.billing?.mode === 'FREE' ? 'good' : e.billing?.mode === 'USAGE' ? 'warn' : 'info'}>{e.billing?.mode || e.billingMode}</Badge></Td>
+              <Td>
+                <Badge tone={e.active ? 'good' : 'bad'}>{e.status}</Badge>
+                {e.cancelAtPeriodEnd && <span className="text-[10px] text-amber-600 ml-1">ends @ period</span>}
+              </Td>
+              <Td className="text-xs text-gray-500">{e.currentPeriodEnd ? new Date(e.currentPeriodEnd).toLocaleDateString() : e.trialEnd ? `trial → ${new Date(e.trialEnd).toLocaleDateString()}` : '—'}</Td>
+              <Td className="text-xs">{e.usage ? `${e.usage.quantity} ${e.usage.unit} · $${Number(e.usage.amount).toFixed(2)}` : '—'}</Td>
+              <Td className="text-end whitespace-nowrap">
+                {e.status === 'ACTIVE' && !e.cancelAtPeriodEnd && <button className={ghostButton} onClick={() => cancel(e.appCode)}>Cancel</button>}
+                {e.cancelAtPeriodEnd && <button className={primaryButton} onClick={() => reactivate(e.appCode)}>Reactivate</button>}
+              </Td>
+            </tr>
+          ))}
+          {entitlements.length === 0 && <tr><Td colSpan={6}><Empty>No add-on subscriptions yet.</Empty></Td></tr>}
+        </Table>
       </Card>
 
       <div className="grid gap-6 lg:grid-cols-2">

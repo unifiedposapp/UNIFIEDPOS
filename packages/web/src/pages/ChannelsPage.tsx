@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api/client';
 import { Globe, Plus, RefreshCw, Trash2, PlugZap, ArrowDownToLine, ArrowUpFromLine, Link2, ListTree } from 'lucide-react';
+import PasswordField from '../components/PasswordField';
 
 /**
  * Sales-channel connectors (Shopify / WooCommerce / BigCommerce).
@@ -181,20 +182,24 @@ export default function ChannelsPage() {
               <label className="block text-xs font-medium text-gray-600 mb-1">
                 {selectedProvider?.credentialLabel ?? 'Access token'}
               </label>
-              <input
+              <PasswordField
                 value={form.accessToken}
                 onChange={(e) => setForm({ ...form, accessToken: e.target.value })}
-                type="password"
+                autoComplete="off"
+                showLabel="Show token"
+                hideLabel="Hide token"
                 placeholder="Stored encrypted; never shown again"
                 className="w-full border rounded px-3 py-2 text-sm"
               />
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-600 mb-1">Webhook signing secret</label>
-              <input
+              <PasswordField
                 value={form.webhookSecret}
                 onChange={(e) => setForm({ ...form, webhookSecret: e.target.value })}
-                type="password"
+                autoComplete="off"
+                showLabel="Show secret"
+                hideLabel="Hide secret"
                 placeholder="Used to verify inbound orders"
                 className="w-full border rounded px-3 py-2 text-sm"
               />

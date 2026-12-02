@@ -2,23 +2,28 @@ import { useEffect, useState } from 'react';
 import { api } from '../api/client';
 import { Armchair, Plus, X, Calendar, Clock, Users } from 'lucide-react';
 
-// Every table gets its own identity colour on the floor plan: an explicit pick
-// when the venue has one, otherwise a deterministic palette slot derived from
-// the table number (7 and 12 are coprime, so consecutive tables never clash).
-// Class strings are written out in full so Tailwind's scanner keeps them.
+// Every table gets a full-colour identity on the floor plan: a saturated
+// diagonal gradient when idle that deepens a notch while the table is busy, so
+// hue always reads as the table itself while intensity carries the live load.
+// The colour is an explicit pick when the venue has one, otherwise a
+// deterministic palette slot derived from the table number (7 and 12 are
+// coprime, so consecutive tables never clash). `dot` is a light tint kept
+// legible against the rich face. Class strings are written out in full so
+// Tailwind's scanner keeps them; the *-700/*-800 stops on the lightest hues
+// (lime) hold white label text at AA contrast.
 const TABLE_PALETTE = [
-  { name: 'Rose', face: 'bg-rose-50 border-rose-300', deep: 'bg-rose-100', dot: 'bg-rose-500', text: 'text-rose-900' },
-  { name: 'Amber', face: 'bg-amber-50 border-amber-300', deep: 'bg-amber-100', dot: 'bg-amber-500', text: 'text-amber-900' },
-  { name: 'Emerald', face: 'bg-emerald-50 border-emerald-300', deep: 'bg-emerald-100', dot: 'bg-emerald-500', text: 'text-emerald-900' },
-  { name: 'Sky', face: 'bg-sky-50 border-sky-300', deep: 'bg-sky-100', dot: 'bg-sky-500', text: 'text-sky-900' },
-  { name: 'Violet', face: 'bg-violet-50 border-violet-300', deep: 'bg-violet-100', dot: 'bg-violet-500', text: 'text-violet-900' },
-  { name: 'Fuchsia', face: 'bg-fuchsia-50 border-fuchsia-300', deep: 'bg-fuchsia-100', dot: 'bg-fuchsia-500', text: 'text-fuchsia-900' },
-  { name: 'Lime', face: 'bg-lime-50 border-lime-300', deep: 'bg-lime-100', dot: 'bg-lime-600', text: 'text-lime-900' },
-  { name: 'Cyan', face: 'bg-cyan-50 border-cyan-300', deep: 'bg-cyan-100', dot: 'bg-cyan-500', text: 'text-cyan-900' },
-  { name: 'Teal', face: 'bg-teal-50 border-teal-300', deep: 'bg-teal-100', dot: 'bg-teal-500', text: 'text-teal-900' },
-  { name: 'Indigo', face: 'bg-indigo-50 border-indigo-300', deep: 'bg-indigo-100', dot: 'bg-indigo-500', text: 'text-indigo-900' },
-  { name: 'Orange', face: 'bg-orange-50 border-orange-300', deep: 'bg-orange-100', dot: 'bg-orange-500', text: 'text-orange-900' },
-  { name: 'Pink', face: 'bg-pink-50 border-pink-300', deep: 'bg-pink-100', dot: 'bg-pink-500', text: 'text-pink-900' },
+  { name: 'Rose', face: 'bg-gradient-to-br from-rose-400 to-rose-600', deep: 'bg-gradient-to-br from-rose-500 to-rose-700', dot: 'bg-rose-100' },
+  { name: 'Amber', face: 'bg-gradient-to-br from-amber-400 to-amber-600', deep: 'bg-gradient-to-br from-amber-500 to-amber-700', dot: 'bg-amber-100' },
+  { name: 'Emerald', face: 'bg-gradient-to-br from-emerald-400 to-emerald-600', deep: 'bg-gradient-to-br from-emerald-500 to-emerald-700', dot: 'bg-emerald-100' },
+  { name: 'Sky', face: 'bg-gradient-to-br from-sky-400 to-sky-600', deep: 'bg-gradient-to-br from-sky-500 to-sky-700', dot: 'bg-sky-100' },
+  { name: 'Violet', face: 'bg-gradient-to-br from-violet-400 to-violet-600', deep: 'bg-gradient-to-br from-violet-500 to-violet-700', dot: 'bg-violet-100' },
+  { name: 'Fuchsia', face: 'bg-gradient-to-br from-fuchsia-400 to-fuchsia-600', deep: 'bg-gradient-to-br from-fuchsia-500 to-fuchsia-700', dot: 'bg-fuchsia-100' },
+  { name: 'Lime', face: 'bg-gradient-to-br from-lime-500 to-lime-700', deep: 'bg-gradient-to-br from-lime-600 to-lime-800', dot: 'bg-lime-100' },
+  { name: 'Cyan', face: 'bg-gradient-to-br from-cyan-400 to-cyan-600', deep: 'bg-gradient-to-br from-cyan-500 to-cyan-700', dot: 'bg-cyan-100' },
+  { name: 'Teal', face: 'bg-gradient-to-br from-teal-400 to-teal-600', deep: 'bg-gradient-to-br from-teal-500 to-teal-700', dot: 'bg-teal-100' },
+  { name: 'Indigo', face: 'bg-gradient-to-br from-indigo-400 to-indigo-600', deep: 'bg-gradient-to-br from-indigo-500 to-indigo-700', dot: 'bg-indigo-100' },
+  { name: 'Orange', face: 'bg-gradient-to-br from-orange-400 to-orange-600', deep: 'bg-gradient-to-br from-orange-500 to-orange-700', dot: 'bg-orange-100' },
+  { name: 'Pink', face: 'bg-gradient-to-br from-pink-400 to-pink-600', deep: 'bg-gradient-to-br from-pink-500 to-pink-700', dot: 'bg-pink-100' },
 ];
 
 const autoPaletteFor = (number: number) => TABLE_PALETTE[(Number(number) * 7 + 3) % TABLE_PALETTE.length];
@@ -227,32 +232,32 @@ export default function RestaurantPage() {
                   const p = paletteFor(table);
                   const busy = table.status === 'OCCUPIED' || table.status === 'RESERVED';
                   return (
-                    <div key={table.id} className={`rounded-xl border-2 p-4 shadow-sm transition-colors ${p.face} ${busy ? p.deep : ''}`}>
+                    <div key={table.id} className={`overflow-hidden rounded-xl p-4 text-white shadow-lg ring-1 ring-inset ring-white/25 transition-all duration-200 ${busy ? p.deep : p.face}`}>
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2">
-                          <span className={`h-3.5 w-3.5 shrink-0 rounded-full ring-2 ring-white ${p.dot}`} />
-                          <span className={`font-bold text-lg ${p.text}`}>Table {table.number}</span>
+                          <span className={`h-3.5 w-3.5 shrink-0 rounded-full ring-2 ring-white/70 ${p.dot}`} />
+                          <span className="font-bold text-lg drop-shadow-sm">Table {table.number}</span>
                         </div>
-                        <button onClick={() => deleteTable(table.id)} aria-label={`Delete table ${table.number}`} className="text-gray-400 hover:text-red-500"><X size={16} /></button>
+                        <button onClick={() => deleteTable(table.id)} aria-label={`Delete table ${table.number}`} className="text-white/70 transition-colors hover:text-white"><X size={16} /></button>
                       </div>
                       <div className="mb-1 flex items-center gap-2">
-                        <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${STATUS_CHIP[table.status] || 'bg-gray-600 text-white'}`}>{table.status}</span>
-                        <span className="text-xs font-medium text-gray-600">{p.name}</span>
+                        <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ring-1 ring-inset ring-white/40 ${STATUS_CHIP[table.status] || 'bg-gray-600 text-white'}`}>{table.status}</span>
+                        <span className="text-xs font-medium text-white/80">{p.name}</span>
                       </div>
-                      {table.name && <div className="text-sm mb-1">{table.name}</div>}
-                      <div className="text-sm">Capacity: {table.capacity}</div>
+                      {table.name && <div className="mb-1 text-sm text-white/95">{table.name}</div>}
+                      <div className="text-sm text-white/95">Capacity: {table.capacity}</div>
                       <div className="flex gap-1 mt-3">
                         {['AVAILABLE', 'OCCUPIED', 'RESERVED', 'DIRTY'].map(s => (
                           <button key={s} onClick={() => changeStatus(table.id, s)}
-                            className={`text-xs px-2 py-1 rounded border ${table.status === s ? 'bg-white font-bold' : 'bg-transparent opacity-60 hover:opacity-100'}`}>
+                            className={`text-xs px-2 py-1 rounded font-medium transition-colors ${table.status === s ? 'bg-white font-bold text-gray-800 shadow' : 'bg-white/15 text-white ring-1 ring-inset ring-white/30 hover:bg-white/25'}`}>
                             {s}
                           </button>
                         ))}
                       </div>
-                      <label className="mt-3 flex items-center gap-2 text-xs text-gray-600">
+                      <label className="mt-3 flex items-center gap-2 text-xs text-white/90">
                         Colour
                         <select value={table.color || ''} onChange={e => setColor(table.id, e.target.value)}
-                          className="rounded border border-gray-300 bg-white/80 px-1.5 py-0.5 text-xs">
+                          className="rounded border border-white/40 bg-white/90 px-1.5 py-0.5 text-xs text-gray-800">
                           <option value="">Auto ({autoPaletteFor(table.number).name})</option>
                           {TABLE_PALETTE.map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
                         </select>

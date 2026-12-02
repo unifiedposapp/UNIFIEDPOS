@@ -33,8 +33,8 @@ Unified POS is a complete Business Operating System for retail, restaurant and o
 ### Signing in
 
 1. Open the app in a modern browser. Chrome or Edge on a desktop is recommended for the full experience, including hardware pairing.
-2. Enter your email and password on the Sign In page and choose Sign In.
-3. If you do not yet have an account, choose Create Account to register a new business. You will provide a business name, industry, currency, your name, email and a password. The first account becomes the Owner.
+2. Enter your email and password on the Sign In page and choose Sign In. Every password box carries an eye at its end: choose it to read exactly what you have typed, choose it again to hide it. Nothing is ever revealed unless you ask - the dots are there to protect the screen from other people, not your own typing from you.
+3. If you do not yet have an account, choose Create Account to register a new business. You will provide a business name, industry, currency, your name, email and a password. The first account becomes the Owner. Both the password and its confirmation can be revealed the same way, which is the quickest way to be sure the two boxes match before you submit.
 4. If your company uses single sign-on (Okta, Microsoft Entra ID, Google Workspace and any other OIDC or SAML provider), Unified POS recognises your email domain on the Sign In page and routes you to your own identity provider. Your company password never passes through us, and your account is created automatically on first login inside your organization.
 5. If you forget your password, choose Forgot Password. A secure reset link is emailed to you. Open the link, set a new password, and you will be returned to Sign In.
 
@@ -132,6 +132,13 @@ to sign in. It exists so that a drawer you are responsible for stays yours:
    colleague standing at an unlocked screen cannot quietly take over your code.
 3. Forgotten it? A manager or owner can clear it, and you then choose a new one,
    which also releases your locked drawer.
+
+The eye toggle works here too, but only on the two boxes where you are *creating* a
+PIN, where checking your typing prevents a second trip through this form. Entering an
+existing PIN - the **Your PIN** unlock box on this page and the PIN pad on the locked
+POS screen - stays masked by design: those codes are typed on an open shop floor with
+customers standing behind you, and a reveal button there would be an invitation to
+shoulder-surfing rather than a convenience.
 
 ### Locking the register when you step away
 
@@ -301,6 +308,15 @@ For food and beverage venues, Restaurant mode adds floor and kitchen workflows.
 - Split bills by seat, item or amount, and merge or transfer tabs.
 - Manage menus, modifiers, recipes and ingredient-level stock.
 
+### 13.1 Colour-coded floor plan
+
+The Floor Plan gives every dining table its own full-colour identity so staff can read the room at a glance:
+
+- Each table is shown as a rich, saturated colour card. By default the colour is assigned automatically from the table number (spread so consecutive tables never share a hue), and you can override it with any of twelve named colours — Rose, Amber, Emerald, Sky, Violet, Fuchsia, Lime, Cyan, Teal, Indigo, Orange and Pink — from the **Colour** selector on the card or when creating the table.
+- A table **deepens its shade when it is busy** (Occupied or Reserved), so hue tells you *which* table it is while colour intensity tells you *how* it is doing.
+- A separate status badge still carries the live state — Available, Occupied, Reserved or Dirty — independent of the table's own colour, and the summary strip at the top counts each state across the venue.
+- Grouping: when tables belong to sections (for example Patio, Main Hall), the floor plan groups them under each section heading; otherwise all tables appear under a single view.
+
 ## 14. Payments, Payment Links and Gateways
 
 - Take in-person and online payments through connected gateways.
@@ -309,6 +325,8 @@ For food and beverage venues, Restaurant mode adds floor and kitchen workflows.
 - View settlements and payouts, and reconcile them against your bank.
 - Handle refunds, voids, disputes and chargebacks from the Payments module.
 - In non-production setups a simulator allows full end-to-end testing without live charges.
+
+> For the deeper acquiring workflow — Level 2/3 interchange, stored-card mandates, fee programs, benefit tenders, disputes and pre-dispute alerts, payout scheduling, acquirer routing, onboarding, terminal fleet and channel-partner residuals — see **§37 Payments Operations**.
 
 > Security: Card data is handled by your connected, compliant payment provider. Unified POS does not store full card numbers.
 
@@ -455,6 +473,7 @@ Keep the platform healthy and observable.
 
 - View health, readiness and runtime metrics.
 - Monitor non-functional requirements such as latency and error rates.
+- **SLO & Error Budget** tab: the measured service levels, the error budget remaining on each objective, burn-rate alerts while they are firing, outside-in probe evidence, recorded incidents and the SLA credits the system proposes. Section 36 explains how to read it.
 - Manage backups and disaster-recovery posture.
 - Review the audit log of sensitive actions for security and accountability.
 
@@ -476,7 +495,12 @@ Settings configure how the system looks and behaves for your business.
 
 - Multi-tenant isolation ensures your data is separated from every other business.
 - Passwords are hashed; sensitive credentials at rest are encrypted.
+- Anything secret you type arrives masked, with an eye you can press to check your own
+  typing - for sign-in passwords, new passwords, integration keys and webhook signing
+  secrets alike. Revealing is always your choice, never the default, and never available
+  for a PIN that only authenticates an already-locked register.
 - Role-based access control and rate limiting protect against abuse.
+- **Adaptive network defense**: per-address telemetry and anomaly detection set each address's request ceiling while the platform is under load, and refusals carry a `Retry-After` the app honours with backoff. The Fraud page's **Network defense** tab shows the policy actually in force, and section 36 explains the whole layer.
 - Each cashier's register drawer is protected by their own individual PIN: a locked
   register accepts no sale, refund or cash movement until its owner unlocks it, and
   repeated wrong guesses temporarily freeze the PIN.
@@ -647,6 +671,18 @@ A store is a terminal, a tablet, a kitchen display and a kiosk writing to the sa
 - Eleven partner and first-party apps are listed with exactly the scopes they need. Installing shows the riskiest thing the grant can do; a high-risk grant needs an explicit acknowledgement before it is issued.
 - The API token is shown once. It can be rotated or revoked per installation, verified, and its scopes narrowed later without reinstalling.
 - Custom fields add the columns your trade needs - cut length, batch number, stylist note - to orders, customers or products. Values are typed and validated at the edge, so a number field never quietly accepts "yes".
+
+#### Paid add-ons and entitlements
+
+Many ecosystem apps are free; the more capable ones are **paid add-ons**. A price is only real while the add-on is *entitled* - a subscription, an open trial or a one-time purchase - so an integration stops working the moment you stop paying, even though its API token may still exist.
+
+- **Three billing modes.** *Recurring* (a monthly or yearly subscription, e.g. E-commerce Sync, Loyalty Plus, Workforce, Procurement, Agent Storefront), *one-time* (a single purchase), and *usage-based* (metered per unit with a free allowance, e.g. Delivery Dispatch per dispatch, Fiscal Bridge per transmission, WhatsApp Receipts per message). Free apps install with no gate at all.
+- **Buying or trialing.** From a catalog card, **Subscribe** (or **Start free trial**) takes you to Stripe-hosted Checkout - your card is collected by Stripe, never by this server, so the store stays in the lightest PCI scope. Trial length follows the app, or the `ADDON_TRIAL_DAYS` default (14 days). Collecting a card up front is optional (`ADDON_TRIAL_REQUIRES_CARD`).
+- **Installing is gated.** Installing a paid app with no live entitlement returns *402 Payment Required* and the app prompts you to subscribe first; a free app installs immediately.
+- **Managing.** The Apps page lists every entitlement with its status, next renewal date and this-period usage. **Cancel** a recurring add-on keeps it live until the paid period ends (it stops at renewal); **Reactivate** reverses a cancel-before-renewal. One-time and usage cancellations revoke the token straight away.
+- **Usage and invoicing.** A metered app records billable events; each period the platform sums them beyond the free allowance, applies the per-unit rate (optionally clamped to a soft cap) and charges the stored card, marking events billed so a re-run never double-charges.
+- **Non-payment.** A failed renewal moves the entitlement to *past due*; after `ADDON_GRACE_DAYS` (default 7) it is cancelled, the installation is disabled and its token revoked, with a `APP_DEAUTHORIZED` audit entry. Nothing is deleted - history and audit are kept.
+- **Honest money flow.** Add-on purchases are the platform billing you for its own software (standard SaaS), collected on the platform's own Stripe account and ledgered separately from customer takings - this is not a payment-facilitation or fund-holding arrangement, and any publisher revenue-share is settled off-platform. Platform collections are reconciled on a dedicated signed webhook endpoint (`/api/webhooks/stripe-platform`, §37). With no Stripe keys configured, every purchase degrades to a clearly-labelled **simulator** so the whole flow can be rehearsed without real money.
 
 ### 32.10 Peer benchmarking
 
@@ -947,7 +983,250 @@ The account is bootstrapped automatically at every server start (`ensurePlatform
 
 The seed script creates the same account plus the four default Platform Plans in a fresh database, so a first-time install and a live upgrade end up in the same place.
 
-## 36. Getting Help
+## 36. Service Levels, Error Budgets and Network Defense
+
+Everything in this section is measured rather than asserted. The uptime a merchant is
+billed against, the credit the platform owes, and the ceiling a hostile address meets all
+come from the same ledger, which the server keeps by itself.
+
+### 36.1 What the platform promises
+
+The Service Level Agreement (`/legal/sla`, linked from the footer and the Compliance
+Center) publishes four objectives over a rolling 30-day window:
+
+- **Availability — 99.9%**: the share of *eligible* requests that were not answered by a
+  server-side failure.
+- **Latency — 99%**: the share of requests answered inside the p95 budget, 400 ms by
+  default.
+- **Payment success — 99.5%**: the share of payment attempts that reached a terminal answer
+  rather than being lost. A card its issuer refuses **is** such an answer, so declines count
+  here as successes; that is why this is a separate objective rather than part of
+  availability, and why a bad-card day costs revenue without costing error budget. What does
+  count against it is an attempt nobody answered at all: a gateway that timed out,
+  credentials that were rejected, an integration that errored. Declines are still reported
+  apart from failures, in the payment outcomes exposed by `/api/metrics`, so a real problem
+  hiding behind a falling number — expired credentials, a provider incident, a payment method
+  mis-configured for the country — is never confused with customers simply having poor cards.
+- **Outside-in availability — 99.9%**: independent probes reaching the service from outside
+  our own network (section 36.5).
+
+The exact arithmetic — including what makes a request "bad" — is in the agreement, and the
+console shows the same numbers. These are not marketing figures the code cannot reproduce:
+a test compares every number in the SLA and MSA text against the server's own defaults and
+fails the build if one drifts.
+
+**What is deliberately not counted.** Traffic that exists only to check on the system
+(`/api/health`, `/api/ready`, `/api/metrics` and their `/api/v1` twins) and requests the
+platform refused with 429 while protecting everyone else. Each response is classified once,
+at the moment it finishes, so a monitor polling every second cannot inflate availability and
+a throttled attacker cannot depress it. A minute with no eligible traffic counts as healthy
+rather than as a breach — the platform is not penalised for a quiet night.
+
+### 36.2 Reading the SLO & Error Budget tab (System page)
+
+Platform operators only; a merchant session gets a short explanation instead, because
+service levels describe the platform as a whole rather than one store.
+
+- **Window switch (7-day / 30-day)** and a "Rolled up …" stamp. Samples are written every
+  minute and rolled up hourly, so a freshly deployed platform legitimately shows nothing for
+  the first hour.
+- **One card per objective** — the measured percentage, the objective, how many events were
+  counted and how many were bad, the error budget left as a bar (green, amber below a
+  quarter, red at zero), and the burn rate over the last hour and the last six hours.
+- **Burn-rate alerts** appear in an amber banner while they are firing: 14.4× over an hour
+  is a page, 6× over six hours is a ticket. Both thresholds and the objectives themselves
+  are configuration, so the promise can be tightened or relaxed without a code change — and
+  the legal text has to be reissued when it is.
+- **Live request path** — requests in flight, event-loop lag and the measurement classes,
+  so the ratio can be traced back to what produced it.
+- **Outside-in monitoring** — the latest independent probes, their latency, and which checks
+  failed when one did not pass.
+- **Incidents** — record severity, summary, cause and the window it ran. Its duration is
+  folded into the availability figure the credit ladder is read from, unless the operator
+  explicitly marks the incident as not Service downtime (a provider-side failure, which the
+  agreement excludes). An incident that says nothing is counted: silence is never the cheap
+  option.
+- **SLA service credits** — what the ladder says is owed and where each one stands
+  (proposed → approved → applied).
+
+An error budget is not permission to be down. It is the shared measure that decides whether
+a bad hour is noise or a breach; once it is spent, the correct response is to stop risky
+deploys until the window rolls forward, not to argue about the arithmetic.
+
+### 36.3 Network defense (Fraud page → Network defense)
+
+Rate limiting used to be one fixed number per minute. It is now a decision per address:
+
+- **Live policy** shows what is actually in force — whether the adaptive ceiling is on,
+  whether automatic blocking is enabled, the scores that escalate an address
+  (suspect → throttle → block), the score half-life, how long a block is held, each
+  detector's threshold, and the per-level ceiling multipliers.
+- **Highest-signal addresses** ranks the addresses in the current window by requests,
+  failures, distinct accounts touched, probe scanning, and how close they are running to
+  their own ceiling.
+- **Anomaly alerts** come from seven detectors: password brute force, credential spread
+  across accounts, many addresses on one account, scanner probing, traffic bursts measured
+  against a learned baseline, a new jurisdiction combined with failures, and ceiling
+  stress. Each is resolvable, and resolution is recorded.
+- **Verdicts** list every address with a standing decision. An operator can pin a throttle
+  or a block with a note and a duration, or lift one. Pinning takes effect on the next
+  refresh, so the console re-reads the real verdicts rather than a cache.
+- **Blocklist export** — Copy or `.txt`. That list is what the edge synchroniser publishes
+  to the WAF/CDN, so a hostile address is refused before it ever reaches the application.
+
+Automatic blocking is **off** by default: the platform reduces an address's ceiling until a
+human pins a verdict or the address repeatedly offends with the feature switched on. That
+choice is deliberate — blocking a real merchant who happens to share an office's egress
+address is exactly the failure the availability objective measures.
+
+### 36.4 When the app says "Rate limited"
+
+A throttled response carries `Retry-After`, and the app obeys it: it waits the interval the
+server asked for, replays a safe request up to twice, and keeps one cooldown per area of the
+API so a throttled report export never freezes the register. You see
+"Rate limited (server asked) — retrying in Ns" instead of a wall of failures, and normal
+service resumes on the first success. A sale that cannot be sent is kept locally and
+replayed rather than lost (section 18).
+
+If a legitimate client of yours keeps getting throttled — a bulk importer, or kiosks behind
+one address — the answer is the allow-list or a per-customer exception, not turning the
+defense off. Those knobs live in the deployment's environment (`IP_ALLOWLIST_CIDRS`,
+`RATE_LIMIT_MAX_PER_MIN`, `ADAPTIVE_RATE_ENABLED`), each documented in `.env.example`; an
+empty value means "use the default", never "zero".
+
+### 36.5 Evidence from outside the platform
+
+A service that looks healthy on its own machine and cannot be reached from the internet is
+down. So a probe runs from outside the platform's network on a schedule and checks DNS, the
+TLS certificate's remaining validity, the API probes, the browser's first request, a deep
+link, that unknown API routes still answer JSON, compression and the security headers — then
+reports the result into the probe ledger that feeds the outside-in objective. The ingest
+endpoint accepts nothing until a shared token is configured, so nobody can manufacture
+uptime, and the checks that matter gate the run's verdict: a probe that could not reach the
+API reports a failure rather than a quiet success.
+
+## 37. Payments Operations (Card Acquiring Depth)
+
+Section 14 covers taking a payment. Once you process real volume, the work moves
+around the payment: qualifying for the cheapest interchange a business card
+allows, answering a dispute before it becomes a chargeback, deciding when and
+where your money is paid out, and — if you have the relationship — routing to
+more than one acquirer. These eleven screens live under the **Payments** group in
+navigation and are written for a manager or owner, not a cashier. Where a screen
+only works with a live provider configured, it says so; without credentials every
+one still runs against the built-in simulator so you can learn the workflow.
+
+> What this is **not**: Unified POS is not a payment facilitator and does not hold
+> funds. It routes to your own Stripe or Adyen (or a supported terminal) and
+> records what that provider tells it. It will never invent an approval code, a
+> cryptogram, or an interchange discount a card brand does not actually offer.
+
+### 37.1 Processing & Level 2/3 interchange (Processing page)
+
+Business-to-business cards (Visa Business, Mastercard World, corporate purchasing
+cards) are billed higher than consumer cards precisely because the acquirer cannot
+tell an office-supply run from a personal splurge. Sending the tax, invoice,
+customer and line-item detail — **Level 2**, and **Level 3** when the itemised
+lines go too — moves the transaction into a lower interchange band.
+
+- **Plans & estimates** show your modelled cost per transaction by card type and
+ticket size, and let you compare processing plans.
+- **Level 2/3 data savings** panel: enter an amount, card brand, card type and how
+much commercial detail you can actually capture, then choose **Assess**. The
+screen reports the best level the data supports, the modelled saving in basis
+points and currency, exactly which fields are still **missing**, and whether the
+upload is *worth collecting at all* (it will honestly tell you an Amex or debit
+card earns nothing here).
+- On a real charge the same assessment drives the wire: **Adyen** receives the
+line items and tax/invoice fields natively, but **only when the payload fully
+qualifies**; **Stripe** has no line-item field, so the summary is kept in the
+transaction metadata for your acquirer's B2B programme and the dispute record.
+A half-filled Level-2 submission is never sent, because it bills at the
+Level-1 rate anyway and only burns the attempt.
+
+### 37.2 Stored cards and mandates (Card Vault page)
+
+Cards on file are tokenised by your provider — the raw number never touches this
+server (SAQ-A scope). This screen lists the stored methods and the **mandates**
+behind them. A customer-initiated transaction (CIT) that raises consent for later
+merchant-initiated charges (MIT) is where the recurring relationship is legally
+established; on Adyen in the EEA/UK for a euro card, the first such charge is
+forced through 3-D Secure, and you will see the mandate carry that proof.
+Revoking a card detaches the token so a cancelled consent truly stops working.
+
+### 37.3 Fee programs (Fee Programs page)
+
+Configure surcharging, cash discounting and dual pricing where your region and
+card rules allow it. Each program declares how the fee is disclosed and applied so
+the receipt and the settlement stay consistent. Surcharging is regulated in some
+markets — the program records your chosen posture rather than assuming it is
+lawful everywhere.
+
+### 37.4 Tender rules (Tenders page)
+
+Benefit and restricted tenders — SNAP, WIC, FSA/HSA — plus cash back and cheque
+acceptance. A benefit transaction can be split across eligible and ineligible
+items, and the rules decide what may be paid how (for example, SNAP cash
+conversion is checked before the general tender allow-list, and an unknown
+account age on a cheque is not silently treated as brand-new). Eligibility that
+is genuinely unavailable reads as unavailable, not as a zero that lets anything
+through.
+
+### 37.5 Disputes & representment (Disputes page)
+
+When a cardholder disputes a charge, this is the case file: triage the reason
+codes, assemble the evidence packet (receipt, mandate, delivery proof, the Level
+2/3 detail where it helps), submit a representment and track the outcome. A
+dispute you answer well is money you keep; the page is built so the packet you
+send to the acquirer matches what the transaction actually was.
+
+### 37.6 Pre-dispute alerts (Pre-Dispute page)
+
+Ethoca- and RDR-style alerts arrive **before** a chargeback and give you the
+chance to refund voluntarily and avoid the dispute fee and the ratio hit. Alerts
+are matched to the original payment (an Account Reference Number is trusted first,
+then a scored heuristic) and can auto-refund within your rules. **Get webhook
+secret** mints a signing secret unique to your store, shown once, that your alert
+provider uses so a callback can be verified as genuinely yours rather than
+accepted on trust.
+
+### 37.7 Payout operations (Payout Ops page)
+
+Control when and how the money that has settled reaches your bank: payout
+schedules with a holiday roll, named destinations, a rolling reserve released
+oldest-held-first, and retry handling for a failed payout. A reserve that has not
+yet been earned is shown as held, not as spendable.
+
+### 37.8 Acquirer routing & failover (Acquirers page)
+
+If you process with more than one acquirer, this is the catalogue, the routing
+table and the health board. When a route fails it enters a cooldown it cannot
+instantly re-enter, so a tripped acquirer is genuinely given time to recover
+instead of being hammered on the very next sale.
+
+### 37.9 Merchant onboarding (Onboarding page)
+
+Know-your-business intake: entity and MCC selection, ownership and control-person
+capture, and an underwriting decision with the factors that produced it. The
+risk-tier floor is applied only where the MCC genuinely warrants it, and a re-check
+is scheduled from the screening date, not from an assumption.
+
+### 37.10 Terminal fleet (Terminal Fleet page)
+
+Your physical readers, tracked: SKU catalogue, intake of new units, heartbeat
+(status and last-seen), warranty state and RMA case handling. Break-even on a
+leased cohort is recomputed as units move between leased and purchased.
+
+### 37.11 Channel partners & residual (Partners page)
+
+For ISOs, agents and ISV marketplace partners: residual income accrued from the
+volume you introduced, and ISV revenue-share events. A partner can carry its own
+**chargeback fee** and **rolling reserve** that override the platform-wide policy,
+so a negotiated deal is honoured in the arithmetic (gross → chargeback clawback →
+after-clawback → reserve held → net) rather than only in a contract nobody
+computes against.
+
+## 38. Getting Help
 
 - Use this manual at any time from the footer link: User Manual (PDF).
 - Review the legal and policy documents from the footer and the Compliance Center.

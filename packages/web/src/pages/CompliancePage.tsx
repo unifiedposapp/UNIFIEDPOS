@@ -372,6 +372,8 @@ export default function CompliancePage() {
               <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
                 <Link to="/legal/privacy" className="text-primary-600 hover:underline">Privacy Policy</Link>
                 <Link to="/legal/dpa" className="text-primary-600 hover:underline">Data Processing Agreement</Link>
+                <Link to="/legal/sla" className="text-primary-600 hover:underline">Service Level Agreement</Link>
+                <Link to="/legal/msa" className="text-primary-600 hover:underline">Master Service Agreement</Link>
                 <Link to="/legal/cookies" className="text-primary-600 hover:underline">Cookie Policy</Link>
                 <Link to="/legal/accessibility" className="text-primary-600 hover:underline">Accessibility Statement</Link>
                 <Link to="/legal/refunds" className="text-primary-600 hover:underline">Refund &amp; Return Policy</Link>

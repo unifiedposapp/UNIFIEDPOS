@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { api } from '../api/client';
 import LegalFooter from '../components/LegalFooter';
+import PasswordField from '../components/PasswordField';
 
 /**
  * Dedicated sign-in surface for the UnifiedPOS platform-operator (SUPER_ADMIN)
@@ -133,9 +134,8 @@ export default function PlatformLoginPage() {
               <label className="mb-1 block text-sm font-medium text-slate-700" htmlFor="platform-password">
                 Password
               </label>
-              <input
+              <PasswordField
                 id="platform-password"
-                type="password"
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

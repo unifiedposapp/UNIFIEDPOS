@@ -5,6 +5,7 @@ import { AuthRequest, authMiddleware } from '../middleware/auth.js';
 import { validateRequest, handleError } from '../middleware/error.js';
 import { createAuditEvent } from '../utils/audit.js';
 import { emitEvent } from '../services/eventBus.js';
+import { reconcileProductAvailability } from '../services/inventoryAvailability.js';
 
 const router = Router();
 
@@ -201,6 +202,9 @@ router.post('/transfers/:id/receive', authMiddleware, validateRequest(receiveTra
         where: { transferId, productId: item.productId },
         data: { receivedQty },
       });
+
+      // Destination stock rose: resync this product's sellability.
+      await reconcileProductAvailability(item.productId);
     }
 
     const updated = await prisma.stockTransfer.update({
@@ -288,6 +292,9 @@ router.post('/counts', authMiddleware, validateRequest(stockCountSchema), async 
           });
         }
       }
+
+      // A count is the physical truth: resync sellability for this product.
+      await reconcileProductAvailability(item.productId);
     }
 
     await createAuditEvent({

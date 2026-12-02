@@ -56,6 +56,19 @@ services:
         sync: false
       - key: METRICS_TOKEN
         sync: false
+      # Required for outside-in probe ingest (POST /api/slo/probe, authenticated
+      # by the x-probe-token header — probes have no user session). The endpoint
+      # fails closed with 503 while this is unset, so probe results from the
+      # outside-in workflow are simply not recorded until you set it.
+      - key: PROBE_TOKEN
+        sync: false
+      # Reliability / abuse-defense tuning (SLO_*, SLA_*, IP_*, ADAPTIVE_*,
+      # ANOMALY_*, ALERT_*, RATE_LIMIT_MAX_PER_MIN, RELIABILITY_RETENTION_DAYS)
+      # is NOT declared here on purpose: every one of them has its default in the
+      # code and is read through a blank-as-unset guard, so setting any of them in
+      # the dashboard takes effect with no blueprint change. Declare a value here
+      # only to pin it across blueprint re-applies. See .env.example for what each
+      # one does and which of them the published SLA depends on.
       - key: STRIPE_SECRET_KEY
         sync: false
       - key: STRIPE_WEBHOOK_SECRET

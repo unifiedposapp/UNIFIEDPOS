@@ -22,7 +22,7 @@ const transactionSchema = z.object({
   sequenceNo: z.number().int(),
   type: z.string().min(1),
   deviceTimestamp: z.string().or(z.number()),
-  payload: z.record(z.any()).optional().default({}),
+  payload: z.record(z.string(), z.any()).optional().default({}),
 });
 
 const syncBatchSchema = z.object({

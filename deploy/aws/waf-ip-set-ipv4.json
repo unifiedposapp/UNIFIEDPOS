@@ -1,0 +1,13 @@
+{
+  "Name": "unified-pos-blocked-ipv4",
+  "Scope": "CLOUDFRONT",
+  "Description": "Managed by Unified POS. Populated by scripts/sync-ip-blocklist.mjs from the ip_verdicts table (BLOCKED level, manual or still inside its auto-block window). Do not edit by hand - the next sync overwrites it.",
+  "IPAddressVersion": "IPV4",
+  "Addresses": [
+    "192.0.2.1/32"
+  ],
+  "Tags": [
+    { "Key": "app", "Value": "unified-pos" },
+    { "Key": "managed-by", "Value": "scripts/sync-ip-blocklist.mjs" }
+  ]
+}

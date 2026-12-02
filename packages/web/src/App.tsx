@@ -94,6 +94,21 @@ const LaborPage = lazy(() => import('./pages/LaborPage'));
 const ServiceOrdersPage = lazy(() => import('./pages/ServiceOrdersPage'));
 const ReportBuilderPage = lazy(() => import('./pages/ReportBuilderPage'));
 const KioskPage = lazy(() => import('./pages/KioskPage'));
+// Payments operations: what a merchant's money actually costs and how it moves —
+// processing plans and tickets, stored cards, fee programmes, alternate tenders,
+// chargebacks and pre-disputes, payout control, acquirer routing, KYB onboarding,
+// the terminal fleet and the channel-partner book.
+const ProcessingPage = lazy(() => import('./pages/ProcessingPage'));
+const CardVaultPage = lazy(() => import('./pages/CardVaultPage'));
+const FeeProgramsPage = lazy(() => import('./pages/FeeProgramsPage'));
+const TendersPage = lazy(() => import('./pages/TendersPage'));
+const DisputesPage = lazy(() => import('./pages/DisputesPage'));
+const PreDisputePage = lazy(() => import('./pages/PreDisputePage'));
+const PayoutOpsPage = lazy(() => import('./pages/PayoutOpsPage'));
+const AcquirersPage = lazy(() => import('./pages/AcquirersPage'));
+const OnboardingPage = lazy(() => import('./pages/OnboardingPage'));
+const TerminalFleetPage = lazy(() => import('./pages/TerminalFleetPage'));
+const PartnersPage = lazy(() => import('./pages/PartnersPage'));
 // The paired kiosk / customer-display surface — no login, token in the URL.
 const DevicePage = lazy(() => import('./pages/DevicePage'));
 
@@ -280,6 +295,17 @@ function App() {
           <Route path="/fx" element={<FxPage />} />
           <Route path="/subscriptions" element={<SubscriptionsPage />} />
           <Route path="/pricing" element={<PricingPage />} />
+          <Route path="/processing" element={<ProcessingPage />} />
+          <Route path="/card-vault" element={<CardVaultPage />} />
+          <Route path="/fee-programs" element={<FeeProgramsPage />} />
+          <Route path="/tenders" element={<TendersPage />} />
+          <Route path="/disputes" element={<DisputesPage />} />
+          <Route path="/pre-disputes" element={<PreDisputePage />} />
+          <Route path="/payout-ops" element={<PayoutOpsPage />} />
+          <Route path="/acquirers" element={<AcquirersPage />} />
+          <Route path="/onboarding" element={<OnboardingPage />} />
+          <Route path="/fleet" element={<TerminalFleetPage />} />
+          <Route path="/partners" element={<PartnersPage />} />
           <Route path="/admin" element={<AdminPortalPage />} />
           <Route path="/legal/:doc" element={<LegalPage />} />
           <Route path="*" element={<Navigate to="/pos" replace />} />

@@ -25,6 +25,32 @@ interface RateLimitEntry {
 
 const store = new Map<string, RateLimitEntry>();
 
+// Adaptive-ceiling + throttle-telemetry hooks. Injected at boot by index.ts
+// (setRateLimitHooks) rather than imported here, so this module keeps no
+// dependency on the IP-defense services and there is no import cycle. Both are
+// optional: with them unset the limiter behaves exactly as the fixed-window
+// design did before.
+type DynamicMaxFn = (req: Request, baseMax: number) => number;
+type ThrottleHookFn = (req: Request) => void;
+let dynamicMaxFn: DynamicMaxFn | null = null;
+let throttleHookFn: ThrottleHookFn | null = null;
+
+export function setRateLimitHooks(hooks: { dynamicMax?: DynamicMaxFn; onThrottle?: ThrottleHookFn }): void {
+  if (hooks.dynamicMax) dynamicMaxFn = hooks.dynamicMax;
+  if (hooks.onThrottle) throttleHookFn = hooks.onThrottle;
+}
+
+// Resolve the effective ceiling for this request: the verdict/load-adjusted
+// value when the adaptive layer is wired, otherwise the static configured max.
+function effectiveMax(req: Request, baseMax: number): number {
+  if (!dynamicMaxFn) return baseMax;
+  try {
+    return Math.max(0, dynamicMaxFn(req, baseMax));
+  } catch {
+    return baseMax; // never let the adaptive layer break limiting
+  }
+}
+
 // Increment (or create) the in-memory counter for a namespaced key and return
 // the new count + window reset time. Namespacing by bucket keeps independent
 // limiters from sharing a single counter for the same IP.
@@ -39,19 +65,20 @@ function memoryHit(storeKey: string, windowMs: number): { count: number; resetAt
   return { count: entry.count, resetAt: entry.resetAt };
 }
 
-// Apply rate-limit headers and either reject with 429 or continue.
+// Apply rate-limit headers and either reject with 429 or continue. Returns true
+// when the request was throttled, so the caller can feed the throttle telemetry.
 function sendRateLimitResponse(
   res: Response,
   next: NextFunction,
   count: number,
   maxRequests: number,
   resetAt: number,
-): void {
+): boolean {
   // Automated suites (tenant-isolation, money-path HTTP) make many requests per
   // second from one IP; abuse limiting is exactly what they must not trip.
   if (process.env.NODE_ENV === 'test') {
     next();
-    return;
+    return false;
   }
 
   res.setHeader('X-RateLimit-Limit', maxRequests);
@@ -66,10 +93,11 @@ function sendRateLimitResponse(
       message: 'Too many requests. Please try again later.',
       retryAfter,
     });
-    return;
+    return true;
   }
 
   next();
+  return false;
 }
 
 export interface RateLimitOptions {
@@ -103,7 +131,8 @@ export function rateLimiter(
     return (req: Request, res: Response, next: NextFunction) => {
       if (skipped(req)) return next();
       const { count, resetAt } = memoryHit(`${bucket}:${clientKey(req)}`, windowMs);
-      sendRateLimitResponse(res, next, count, maxRequests, resetAt);
+      const throttled = sendRateLimitResponse(res, next, count, effectiveMax(req, maxRequests), resetAt);
+      if (throttled && throttleHookFn) throttleHookFn(req);
     };
   }
 
@@ -115,6 +144,7 @@ export function rateLimiter(
     const windowStartMs = Math.floor(now / windowMs) * windowMs;
     const windowStart = new Date(windowStartMs);
     const resetAt = windowStartMs + windowMs;
+    const max = effectiveMax(req, maxRequests);
 
     try {
       // Atomic increment via the (bucket, key, windowStart) unique constraint,
@@ -124,12 +154,14 @@ export function rateLimiter(
         update: { count: { increment: 1 } },
         create: { bucket, key, windowStart, count: 1, expiresAt: new Date(resetAt) },
       });
-      sendRateLimitResponse(res, next, counter.count, maxRequests, resetAt);
+      const throttled = sendRateLimitResponse(res, next, counter.count, max, resetAt);
+      if (throttled && throttleHookFn) throttleHookFn(req);
     } catch (err) {
       // DB unavailable — degrade to per-instance memory rather than fail open.
       console.error(`Rate limiter "${bucket}" DB backend failed; using in-memory fallback:`, err);
       const { count, resetAt: memReset } = memoryHit(`${bucket}:${key}`, windowMs);
-      sendRateLimitResponse(res, next, count, maxRequests, memReset);
+      const throttled = sendRateLimitResponse(res, next, count, max, memReset);
+      if (throttled && throttleHookFn) throttleHookFn(req);
     }
   };
 }

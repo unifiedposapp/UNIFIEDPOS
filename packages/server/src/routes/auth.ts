@@ -13,6 +13,7 @@ import { suggestedTaxRateFor } from '../data/taxProfiles.js';
 import { setSessionCookies, clearSessionCookies, issueCsrfToken } from '../services/session.js';
 import { sendPasswordResetEmail, canExposeResetToken } from '../services/email.js';
 import { authRateLimiter, loginRateLimiter } from '../middleware/rateLimiter.js';
+import { recordLoginFailure, recordLoginSuccess } from '../services/ipTelemetry.js';
 
 const router = Router();
 
@@ -229,12 +230,14 @@ router.post('/login', loginRateLimiter, validateRequest(loginSchema), async (req
 
     const user = await prisma.user.findUnique({ where: { email } });
     if (!user || !user.isActive) {
+      recordLoginFailure(req, { account: email });
       res.status(401).json({ success: false, error: 'Invalid credentials' });
       return;
     }
 
     // §37 account lockout — refuse sign-in while a temporary lock is active.
     if (user.lockedUntil && user.lockedUntil > new Date()) {
+      recordLoginFailure(req, { account: email, userId: user.id });
       res.status(423).json({ success: false, error: 'Account temporarily locked after too many failed attempts. Try again later.' });
       return;
     }
@@ -247,6 +250,7 @@ router.post('/login', loginRateLimiter, validateRequest(loginSchema), async (req
         where: { id: user.id },
         data: { failedLoginAttempts: attempts, lockedUntil: lock ? new Date(Date.now() + 15 * 60 * 1000) : user.lockedUntil },
       });
+      recordLoginFailure(req, { account: email, userId: user.id });
       res.status(401).json({ success: false, error: lock ? 'Too many failed attempts. Account locked for 15 minutes.' : 'Invalid credentials' });
       return;
     }
@@ -266,6 +270,7 @@ router.post('/login', loginRateLimiter, validateRequest(loginSchema), async (req
     // Get employee record if exists
     const employee = await prisma.employee.findUnique({ where: { userId: user.id } });
 
+    recordLoginSuccess(req, { account: email, userId: user.id, organizationId: employee?.organizationId });
     const token = jwt.sign(
       { id: user.id, email: user.email, role: user.role, organizationId: employee?.organizationId, employeeId: employee?.id },
       getJwtSecret(),

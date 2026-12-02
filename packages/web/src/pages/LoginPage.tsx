@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { api } from '../api/client';
 import LegalFooter from '../components/LegalFooter';
+import PasswordField from '../components/PasswordField';
 import { useI18n } from '../i18n/I18nProvider';
 
 export default function LoginPage() {
@@ -146,8 +147,9 @@ export default function LoginPage() {
                   {t('login.mfaPrompt')}
                 </p>
                 <div className="mb-6">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">{t('login.mfaCode')}</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="login-mfa-code">{t('login.mfaCode')}</label>
                   <input
+                    id="login-mfa-code"
                     type="text"
                     inputMode="numeric"
                     autoComplete="one-time-code"
@@ -163,8 +165,9 @@ export default function LoginPage() {
             ) : (
               <>
                 <div className="mb-4">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">{t('login.email')}</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="login-email">{t('login.email')}</label>
                   <input
+                    id="login-email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -176,15 +179,16 @@ export default function LoginPage() {
 
                 <div className="mb-6">
                   <div className="flex items-center justify-between mb-1">
-                    <label className="block text-sm font-medium text-gray-700">{t('login.password')}</label>
+                    <label className="block text-sm font-medium text-gray-700" htmlFor="login-password">{t('login.password')}</label>
                     <Link to="/reset-password" className="text-xs font-medium text-ink-700 hover:text-gold-600">
                       {t('login.forgot')}
                     </Link>
                   </div>
-                  <input
-                    type="password"
+                  <PasswordField
+                    id="login-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    autoComplete="current-password"
                     className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gold-400 focus:border-gold-400 outline-none transition"
                     placeholder={t('login.passwordPlaceholder')}
                     required

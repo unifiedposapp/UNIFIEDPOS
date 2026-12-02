@@ -4,11 +4,19 @@ This folder holds the **version-controlled migration history** that makes schema
 changes safe and repeatable in production (the container entrypoint runs
 `prisma migrate deploy` on boot).
 
-There are ten migrations, from `20260907000000_init` to
-`20261028130000_platform_billing`. They have been applied in order to an empty
-PostgreSQL database and the result diffs empty against `schema.prisma`, so a fresh
-volume reaches the current schema with `migrate deploy` alone — no baseline step,
+There are thirteen migrations, from `20260907000000_init` through
+`20261129000000_payment_processor_depth` and its follow-up
+`20261129120000_payment_processor_depth_followup`. They have been applied in order to
+an empty PostgreSQL database and the result diffs empty against `schema.prisma`, so a
+fresh volume reaches the current schema with `migrate deploy` alone — no baseline step,
 no `db push`.
+
+The payments-operations tables are split across two migrations because the second one
+adds columns the implementation needed after the first had already been applied to the
+development database. Never edit an applied migration for that reason — add the
+follow-up instead, and generate its SQL from a shadow database
+(`scripts/shadow-db.mjs` creates one) so it is exactly the statement
+`migrate deploy` will replay.
 
 `prisma db push` remains a fast local loop, but a database built that way has no
 history and will not match a deployed one. Prefer `db:migrate` in development so

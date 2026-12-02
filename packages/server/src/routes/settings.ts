@@ -33,6 +33,7 @@ const settingsSchema = z.object({
   email: z.string().optional().nullable(),
   receiptFooter: z.string().optional().nullable(),
   lowStockAlertEnabled: z.boolean().default(true),
+  autoAvailabilitySync: z.boolean().default(true),
   // Branding & business customization
   tagline: z.string().optional().nullable(),
   businessDescription: z.string().optional().nullable(),
@@ -99,13 +100,13 @@ router.put('/', authMiddleware, requireRole('OWNER', 'ADMIN', 'MANAGER'), valida
     const existing = await ensureSettings(req.user!.organizationId!);
     // Build an explicit payload so unknown keys never reach Prisma.
     const {
-      storeName, address, phone, phoneDialCode, email, receiptFooter, lowStockAlertEnabled,
+      storeName, address, phone, phoneDialCode, email, receiptFooter, lowStockAlertEnabled, autoAvailabilitySync,
       tagline, businessDescription, website, logoUrl, faviconUrl, coverUrl,
       brandPrimaryColor, brandSecondaryColor, socialLinks,
       streetAddress, addressLine2, city, state, postalCode, country, countryCode, timezone, currency, taxId,
     } = req.body;
     const data = {
-      storeName, address, phone, phoneDialCode, email, receiptFooter, lowStockAlertEnabled,
+      storeName, address, phone, phoneDialCode, email, receiptFooter, lowStockAlertEnabled, autoAvailabilitySync,
       tagline, businessDescription, website, logoUrl, faviconUrl, coverUrl,
       brandPrimaryColor, brandSecondaryColor,
       socialLinks: socialLinks === undefined ? undefined : (socialLinks as any),

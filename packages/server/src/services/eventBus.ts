@@ -1,6 +1,7 @@
 import { prisma } from '../db/client.js';
 import { publishRealtime } from './realtime.js';
 import { notifySubscribers } from './webpush.js';
+import { reconcileProductAvailability } from './inventoryAvailability.js';
 
 export interface BusinessEvent {
   organizationId: string;
@@ -69,6 +70,17 @@ const NOTIFICATION_RULES: Record<string, { type: string; severity: string; title
   'chargeback.created': { type: 'CHARGEBACK', severity: 'CRITICAL', title: 'Chargeback received', message: (d) => `Chargeback ${d.id || ''} opened for ${d.amount ?? ''} ${d.currency || ''}.` },
   'dispute.created': { type: 'DISPUTE', severity: 'WARNING', title: 'Payment dispute', message: (d) => `Dispute ${d.id || ''} opened (${d.reason || 'under review'}).` },
   'device.offline': { type: 'DEVICE_OFFLINE', severity: 'WARNING', title: 'Device went offline', message: (d) => `Device ${d.deviceName || d.deviceId || ''} is offline.` },
+  // Payments-operations alerts. Each is emitted by a scheduler job that dedupes on
+  // the notification type, so a rule here must match the job's `type: { in: [...] }`.
+  'dispute.deadline': { type: 'DISPUTE_DEADLINE', severity: 'CRITICAL', title: 'Dispute deadline approaching', message: (d) => `Dispute ${d.caseNumber || d.id || ''} (${d.amount ?? ''} ${d.currency || ''}) must be answered ${d.overdue ? '— the window has already passed' : `in ${d.daysRemaining ?? '?'} day(s)`}. ${d.action ? `Suggested action: ${d.action}.` : ''}` },
+  'predispute.expired': { type: 'PRE_DISPUTE_EXPIRED', severity: 'WARNING', title: 'Pre-dispute alert expired', message: (d) => `${d.count || 1} alert(s) from ${d.provider || 'the network'} went unanswered and will land as chargebacks.` },
+  'predispute.needs_review': { type: 'PRE_DISPUTE_REVIEW', severity: 'WARNING', title: 'Pre-dispute alert needs review', message: (d) => `Alert ${d.id || ''} cannot be resolved automatically: ${d.reason || 'manual matching required'}.` },
+  'payout.failed_permanently': { type: 'PAYOUT_FAILED', severity: 'CRITICAL', title: 'Payout failed permanently', message: (d) => `A payout of ${d.amount ?? ''} ${d.currency || ''} exhausted its retry ladder: ${d.reason || d.error || 'the bank rejected it'}.` },
+  'reserve.released': { type: 'RESERVE_RELEASED', severity: 'INFO', title: 'Rolling reserve released', message: (d) => `${d.count || 0} reserve hold(s) totalling ${d.amount ?? 0} ${d.currency || ''} became payable.` },
+  'kyb.recheck_due': { type: 'KYB_RECHECK', severity: 'WARNING', title: 'KYB refresh due', message: (d) => `Merchant ${d.legalName || d.id || ''} (${d.tier || 'risk tier'}) is due for periodic underwriting review${d.overdueDays ? ` — ${d.overdueDays} day(s) overdue` : ''}.` },
+  'partner.residual_overdue': { type: 'PARTNER_RESIDUAL_OVERDUE', severity: 'WARNING', title: 'Partner residual awaiting payment', message: (d) => `Residual ${d.period || ''} of ${d.net ?? 0} has been approved without a payout.` },
+  'partner.dormant': { type: 'PARTNER_DORMANT', severity: 'INFO', title: 'Partner has gone dormant', message: (d) => `${d.name || 'A partner'} has had no residual for ${d.months ?? 'several'} month(s).` },
+  'reserve.overdue': { type: 'RESERVE_OVERDUE', severity: 'WARNING', title: 'Reserve hold past its release date', message: (d) => `${d.ids?.length ?? 0} reserve hold(s) totalling ${d.amount ?? 0} are still held past the release date — check for an unresolved chargeback.` },
   'register.closed': { type: 'SYSTEM', severity: 'INFO', title: 'Register closed', message: (d) => `A register session was closed (cash variance ${d.variance ?? 0}).` },
 };
 
@@ -215,6 +227,9 @@ async function handleInternalEvent(event: BusinessEvent): Promise<void> {
 
     // ── INVENTORY EVENTS (§27) ──
     case 'inventory.changed':
+      // Keep sellability in sync with stock so out-of-stock items drop from the
+      // selling surfaces and replenished ones reappear (automatic, on-change).
+      if (event.data?.productId) await reconcileProductAvailability(event.data.productId);
       if (event.data.quantity <= event.data.reorderPoint) {
         await emitEvent({
           organizationId: event.organizationId,

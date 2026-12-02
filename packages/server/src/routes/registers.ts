@@ -5,6 +5,7 @@ import { AuthRequest, authMiddleware, requireRole } from '../middleware/auth.js'
 import { validateRequest, handleError } from '../middleware/error.js';
 import { rateLimiter } from '../middleware/rateLimiter.js';
 import { createAuditEvent } from '../utils/audit.js';
+import { recordPinFailure } from '../services/ipTelemetry.js';
 import {
   consumePinAttempt,
   decideOpenRegister,
@@ -417,6 +418,7 @@ router.post('/pin', authMiddleware, pinRateLimiter, validateRequest(pinSetupSche
     if (existing?.registerPin) {
       const check = await consumePinAttempt(employeeId, String(currentPin || ''));
       if (!check.ok) {
+        recordPinFailure(req, { organizationId, userId: employeeId });
         await createAuditEvent({
           organizationId,
           actorId: employeeId,
@@ -614,6 +616,7 @@ router.post('/unlock', authMiddleware, pinRateLimiter, validateRequest(unlockSch
 
     const attempt = await consumePinAttempt(employeeId, String(req.body.pin));
     if (!attempt.ok) {
+      recordPinFailure(req, { organizationId, userId: employeeId });
       await createAuditEvent({
         organizationId,
         actorId: employeeId,

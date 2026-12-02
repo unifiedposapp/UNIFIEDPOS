@@ -4,12 +4,16 @@
 // queue: a single setInterval advances a job registry, running each job when it
 // falls due and recording a JobRun row for observability.
 //
-// SCALE-OUT: jobs mutate state, so enable the scheduler on exactly ONE instance
-// via SCHEDULER_ENABLED (default true). Overlap is guarded in-process and every
-// job is written to be idempotent, but a single leader avoids duplicate side
-// effects across replicas. JobRun writes are best-effort: a logging failure can
-// never break the tick.
+// SCALE-OUT: jobs mutate state, so only one instance should run them at a time.
+// Two mechanisms enforce that: SCHEDULER_ENABLED pins the scheduler to a chosen
+// replica, and (when SCHEDULER_ADVISORY_LOCK is on, the default) a PostgreSQL
+// session advisory lock elects a single leader automatically across replicas —
+// a standby never ticks, and when the leader dies the lock releases and another
+// instance takes over on its next tick. Overlap is also guarded in-process and
+// every job is idempotent, so a rare double-run is still safe. JobRun writes
+// are best-effort: a logging failure can never break the tick.
 
+import { PrismaClient } from '@prisma/client';
 import { prisma } from '../db/client.js';
 import { captureException } from './observability.js';
 
@@ -50,6 +54,71 @@ function tickMs(): number {
 /** True unless SCHEDULER_ENABLED is explicitly 'false'. */
 export function schedulerEnabled(): boolean {
   return String(process.env.SCHEDULER_ENABLED ?? 'true').trim().toLowerCase() !== 'false';
+}
+
+// ─── Advisory-lock leader election ────────────────────────────────────────────
+// A session-scoped pg_advisory_lock held on a dedicated single-connection client
+// is what makes cross-replica leadership correct: the lock lives with the
+// connection, so it survives across ticks and frees itself the moment the leader
+// process dies. `connection_limit=1` guarantees Prisma never services the probe
+// on a pooled connection that gets handed to someone else.
+const LEADER_LOCK_KEY = 902107341;
+
+/** Blank-as-unset; defaults ON so a multi-replica deploy is safe out of the box. */
+export function advisoryLockEnabled(): boolean {
+  const raw = process.env.SCHEDULER_ADVISORY_LOCK;
+  if (raw === undefined || String(raw).trim() === '') return true;
+  return String(raw).trim().toLowerCase() !== 'false';
+}
+
+let leaderClient: PrismaClient | null = null;
+let leadershipHeld = false;
+
+function withSingleConnection(url: string): string {
+  try {
+    const u = new URL(url);
+    if (!u.searchParams.has('connection_limit')) u.searchParams.set('connection_limit', '1');
+    return u.toString();
+  } catch {
+    return url;
+  }
+}
+
+/**
+ * Try to become (or stay) the scheduler leader. Returns true when this instance
+ * should tick. Falls back to leader-on-error: a lock probe that fails for any
+ * infra reason must never silence scheduling across the whole fleet.
+ */
+async function acquireLeadership(): Promise<boolean> {
+  if (leadershipHeld) return true;
+  if (!advisoryLockEnabled()) return true;
+  const url = process.env.DATABASE_URL;
+  if (!url) return true; // dev/tests without a DB: act as the single leader
+  try {
+    if (!leaderClient) {
+      leaderClient = new PrismaClient({ datasources: { db: { url: withSingleConnection(url) } } });
+    }
+    const rows = await leaderClient.$queryRaw<Array<{ acquired: boolean }>>`SELECT pg_try_advisory_lock(${LEADER_LOCK_KEY}::bigint) AS acquired`;
+    leadershipHeld = Boolean(rows?.[0]?.acquired);
+    return leadershipHeld;
+  } catch (e) {
+    console.warn('[scheduler] advisory leader lock unavailable, proceeding as leader:', (e as Error)?.message || e);
+    leadershipHeld = true;
+    return true;
+  }
+}
+
+async function releaseLeadership(): Promise<void> {
+  if (leaderClient && leadershipHeld) {
+    try { await leaderClient.$executeRaw`SELECT pg_advisory_unlock(${LEADER_LOCK_KEY}::bigint)`; } catch { /* connection may already be gone */ }
+    leadershipHeld = false;
+  }
+  if (leaderClient) { await leaderClient.$disconnect().catch(() => {}); leaderClient = null; }
+}
+
+/** Test/ops hook: whether this process currently holds the leader lock. */
+export function isSchedulerLeader(): boolean {
+  return leadershipHeld;
 }
 
 /** Register (or replace) a job. Call before startScheduler(). */
@@ -132,6 +201,8 @@ export async function runJob(name: string): Promise<JobResult> {
 
 /** Advance every due job. Fire-and-forget; runJob guards overlap + logging. */
 async function tick(): Promise<void> {
+  // Standby instances do nothing until they win the leader lock.
+  if (!(await acquireLeadership())) return;
   const now = Date.now();
   for (const state of registry.values()) {
     if (!state.running && now >= state.nextRunAt) {
@@ -162,6 +233,7 @@ export function stopScheduler(): void {
   if (timer) clearInterval(timer);
   timer = null;
   started = false;
+  void releaseLeadership();
 }
 
 export function isSchedulerRunning(): boolean {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api/client';
-import { Search, Plus, Edit, Trash2, X, AlertTriangle, Layers, Calendar } from 'lucide-react';
+import { Search, Plus, Edit, Trash2, X, AlertTriangle, Layers, Calendar, RefreshCw } from 'lucide-react';
 import clsx from 'clsx';
 import { PRODUCT_TYPE_LABELS, productTypeLabel } from '@pos/shared';
 
@@ -26,6 +26,7 @@ export default function InventoryPage() {
     categoryId: '', imageUrl: '', type: 'PHYSICAL',
   });
   const [typeFilter, setTypeFilter] = useState('');
+  const [reconciling, setReconciling] = useState(false);
   const [catFormData, setCatFormData] = useState({ name: '', description: '', color: '#3B82F6' });
 
   useEffect(() => { loadData(); }, [search, typeFilter]);
@@ -94,6 +95,21 @@ export default function InventoryPage() {
     loadData();
   }
 
+  async function handleReconcile() {
+    if (!confirm('Re-check stock and update what is listed for sale across the board? Out-of-stock items hide; replenished ones return.')) return;
+    setReconciling(true);
+    try {
+      const res = await api.reconcileInventory();
+      const { hidden = 0, revealed = 0 } = res.data || {};
+      alert(`Availability updated: ${revealed} back in stock, ${hidden} out of stock.`);
+      loadData();
+    } catch (err) {
+      alert('Reconcile failed');
+    } finally {
+      setReconciling(false);
+    }
+  }
+
   function resetForm() {
     setFormData({ name: '', sku: '', barcode: '', description: '', price: '', costPrice: '', categoryId: '', imageUrl: '', type: 'PHYSICAL' });
   }
@@ -156,6 +172,9 @@ export default function InventoryPage() {
           <button onClick={() => setShowCategoryForm(true)} className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 text-sm font-medium">
             Add Category
           </button>
+          <button onClick={handleReconcile} disabled={reconciling} className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 text-sm font-medium flex items-center gap-2 disabled:opacity-50">
+            <RefreshCw size={16} className={reconciling ? 'animate-spin' : ''} /> Reconcile
+          </button>
           <button onClick={() => { resetForm(); setEditingProduct(null); setShowProductForm(true); }} className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 text-sm font-medium flex items-center gap-2">
             <Plus size={16} /> Add Product
           </button>
@@ -203,6 +222,7 @@ export default function InventoryPage() {
                   <th className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">SKU</th>
                   <th className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Category</th>
                   <th className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Type</th>
+                  <th className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Status</th>
                   <th className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Price</th>
                   <th className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Stock</th>
                   <th className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Actions</th>
@@ -215,6 +235,15 @@ export default function InventoryPage() {
                     <td className="px-6 py-4 text-sm text-gray-500">{p.sku}</td>
                     <td className="px-6 py-4 text-sm text-gray-500">{p.category?.name}</td>
                     <td className="px-6 py-4 text-sm text-gray-500">{productTypeLabel(p.type)}</td>
+                    <td className="px-6 py-4">
+                      {p.type !== 'PHYSICAL' ? (
+                        <span className="text-xs px-2 py-1 rounded-full bg-gray-100 text-gray-500">Not tracked</span>
+                      ) : p.availableForSale ? (
+                        <span className="text-xs px-2 py-1 rounded-full bg-green-100 text-green-700">In stock</span>
+                      ) : (
+                        <span className="text-xs px-2 py-1 rounded-full bg-red-100 text-red-700">Out of stock</span>
+                      )}
+                    </td>
                     <td className="px-6 py-4 text-sm">${Number(p.price).toFixed(2)}</td>
                     <td className="px-6 py-4">
                       <span className={clsx('text-sm font-medium', (p.stock || 0) <= 5 ? 'text-red-600' : 'text-green-600')}>

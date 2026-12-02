@@ -4,6 +4,8 @@ import {
   listJobs,
   runJob,
   schedulerEnabled,
+  advisoryLockEnabled,
+  isSchedulerLeader,
   isSchedulerRunning,
   __resetScheduler,
 } from '../src/services/scheduler';
@@ -31,6 +33,37 @@ describe('schedulerEnabled', () => {
     expect(schedulerEnabled()).toBe(false);
     process.env.SCHEDULER_ENABLED = 'true';
     expect(schedulerEnabled()).toBe(true);
+  });
+});
+
+describe('advisoryLockEnabled (leader election gate)', () => {
+  const saved = process.env.SCHEDULER_ADVISORY_LOCK;
+  afterEach(() => {
+    if (saved === undefined) delete process.env.SCHEDULER_ADVISORY_LOCK;
+    else process.env.SCHEDULER_ADVISORY_LOCK = saved;
+  });
+
+  it('defaults ON and treats blank as unset (so a multi-replica deploy is safe)', () => {
+    delete process.env.SCHEDULER_ADVISORY_LOCK;
+    expect(advisoryLockEnabled()).toBe(true);
+    process.env.SCHEDULER_ADVISORY_LOCK = '';
+    expect(advisoryLockEnabled()).toBe(true);
+    process.env.SCHEDULER_ADVISORY_LOCK = '   ';
+    expect(advisoryLockEnabled()).toBe(true);
+  });
+
+  it('is turned off only by an explicit "false"', () => {
+    process.env.SCHEDULER_ADVISORY_LOCK = 'false';
+    expect(advisoryLockEnabled()).toBe(false);
+    process.env.SCHEDULER_ADVISORY_LOCK = 'FALSE';
+    expect(advisoryLockEnabled()).toBe(false);
+    process.env.SCHEDULER_ADVISORY_LOCK = 'true';
+    expect(advisoryLockEnabled()).toBe(true);
+  });
+
+  it('reports no leadership until a tick has won the lock', () => {
+    __resetScheduler();
+    expect(isSchedulerLeader()).toBe(false);
   });
 });
 

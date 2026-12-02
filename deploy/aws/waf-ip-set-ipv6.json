@@ -1,0 +1,13 @@
+{
+  "Name": "unified-pos-blocked-ipv6",
+  "Scope": "CLOUDFRONT",
+  "Description": "Managed by Unified POS. IPv6 twin of unified-pos-blocked-ipv4: an AWS WAF IP set holds exactly one address family, so the sync script maintains two. Populated from ip_verdicts rows that contain a colon (written as /128).",
+  "IPAddressVersion": "IPV6",
+  "Addresses": [
+    "2001:db8::1/128"
+  ],
+  "Tags": [
+    { "Key": "app", "Value": "unified-pos" },
+    { "Key": "managed-by", "Value": "scripts/sync-ip-blocklist.mjs" }
+  ]
+}

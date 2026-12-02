@@ -7,6 +7,7 @@ import { CURRENCIES } from '../data/currencies';
 import { Globe2 } from 'lucide-react';
 import LegalFooter from '../components/LegalFooter';
 import PhoneInput from '../components/PhoneInput';
+import PasswordField from '../components/PasswordField';
 
 const INDUSTRIES = [
   'RETAIL', 'RESTAURANT', 'GROCERY', 'PHARMACY', 'SALON', 'BAKERY',
@@ -212,12 +213,12 @@ export default function RegisterPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
-                <input className={input} type="password" value={form.password} onChange={(e) => set('password', e.target.value)} placeholder="Min. 8 characters" required minLength={8} />
+                <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="register-password">Password</label>
+                <PasswordField id="register-password" className={input} autoComplete="new-password" value={form.password} onChange={(e) => set('password', e.target.value)} placeholder="Min. 8 characters" required minLength={8} />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Confirm password</label>
-                <input className={input} type="password" value={form.confirmPassword} onChange={(e) => set('confirmPassword', e.target.value)} placeholder="Re-enter password" required minLength={8} />
+                <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="register-password-confirm">Confirm password</label>
+                <PasswordField id="register-password-confirm" className={input} autoComplete="new-password" value={form.confirmPassword} onChange={(e) => set('confirmPassword', e.target.value)} placeholder="Re-enter password" required minLength={8} />
               </div>
             </div>
 

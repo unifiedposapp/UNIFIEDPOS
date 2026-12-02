@@ -1,0 +1,111 @@
+{
+  "CallerReference": "unified-pos-prod-0001",
+  "Comment": "Unified POS edge: TLS + WAF in front of the regional ALB. SPA shell and /api are never cached; content-hashed /assets are cached for a year.",
+  "Enabled": true,
+  "PriceClass": "PriceClass_100",
+  "HttpVersion": "http2and3",
+  "IsIPV6Enabled": true,
+  "DefaultRootObject": "index.html",
+  "WebACLId": "<WAF_WEB_ACL_ARN>",
+  "Aliases": {
+    "Quantity": 1,
+    "Items": ["<PUBLIC_HOSTNAME>"]
+  },
+  "ViewerCertificate": {
+    "ACMCertificateArn": "<ACM_CERT_ARN_US_EAST_1>",
+    "SSLSupportMethod": "sni-only",
+    "MinimumProtocolVersion": "TLSv1.2_2021"
+  },
+  "Restrictions": {
+    "GeoRestriction": {
+      "RestrictionType": "none",
+      "Quantity": 0
+    }
+  },
+  "Origins": {
+    "Quantity": 1,
+    "Items": [
+      {
+        "Id": "alb",
+        "DomainName": "<ALB_DNS_NAME>",
+        "OriginPath": "",
+        "CustomOriginConfig": {
+          "OriginProtocolPolicy": "https-only",
+          "HTTPPort": 80,
+          "HTTPSPort": 443,
+          "OriginSSLProtocols": {
+            "Quantity": 1,
+            "Items": ["TLSv1.2"]
+          }
+        },
+        "OriginReadTimeout": 30,
+        "ConnectionAttempts": 3,
+        "ConnectionTimeout": 10
+      }
+    ]
+  },
+  "CustomErrorResponses": {
+    "Quantity": 0
+  },
+  "DefaultCacheBehavior": {
+    "TargetOriginId": "alb",
+    "ViewerProtocolPolicy": "redirect-to-https",
+    "AllowedMethods": {
+      "Quantity": 3,
+      "Items": ["GET", "HEAD", "OPTIONS"],
+      "CachedMethods": {
+        "Quantity": 3,
+        "Items": ["GET", "HEAD", "OPTIONS"]
+      }
+    },
+    "CachePolicyId": "4135ea0d-25cf-4d24-a87b-3a0f6e827e0e",
+    "Compress": true,
+    "MinTTL": 0,
+    "DefaultTTL": 0,
+    "MaxTTL": 0,
+    "SmoothStreaming": false
+  },
+  "CacheBehaviors": {
+    "Quantity": 2,
+    "Items": [
+      {
+        "PathPattern": "/api/*",
+        "TargetOriginId": "alb",
+        "ViewerProtocolPolicy": "redirect-to-https",
+        "AllowedMethods": {
+          "Quantity": 7,
+          "Items": ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"],
+          "CachedMethods": {
+            "Quantity": 3,
+            "Items": ["GET", "HEAD", "OPTIONS"]
+          }
+        },
+        "CachePolicyId": "4135ea0d-25cf-4d24-a87b-3a0f6e827e0e",
+        "Compress": true,
+        "MinTTL": 0,
+        "DefaultTTL": 0,
+        "MaxTTL": 0,
+        "SmoothStreaming": false
+      },
+      {
+        "PathPattern": "/assets/*",
+        "TargetOriginId": "alb",
+        "ViewerProtocolPolicy": "redirect-to-https",
+        "AllowedMethods": {
+          "Quantity": 3,
+          "Items": ["GET", "HEAD", "OPTIONS"],
+          "CachedMethods": {
+            "Quantity": 3,
+            "Items": ["GET", "HEAD", "OPTIONS"]
+          }
+        },
+        "CachePolicyId": "658327ea-f89d-4fab-a63d-7e88639e58f6",
+        "Compress": true,
+        "MinTTL": 31536000,
+        "DefaultTTL": 31536000,
+        "MaxTTL": 31536000,
+        "SmoothStreaming": false
+      }
+    ]
+  }
+}

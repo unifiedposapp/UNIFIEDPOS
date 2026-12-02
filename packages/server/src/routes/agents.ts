@@ -250,7 +250,7 @@ router.get('/public/catalog.jsonld', async (req: AuthRequest, res: Response) => 
 
 const verifySchema = z.object({
   merchantId: z.string().min(3).max(64),
-  mandate: z.record(z.any()),
+  mandate: z.record(z.string(), z.any()),
 });
 
 /** Resolve live prices and stock for each mandate line, in mandate order. */

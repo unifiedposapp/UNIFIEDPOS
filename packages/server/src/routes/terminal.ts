@@ -32,6 +32,7 @@ import {
   terminalProvider,
   validateTipAdjust,
 } from '../services/terminal.js';
+import { recordCardCharge } from '../services/cardLedger.js';
 
 const router = Router();
 
@@ -270,11 +271,11 @@ router.post('/charge', authMiddleware, async (req: AuthRequest, res: Response) =
       return res.status(400).json({ success: false, message: `Amount exceeds the outstanding balance of ${due.toFixed(2)}` });
     }
 
-    let readerRow: { id: string; stripeReaderId: string | null; label: string } | null = null;
+    let readerRow: { id: string; stripeReaderId: string | null; label: string; serialNumber?: string | null } | null = null;
     if (body.readerId) {
       const found = await prisma.terminalReader.findFirst({
         where: { id: body.readerId, organizationId },
-        select: { id: true, stripeReaderId: true, label: true, status: true },
+        select: { id: true, stripeReaderId: true, label: true, status: true, serialNumber: true },
       });
       if (!found) return res.status(404).json({ success: false, message: 'Reader not found' });
       if (found.status === 'DISABLED') {
@@ -318,6 +319,20 @@ router.post('/charge', authMiddleware, async (req: AuthRequest, res: Response) =
       },
     });
 
+    // The reader reports the card data once, in this response, and Stripe does not
+    // hand it out again. Storing it here is the difference between a receipt that
+    // answers a dispute and a receipt that only says "CARD".
+    const ledger = await recordCardCharge({
+      organizationId,
+      paymentId: payment.id,
+      amount,
+      currency: payment.currency,
+      card: intent.data.card ?? { readerSerial: readerRow?.serialNumber ?? readerRow?.stripeReaderId ?? null },
+      provider: String(payment.provider || 'stripe_terminal'),
+      terminalId: readerRow?.serialNumber ?? readerRow?.stripeReaderId ?? readerRow?.label ?? null,
+      capturedAt: captureMethod === 'automatic' ? new Date() : null,
+    }).catch(() => null);
+
     if (captureMethod === 'automatic') {
       const alreadyPaid = money(paid + amount);
       const settled = alreadyPaid >= money(Number(order.totalAmount)) - 0.001;
@@ -343,6 +358,10 @@ router.post('/charge', authMiddleware, async (req: AuthRequest, res: Response) =
         intent: intent.data,
         reader: readerRow ? { id: readerRow.id, label: readerRow.label } : null,
       },
+      // Fields the networks require on a card-present slip that this connector did
+      // not report. The POS prints anyway — a queue must not stop — but it can say
+      // which evidence is missing instead of pretending the slip is complete.
+      cardGaps: ledger?.gaps ?? null,
     });
   } catch (error) {
     handleError(error, res);
@@ -446,6 +465,18 @@ router.post('/payments/:paymentId/capture', authMiddleware, async (req: AuthRequ
       previousValue: { authorised, tip: Number(payment.tipAmount ?? 0) },
       newValue: { captured: total, tip: adjustedTip },
     });
+
+    // The captured total differs from the authorisation by the tip, and the cost
+    // of the sale has to be modelled against the money that actually moved.
+    await recordCardCharge({
+      organizationId,
+      paymentId: payment.id,
+      amount: total,
+      currency: payment.currency,
+      card: captured.data.card ?? null,
+      provider: String(payment.provider || 'stripe_terminal'),
+      capturedAt: new Date(),
+    }).catch(() => null);
 
     res.json({ success: true, data: { payment: updated, captured: captured.data, tip: adjustedTip } });
   } catch (error) {

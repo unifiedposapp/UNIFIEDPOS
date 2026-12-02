@@ -15,7 +15,7 @@ const createSchema = z.object({
   message: z.string().min(1),
   severity: z.enum(['INFO', 'WARNING', 'CRITICAL']).optional(),
   userId: z.string().optional(),
-  data: z.record(z.any()).optional(),
+  data: z.record(z.string(), z.any()).optional(),
 });
 
 const preferenceSchema = z.object({

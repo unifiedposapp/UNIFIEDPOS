@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
 import crypto from 'node:crypto';
 import {
   createCharge,
@@ -7,6 +7,7 @@ import {
   isStripeConfigured,
   activeProvider,
 } from '../src/services/paymentProvider';
+import { getMetricsSnapshot } from '../src/services/observability';
 
 describe('payment provider — simulator (no STRIPE_SECRET_KEY)', () => {
   beforeAll(() => {
@@ -35,6 +36,70 @@ describe('payment provider — simulator (no STRIPE_SECRET_KEY)', () => {
     const r = await refundCharge({ reference: 'sim_pi_abc', amount: 5, currency: 'USD' });
     expect(r.status).toBe('SIMULATED');
     expect(r.provider).toBe('simulator');
+  });
+});
+
+// ─── Decline versus failure (SLA §1) ──────────────────────────────────────
+// The Service Level Agreement promises that payment requests reach "a terminal,
+// non-infrastructural state (approved, declined, or cleanly failed over) rather
+// than being lost", and that sentence decides how every gateway outcome is filed
+// for the payment SLI. Counting the two alike would not merely be untidy: it
+// would charge the customer's own bank against our service level, spending error
+// budget and firing paging alerts for transactions the platform carried
+// correctly. These tests go through the real classifier, from a real charge.
+
+describe('decline versus failure classification', () => {
+  afterEach(() => {
+    delete process.env.STRIPE_SECRET_KEY;
+    vi.unstubAllGlobals();
+  });
+
+  it('files a refusal carrying a decline code as answered, not failed', async () => {
+    const before = getMetricsSnapshot().payments;
+    const r = await createCharge({ amount: 10, currency: 'USD', paymentMethodId: 'pm_decline' });
+    expect(r.status).toBe('FAILED');
+    expect(r.declineCode).toBe('card_declined');
+    const after = getMetricsSnapshot().payments;
+    expect(after.total).toBe(before.total + 1);
+    expect(after.failures).toBe(before.failures);
+    expect(after.declines).toBe(before.declines + 1);
+  });
+
+  it('counts a gateway that never answered as a failure of ours', async () => {
+    // An HTTP-level rejection with no decline_code: the request never reached a
+    // decision-maker, so there is no answer to file and the attempt is ours.
+    process.env.STRIPE_SECRET_KEY = 'sk_test_pinned_for_mock';
+    vi.stubGlobal(
+      'fetch',
+      async () => ({ ok: false, status: 401, json: async () => ({ error: { message: 'Invalid API Key provided' } }) } as any),
+    );
+    const before = getMetricsSnapshot().payments;
+    const r = await createCharge({ amount: 5, currency: 'USD' });
+    expect(r.status).toBe('FAILED');
+    expect(r.declineCode).toBeUndefined();
+    const after = getMetricsSnapshot().payments;
+    expect(after.failures).toBe(before.failures + 1);
+    expect(after.declines).toBe(before.declines);
+  });
+
+  it('reads a decline code returned as an API error as the answer it is', async () => {
+    // Stripe answers a refused card at the HTTP layer with a decline_code, which
+    // is the only signal separating "the bank said no" from "the call failed".
+    process.env.STRIPE_SECRET_KEY = 'sk_test_pinned_for_mock';
+    vi.stubGlobal(
+      'fetch',
+      async () => ({
+        ok: false,
+        status: 402,
+        json: async () => ({ error: { message: 'Your card was declined.', decline_code: 'insufficient_funds' } }),
+      } as any),
+    );
+    const before = getMetricsSnapshot().payments;
+    const r = await createCharge({ amount: 5, currency: 'USD' });
+    expect(r.declineCode).toBe('insufficient_funds');
+    const after = getMetricsSnapshot().payments;
+    expect(after.failures).toBe(before.failures);
+    expect(after.declines).toBe(before.declines + 1);
   });
 });
 

@@ -13,6 +13,7 @@
 
 import { prisma } from '../db/client.js';
 import { explodeRecipe } from './recipes.js';
+import { reconcileProductAvailability } from './inventoryAvailability.js';
 
 export interface SoldLine {
   productId: string;
@@ -158,6 +159,9 @@ async function applyDraw(
       },
     }),
   ]);
+
+  // A draw can empty an ingredient's shelf: re-derive its sellability.
+  await reconcileProductAvailability(product.id);
 
   return true;
 }

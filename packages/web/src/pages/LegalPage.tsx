@@ -1,7 +1,18 @@
-import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ShieldCheck, Scale, Cookie, Accessibility, RotateCcw, FileCheck2 } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import {
+  ArrowLeft,
+  ShieldCheck,
+  Scale,
+  Cookie,
+  Accessibility,
+  RotateCcw,
+  FileCheck2,
+  Gauge,
+  ScrollText,
+} from 'lucide-react';
 import {
   LEGAL_DOCS,
+  LEGAL_DOC_ORDER,
   COMPANY,
   PARENT_COMPANY,
   LEGAL_LAST_UPDATED,
@@ -16,7 +27,7 @@ export default function LegalPage() {
   const { doc } = useParams<{ doc: string }>();
   const navigate = useNavigate();
   const legal = LEGAL_DOCS[(doc || '').toLowerCase()] || LEGAL_DOCS.privacy;
-  const ICONS: Record<string, any> = { privacy: ShieldCheck, terms: Scale, cookies: Cookie, accessibility: Accessibility, refunds: RotateCcw, dpa: FileCheck2 };
+  const ICONS: Record<string, any> = { privacy: ShieldCheck, terms: Scale, cookies: Cookie, accessibility: Accessibility, refunds: RotateCcw, dpa: FileCheck2, sla: Gauge, msa: ScrollText };
   const Icon = ICONS[legal.slug] || ShieldCheck;
 
   return (
@@ -67,6 +78,31 @@ export default function LegalPage() {
           </div>
 
           <div className="mt-10 pt-6 border-t">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-3">
+              Legal index
+            </h2>
+            <nav className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+              {LEGAL_DOC_ORDER.filter((slug) => slug !== legal.slug).map((slug) => {
+                const other = LEGAL_DOCS[slug];
+                if (!other) return null;
+                return (
+                  <Link
+                    key={slug}
+                    to={`/legal/${slug}`}
+                    className="text-gold-700 underline-offset-2 hover:underline"
+                  >
+                    {other.title}
+                  </Link>
+                );
+              })}
+            </nav>
+            <p className="mt-3 text-[11px] leading-relaxed text-gray-400">
+              These documents are read together. Where a signed Master Service Agreement is in place,
+              it governs and the above-named policies are incorporated into it as set out there.
+            </p>
+          </div>
+
+          <div className="mt-8 pt-6 border-t">
             <p className="text-xs text-gray-500 text-center leading-relaxed">{COPYRIGHT}</p>
           </div>
         </div>

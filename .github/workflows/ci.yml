@@ -44,6 +44,46 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # ─── Supply-chain gate ──────────────────────────────────────────────────
+      # The lockfile pins what we install; this gate is what keeps that pin from
+      # ageing into a known-vulnerable build. Two checks with different bars:
+      #   • the production tree (what actually ships in the image) at `moderate`,
+      #     because a runtime advisory is customer-facing;
+      #   • the whole tree, dev tooling included, at `high`.
+      # Both currently pass with 0 advisories. When one fails: run `npm audit`,
+      # `npm audit fix`, then re-verify with `npm ci`, `npm run build` and the
+      # test suite, and commit the regenerated lockfile. A `--force` major bump
+      # is a reviewed change, not a green-check mark, and silencing this step is
+      # worse than shipping the advisory because nobody would ever look again.
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=moderate
+
+      - name: Audit full dependency tree
+        run: npm audit --audit-level=high
+
+      # Config parity: every SLO_*/IP_*/ADAPTIVE_*/ANOMALY_*/ALERT_*/PROBE_* knob
+      # the server reads must also be forwarded by docker-compose.yml and
+      # described in .env.example. A mismatch is invisible at runtime - the
+      # operator sets a value, nothing complains, and the SLA keeps measuring at
+      # the default - so it is gated here instead.
+      - name: Environment config parity
+        run: npm run config:parity
+
+      # Alerting contract: every metric named in deploy/observability/prometheus-rules.yml
+      # must actually be exported. A typo there does not fail Prometheus — the
+      # expression just returns nothing and the alert never fires, so dead paging
+      # is only detectable statically.
+      - name: Prometheus metrics contract
+        run: npm run metrics:contract
+
+      # Translation dictionaries: `en` defines TranslationKey so the compiler catches
+      # unknown or missing usages, but it cannot see a duplicated key inside one
+      # locale block (last value silently wins for that language only) or a locale
+      # whose key set drifted after a bulk edit. Structural failures fail the build;
+      # values copied verbatim from English are reported as warnings.
+      - name: Translation dictionary parity
+        run: npm run i18n:parity
+
       # The server tsc build needs the generated Prisma client types. `generate`
       # needs no database, and neither do the type check nor the pure unit tests.
       - name: Generate Prisma client
@@ -54,8 +94,11 @@ jobs:
       - name: Build
         run: npm run build
 
-      # Vitest suite + the scoped coverage gate (money-math, crypto, currencies,
-      # payment methods/providers, escpos, email). Exits non-zero under threshold.
+      # Vitest suite + the coverage gate: the money-critical pure modules
+      # (money math, crypto, currencies, payment methods/providers, escpos, email)
+      # and the reliability/abuse-defense path the published SLA is measured
+      # against (slo, sloPipeline, observability, ipTelemetry, ipRanges,
+      # ipAnomaly, adaptiveRate, rateControl). Exits non-zero under threshold.
       - name: Test + coverage gate
         run: npm run test:coverage
 

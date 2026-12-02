@@ -1,3 +1,11 @@
+import {
+  MAX_AUTO_RETRIES,
+  MAX_HOLD_WAIT_MS,
+  bucketFor,
+  governor,
+  sleep,
+} from './rateControl';
+
 // API root. Defaults to same-origin "/api" (single-container deploy where the
 // Express server also serves this SPA). For split hosting (SPA on a CDN, API on
 // another domain) set VITE_API_URL at build time to the full API root,
@@ -19,7 +27,19 @@ function getCsrfToken(): string | null {
 // guard makes sure we clear the session and redirect to /login only once.
 let redirectingToLogin = false;
 
-async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+/** Methods that can be replayed without changing anything server-side. */
+const SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS'];
+
+/** A partial filter map for a list endpoint; blank values are dropped. */
+type Query = Record<string, string | number | boolean | null | undefined>;
+
+/** Render a Query as `?a=b&c=d`, or '' when nothing survives the filter. */
+function qs(params?: Query): string {
+  const entries = Object.entries(params || {}).filter(([, v]) => v !== undefined && v !== null && v !== '');
+  return entries.length ? '?' + new URLSearchParams(entries.map(([k, v]) => [k, String(v)])).toString() : '';
+}
+
+function buildHeaders(options: RequestInit): Record<string, string> {
   const token = getToken();
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -37,16 +57,80 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     const csrf = getCsrfToken();
     if (csrf) headers['X-CSRF-Token'] = csrf;
   }
+  return headers;
+}
 
-  const response = await fetch(`${API_BASE}${endpoint}`, {
-    ...options,
-    headers,
-    credentials: 'include', // send the httpOnly session cookie (dual-mode auth)
-  });
+/**
+ * Read a JSON body defensively. Every endpoint answers JSON except the plain-text
+ * blocklist export, and a SyntaxError from `response.json()` would otherwise
+ * replace a meaningful 429/500 with "Unexpected token <".
+ */
+async function readBody(response: Response): Promise<any> {
+  const text = await response.text();
+  if (!text) return {};
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { message: text.slice(0, 300) };
+  }
+}
 
-  const data = await response.json();
+/** Seconds the server asked us to wait, for the notice a UI can show. */
+function retrySecondsOf(response: Response): number | undefined {
+  const raw = response.headers.get('Retry-After');
+  if (!raw) return undefined;
+  const secs = Number(raw);
+  if (Number.isFinite(secs)) return Math.max(0, Math.round(secs));
+  const when = Date.parse(raw);
+  return Number.isFinite(when) ? Math.max(0, Math.round((when - Date.now()) / 1000)) : undefined;
+}
 
-  if (!response.ok) {
+async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+  const method = (options.method || 'GET').toUpperCase();
+  const replayable = SAFE_METHODS.includes(method);
+  const key = bucketFor(endpoint);
+  const retriesAllowed = replayable ? MAX_AUTO_RETRIES : 0;
+
+  // Respect a cooldown the server already imposed on this address before
+  // spending another request on it. Replays re-read the token each time, so a
+  // session refreshed while we waited is used by the retry.
+  let attempt = 0;
+  for (;;) {
+    attempt++;
+    if (replayable) {
+      const hold = governor.holdoffMs(key);
+      if (hold > 0) await sleep(Math.min(hold, MAX_HOLD_WAIT_MS));
+    }
+
+    const response = await fetch(`${API_BASE}${endpoint}`, {
+      ...options,
+      headers: buildHeaders(options),
+      credentials: 'include', // send the httpOnly session cookie (dual-mode auth)
+    });
+
+    const data = await readBody(response);
+
+    // Feed the governor whatever the server said about rate limiting.
+    const outcome = governor.observe({
+      status: response.status,
+      retryAfter: response.headers.get('Retry-After'),
+      rateLimitReset: response.headers.get('RateLimit-Reset'),
+      key,
+    });
+
+    if (response.ok) return data as T;
+
+    // Throttled: replay a safe request after the delay the server asked for,
+    // bounded by MAX_AUTO_RETRIES so a sustained outage still surfaces an error
+    // rather than hanging the till forever.
+    if (outcome.throttled && attempt <= retriesAllowed) {
+      const wait = Math.max(outcome.waitMs, governor.holdoffMs(key));
+      if (wait <= MAX_HOLD_WAIT_MS) {
+        await sleep(wait);
+        continue;
+      }
+    }
+
     // Session expiry / rejected token. The auth store marks the user as
     // authenticated purely from a token's presence in localStorage (it never
     // checks expiry), so an expired JWT would otherwise leave the whole app
@@ -74,10 +158,8 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
         window.location.assign('/login');
       }
     }
-    throw statusError(response.status, data);
+    throw statusError(response.status, data, retrySecondsOf(response));
   }
-
-  return data;
 }
 
 /**
@@ -89,12 +171,14 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
 function statusError(
   status: number,
   data: any,
-): Error & { status?: number; code?: string; data?: any; body?: any } {
+  retryAfterSeconds?: number,
+): Error & { status?: number; code?: string; data?: any; body?: any; retryAfterSeconds?: number } {
   const error = new Error(data?.error || data?.message || 'Request failed') as Error & {
     status?: number;
     code?: string;
     data?: any;
     body?: any;
+    retryAfterSeconds?: number;
   };
   error.status = status;
   error.code = data?.code;
@@ -103,6 +187,9 @@ function statusError(
   // `data` (e.g. AGE_VERIFICATION_REQUIRED ships `minAge` and `items` at the top
   // level so the till can open the right prompt without a second round trip).
   error.body = data;
+  // 429/503 answers carry how long to wait; a caller can show "retry in Ns"
+  // instead of an opaque "too many requests".
+  if (typeof retryAfterSeconds === 'number') error.retryAfterSeconds = retryAfterSeconds;
   return error;
 }
 
@@ -1210,6 +1297,21 @@ export const api = {
     request<any>('/apps/fields/values', { method: 'POST', body: JSON.stringify(data) }),
   getEcosystemOverview: () => request<any>('/apps/overview'),
 
+  // ── paid add-ons: entitlements, checkout, usage, config ──
+  getAppEntitlements: () => request<any>('/apps/entitlements'),
+  subscribeApp: (code: string, data?: { interval?: 'MONTH' | 'YEAR'; startTrial?: boolean }) =>
+    request<any>(`/apps/${code}/subscribe`, { method: 'POST', body: JSON.stringify(data || {}) }),
+  cancelApp: (code: string) => request<any>(`/apps/${code}/cancel`, { method: 'POST', body: JSON.stringify({}) }),
+  reactivateApp: (code: string) => request<any>(`/apps/${code}/reactivate`, { method: 'POST', body: JSON.stringify({}) }),
+  purchaseApp: (code: string, data: { months: number; amount: number; currency?: string; reference?: string }) =>
+    request<any>(`/apps/${code}/purchase`, { method: 'POST', body: JSON.stringify(data) }),
+  recordAppUsage: (code: string, data: { unit?: string; quantity?: number; dedupKey?: string; metadata?: any }) =>
+    request<any>(`/apps/${code}/usage`, { method: 'POST', body: JSON.stringify(data) }),
+  getAppUsage: (code: string, days?: number) => request<any>(`/apps/${code}/usage${days ? `?days=${days}` : ''}`),
+  setAppConfig: (code: string, config: Record<string, unknown>) =>
+    request<any>(`/apps/${code}/config`, { method: 'POST', body: JSON.stringify({ config }) }),
+  getAppConfig: (code: string) => request<any>(`/apps/${code}/config`),
+
   // ── Peer benchmarking (k-anonymous, noised) ──
   getBenchmarkMetrics: () => request<any>('/benchmark/metrics'),
   getBenchmark: (params?: Record<string, string>) => {
@@ -1233,7 +1335,7 @@ export const api = {
     return request<any>(`/fx/rates${query}`);
   },
   getFxProvider: () => request<any>('/fx/provider'),
-  fxConvert: (data: { amount: number; from: string; to: string; at?: string; maxAgeDays?: number }) =>
+  fxConvert: (data: { amount: number; from: string; to: string; at?: string; maxAgeDays?: number; live?: boolean }) =>
     request<any>('/fx/convert', { method: 'POST', body: JSON.stringify(data) }),
   importFxRates: (data: { rates: { from: string; to: string; rate: number; effectiveDate?: string; source?: string }[]; source?: string; fetchLive?: boolean }) =>
     request<any>('/fx/import', { method: 'POST', body: JSON.stringify(data) }),
@@ -1299,6 +1401,10 @@ export const api = {
   buildLabels: (data: { productIds?: string[]; includeAll?: boolean; categoryId?: string; missingBarcodesOnly?: boolean; copies?: number; persistBarcodes?: boolean }) =>
     request<any>('/products/labels', { method: 'POST', body: JSON.stringify(data) }),
   scanProduct: (code: string) => request<any>(`/products/scan/${encodeURIComponent(code)}`),
+
+  // ── Automatic inventory-availability sync ──
+  // Recompute which products are listed for sale from live stock across the board.
+  reconcileInventory: () => request<any>('/inventory/reconcile', { method: 'POST' }),
 
   // ── Trading-pattern reports ──
   getPeakHoursReport: (params?: Record<string, string>) => {
@@ -1652,4 +1758,328 @@ export const api = {
     request<any>(`/orders/backorders/${id}/notify`, { method: 'POST' }),
   cancelBackorder: (id: string, data?: { notes?: string }) =>
     request<any>(`/orders/backorders/${id}/cancel`, { method: 'POST', body: JSON.stringify(data || {}) }),
+
+  // ── Reliability console: SLOs, error budgets, incidents, SLA credits (§39) ──
+  // Platform-operator endpoints; a tenant session gets 403, which the UI shows
+  // as "operated by the platform" rather than an error.
+  getSlo: () => request<any>('/slo'),
+  getSloObservability: () => request<any>('/slo/observability'),
+  getSloLatency: (days = 7) => request<any>(`/slo/latency?days=${days}`),
+  getSloHistory: (sli: string, days = 30) => request<any>(`/slo/history/${sli}?days=${days}`),
+  getIncidents: (limit = 50) => request<any>(`/slo/incidents?limit=${limit}`),
+  createIncident: (data: any) =>
+    request<any>('/slo/incidents', { method: 'POST', body: JSON.stringify(data) }),
+  endIncident: (id: string, endedAt?: string) =>
+    request<any>(`/slo/incidents/${id}/end`, { method: 'PUT', body: JSON.stringify(endedAt ? { endedAt } : {}) }),
+  getProbeSummary: (hours = 24) => request<any>(`/slo/probe/summary?hours=${hours}`),
+  getRecentProbes: (limit = 50) => request<any>(`/slo/probe/recent?limit=${limit}`),
+  /**
+   * Outside-in probe ingest. The server accepts the shared PROBE_TOKEN and no
+   * session, so this exists for an operator who has the token (the CI runner in
+   * scripts/outside-in.mjs posts the same shape); it is not a console action.
+   */
+  recordProbe: (data: any, probeToken?: string) =>
+    request<any>('/slo/probe', {
+      method: 'POST',
+      headers: probeToken ? { 'X-Probe-Token': probeToken } : {},
+      body: JSON.stringify(data),
+    }),
+  getSlaCredits: (organizationId?: string) =>
+    request<any>(`/slo/credits${organizationId ? `?organizationId=${organizationId}` : ''}`),
+  proposeSlaCredits: (data: { periodStart: string; periodEnd: string }) =>
+    request<any>('/slo/credits/propose', { method: 'POST', body: JSON.stringify(data) }),
+  setSlaCreditStatus: (id: string, status: string) =>
+    request<any>(`/slo/credits/${id}/status`, { method: 'PUT', body: JSON.stringify({ status }) }),
+
+  // ── Network-defense console: IP verdicts, anomalies, edge blocklist (§37) ──
+  getSecurityOverview: (hours = 6) => request<any>(`/security/overview?hours=${hours}`),
+  getSecurityConfig: () => request<any>('/security/config'),
+  getIpVerdicts: (params?: Record<string, string>) => {
+    const q = params ? `?${new URLSearchParams(params).toString()}` : '';
+    return request<any>(`/security/verdicts${q}`);
+  },
+  getAnomalyAlerts: (params?: Record<string, string>) => {
+    const q = params ? `?${new URLSearchParams(params).toString()}` : '';
+    return request<any>(`/security/anomalies${q}`);
+  },
+  banIp: (ip: string, data: { level: string; note?: string; untilMs?: number }) =>
+    request<any>(`/security/verdicts/${encodeURIComponent(ip)}/ban`, { method: 'POST', body: JSON.stringify(data) }),
+  clearIpVerdict: (ip: string) =>
+    request<any>(`/security/verdicts/${encodeURIComponent(ip)}`, { method: 'DELETE' }),
+  resolveAnomaly: (id: string) => request<any>(`/security/anomalies/${id}/resolve`, { method: 'PUT' }),
+  getEdgeBlocklist: (cap = 1000) => request<any>(`/security/blocklist?cap=${cap}`),
+  runNetworkDetection: () => request<any>('/security/run-detect', { method: 'POST' }),
+  /**
+   * The raw CIDR text the edge consumes (AWS WAF IP set / CloudFront). Fetched
+   * as text because `request` parses JSON; returns null when the session is not
+   * permitted to see it.
+   */
+  getEdgeBlocklistText: async (cap = 1000): Promise<string | null> => {
+    try {
+      const token = getToken();
+      const headers: Record<string, string> = {};
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      const res = await fetch(`${API_BASE}/security/blocklist.txt?cap=${cap}`, { headers, credentials: 'include' });
+      if (!res.ok) return null;
+      return await res.text();
+    } catch {
+      return null;
+    }
+  },
+
+  // ── Payments operations: merchant processing pricing ──────────────────────
+  // Versioned plans, transparent cost decomposition, statement rollups. Every
+  // number comes from the server's pure pricing module; nothing is recomputed
+  // in the browser, so a quote on screen is the quote the ledger will hold.
+  getProcessingPlans: (params?: Query) => request<any>(`/processing/plans${qs(params)}`),
+  getCurrentProcessingPlan: (at?: string) =>
+    request<any>(`/processing/plans/current${qs({ at })}`),
+  getProcessingPlan: (id: string) => request<any>(`/processing/plans/${id}`),
+  createProcessingPlan: (data: any) =>
+    request<any>('/processing/plans', { method: 'POST', body: JSON.stringify(data) }),
+  updateProcessingPlan: (id: string, data: any) =>
+    request<any>(`/processing/plans/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  acknowledgeProcessingPlan: (id: string, data?: any) =>
+    request<any>(`/processing/plans/${id}/acknowledge`, { method: 'POST', body: JSON.stringify(data || {}) }),
+  estimateProcessing: (data: any) =>
+    request<any>('/processing/estimate', { method: 'POST', body: JSON.stringify(data) }),
+  compareProcessing: (data: any) =>
+    request<any>('/processing/compare', { method: 'POST', body: JSON.stringify(data) }),
+  assessProcessingLevel: (data: any) =>
+    request<any>('/processing/level-assess', { method: 'POST', body: JSON.stringify(data) }),
+  getCardCostLines: (params?: Query) => request<any>(`/processing/costs${qs(params)}`),
+  getProcessingStatement: (period?: string) =>
+    request<any>(`/processing/statement${qs({ period })}`),
+  backfillCardCosts: (data?: any) =>
+    request<any>('/processing/costs/backfill', { method: 'POST', body: JSON.stringify(data || {}) }),
+  getProcessingOverview: () => request<any>('/processing/overview'),
+
+  // ── Payments operations: card vault & mandates ────────────────────────────
+  // Tokens only — the vault never sees or stores a PAN, which is what keeps a
+  // stored-card recharge inside SAQ-A scope.
+  getSavedCards: (params?: Query) => request<any>(`/cards${qs(params)}`),
+  getSavedCard: (id: string) => request<any>(`/cards/${id}`),
+  attachCard: (data: any) => request<any>('/cards', { method: 'POST', body: JSON.stringify(data) }),
+  updateSavedCard: (id: string, data: any) =>
+    request<any>(`/cards/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  detachCard: (id: string, data?: any) =>
+    request<any>(`/cards/${id}/detach`, { method: 'POST', body: JSON.stringify(data || {}) }),
+  getExpiringCards: (months = 2) => request<any>(`/cards/expiring${qs({ months })}`),
+  getCardVaultOverview: () => request<any>('/cards/overview'),
+  getCardMandates: (params?: Query) => request<any>(`/cards/mandates${qs(params)}`),
+  createCardMandate: (data: any) =>
+    request<any>('/cards/mandates', { method: 'POST', body: JSON.stringify(data) }),
+  revokeCardMandate: (id: string, data?: any) =>
+    request<any>(`/cards/mandates/${id}/revoke`, { method: 'POST', body: JSON.stringify(data || {}) }),
+  authorizeCard: (data: any) =>
+    request<any>('/cards/authorize', { method: 'POST', body: JSON.stringify(data) }),
+
+  // ── Payments operations: fee programs (surcharge / cash discount) ─────────
+  getFeePrograms: (params?: Query) => request<any>(`/fee-programs${qs(params)}`),
+  createFeeProgram: (data: any) =>
+    request<any>('/fee-programs', { method: 'POST', body: JSON.stringify(data) }),
+  updateFeeProgram: (id: string, data: any) =>
+    request<any>(`/fee-programs/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  setFeeProgramStatus: (id: string, status: string) =>
+    request<any>(`/fee-programs/${id}/status`, { method: 'POST', body: JSON.stringify({ status }) }),
+  getFeeProgramDisclosures: (id: string) => request<any>(`/fee-programs/${id}/disclosures`),
+  getFeeProgramRules: () => request<any>('/fee-programs/rules'),
+  getFeeProgramAvailability: (params?: Query) =>
+    request<any>(`/fee-programs/availability${qs(params)}`),
+  quoteFeeProgram: (data: any) =>
+    request<any>('/fee-programs/quote', { method: 'POST', body: JSON.stringify(data) }),
+  refundFeeProgramPart: (data: any) =>
+    request<any>('/fee-programs/refund-part', { method: 'POST', body: JSON.stringify(data) }),
+  getFeeProgramEconomics: (data: any) =>
+    request<any>('/fee-programs/economics', { method: 'POST', body: JSON.stringify(data) }),
+
+  // ── Payments operations: tender policies (EBT/FSA/HSA, cash back, checks) ──
+  getTenderConfig: () => request<any>('/tenders/config'),
+  updateTenderConfig: (data: any) =>
+    request<any>('/tenders/config', { method: 'PUT', body: JSON.stringify(data) }),
+  getTenderCatalogue: () => request<any>('/tenders/catalogue'),
+  checkTenderEligibility: (data: any) =>
+    request<any>('/tenders/eligibility', { method: 'POST', body: JSON.stringify(data) }),
+  splitTenderPayment: (data: any) =>
+    request<any>('/tenders/split', { method: 'POST', body: JSON.stringify(data) }),
+  quoteCashBack: (data: any) =>
+    request<any>('/tenders/cashback', { method: 'POST', body: JSON.stringify(data) }),
+  evaluateCheckAcceptance: (data: any) =>
+    request<any>('/tenders/check', { method: 'POST', body: JSON.stringify(data) }),
+  validateTenderTally: (data: any) =>
+    request<any>('/tenders/validate', { method: 'POST', body: JSON.stringify(data) }),
+
+  // ── Payments operations: dispute representment ────────────────────────────
+  getDisputeQueue: (params?: Query) => request<any>(`/disputes/queue${qs(params)}`),
+  getDisputeDeadlines: (params?: Query) => request<any>(`/disputes/deadlines${qs(params)}`),
+  getDisputeOverview: () => request<any>('/disputes/overview'),
+  getDisputeWindows: (days?: number) => request<any>(`/disputes/windows${qs({ days })}`),
+  getDisputeCase: (id: string) => request<any>(`/disputes/${id}`),
+  createDisputeCase: (data: any) =>
+    request<any>('/disputes', { method: 'POST', body: JSON.stringify(data) }),
+  importDisputeCases: (data: any) =>
+    request<any>('/disputes/import', { method: 'POST', body: JSON.stringify(data) }),
+  updateDisputeCase: (id: string, data: any) =>
+    request<any>(`/disputes/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  addDisputeEvidence: (id: string, data: any) =>
+    request<any>(`/disputes/${id}/evidence`, { method: 'POST', body: JSON.stringify(data) }),
+  deleteDisputeEvidence: (id: string, evidenceId: string) =>
+    request<any>(`/disputes/${id}/evidence/${evidenceId}`, { method: 'DELETE' }),
+  harvestDisputeEvidence: (id: string, data?: any) =>
+    request<any>(`/disputes/${id}/harvest`, { method: 'POST', body: JSON.stringify(data || {}) }),
+  buildDisputePacket: (id: string, data?: any) =>
+    request<any>(`/disputes/${id}/packet`, { method: 'POST', body: JSON.stringify(data || {}) }),
+  submitDisputeCase: (id: string, data?: any) =>
+    request<any>(`/disputes/${id}/submit`, { method: 'POST', body: JSON.stringify(data || {}) }),
+  recordDisputeOutcome: (id: string, data: any) =>
+    request<any>(`/disputes/${id}/outcome`, { method: 'POST', body: JSON.stringify(data) }),
+
+  // ── Payments operations: pre-dispute alerts (ethoca-style) ────────────────
+  getPreDisputeAlerts: (params?: Query) => request<any>(`/pre-dispute${qs(params)}`),
+  getPreDisputeAlert: (id: string) => request<any>(`/pre-dispute/${id}`),
+  getPreDisputeOverview: (params?: Query) => request<any>(`/pre-dispute/overview${qs(params)}`),
+  getExpiringPreDisputeAlerts: (hours?: number) =>
+    request<any>(`/pre-dispute/expiring${qs({ hours })}`),
+  ingestPreDisputeAlert: (data: any) =>
+    request<any>('/pre-dispute/ingest', { method: 'POST', body: JSON.stringify(data) }),
+  sweepPreDisputeAlerts: (data?: any) =>
+    request<any>('/pre-dispute/sweep', { method: 'POST', body: JSON.stringify(data || {}) }),
+  linkPreDisputeAlert: (id: string, data: any) =>
+    request<any>(`/pre-dispute/${id}/link`, { method: 'POST', body: JSON.stringify(data) }),
+  actOnPreDisputeAlert: (id: string, data: any) =>
+    request<any>(`/pre-dispute/${id}/action`, { method: 'POST', body: JSON.stringify(data) }),
+  applyPreDisputeAlert: (id: string, data?: any) =>
+    request<any>(`/pre-dispute/${id}/apply`, { method: 'POST', body: JSON.stringify(data || {}) }),
+
+  // ── Payments operations: payout scheduling, destinations & reserves ───────
+  getPayoutPolicy: () => request<any>('/payouts/policy'),
+  updatePayoutPolicy: (data: any) =>
+    request<any>('/payouts/policy', { method: 'PUT', body: JSON.stringify(data) }),
+  getPayoutSchedule: (params?: Query) => request<any>(`/payouts/schedule${qs(params)}`),
+  quotePayoutSpeed: (data: any) =>
+    request<any>('/payouts/quote', { method: 'POST', body: JSON.stringify(data) }),
+  planPayoutRun: (data: any) =>
+    request<any>('/payouts/plan', { method: 'POST', body: JSON.stringify(data) }),
+  getPayoutRuns: (params?: Query) => request<any>(`/payouts${qs(params)}`),
+  getPayoutRun: (id: string) => request<any>(`/payouts/${id}`),
+  getPayoutOverview: () => request<any>('/payouts/overview'),
+  setPayoutRunStatus: (id: string, data: any) =>
+    request<any>(`/payouts/${id}/status`, { method: 'POST', body: JSON.stringify(data) }),
+  retryPayoutRun: (id: string, data?: any) =>
+    request<any>(`/payouts/${id}/retry`, { method: 'POST', body: JSON.stringify(data || {}) }),
+  cancelPayoutRun: (id: string, data?: any) =>
+    request<any>(`/payouts/${id}/cancel`, { method: 'POST', body: JSON.stringify(data || {}) }),
+  getPayoutDestinations: (params?: Query) => request<any>(`/payouts/destinations${qs(params)}`),
+  createPayoutDestination: (data: any) =>
+    request<any>('/payouts/destinations', { method: 'POST', body: JSON.stringify(data) }),
+  verifyPayoutDestination: (id: string, data?: any) =>
+    request<any>(`/payouts/destinations/${id}/verify`, { method: 'POST', body: JSON.stringify(data || {}) }),
+  makeDefaultPayoutDestination: (id: string) =>
+    request<any>(`/payouts/destinations/${id}/default`, { method: 'POST' }),
+  getPayoutReserve: (params?: Query) => request<any>(`/payouts/reserve${qs(params)}`),
+  sweepPayoutReserve: (data?: any) =>
+    request<any>('/payouts/reserve/sweep', { method: 'POST', body: JSON.stringify(data || {}) }),
+  applyPayoutReserve: (data: any) =>
+    request<any>('/payouts/reserve/apply', { method: 'POST', body: JSON.stringify(data) }),
+
+  // ── Payments operations: acquirer catalogue, routing & failover ───────────
+  getAcquirerCatalogue: () => request<any>('/acquirers/catalogue'),
+  syncAcquirerCatalogue: (data?: any) =>
+    request<any>('/acquirers/catalogue/sync', { method: 'POST', body: JSON.stringify(data || {}) }),
+  getAcquirers: () => request<any>('/acquirers'),
+  getAcquirer: (id: string) => request<any>(`/acquirers/${id}`),
+  createAcquirer: (data: any) =>
+    request<any>('/acquirers', { method: 'POST', body: JSON.stringify(data) }),
+  updateAcquirer: (id: string, data: any) =>
+    request<any>(`/acquirers/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteAcquirer: (id: string) => request<any>(`/acquirers/${id}`, { method: 'DELETE' }),
+  selectAcquirer: (data: any) =>
+    request<any>('/acquirers/select', { method: 'POST', body: JSON.stringify(data) }),
+  compareAcquirers: (data: any) =>
+    request<any>('/acquirers/compare', { method: 'POST', body: JSON.stringify(data) }),
+  recordAcquirerOutcome: (data: any) =>
+    request<any>('/acquirers/outcome', { method: 'POST', body: JSON.stringify(data) }),
+  getAcquirerFailover: (windowHours?: number) =>
+    request<any>(`/acquirers/failover${qs({ windowHours })}`),
+  getAcquirerHealth: () => request<any>('/acquirers/health'),
+
+  // ── Payments operations: merchant underwriting (KYB) ──────────────────────
+  getMccCatalogue: (params?: Query) => request<any>(`/onboarding/mcc${qs(params)}`),
+  getMccDetail: (code: string) => request<any>(`/onboarding/mcc/${encodeURIComponent(code)}`),
+  buildStatementDescriptor: (data: any) =>
+    request<any>('/onboarding/descriptor', { method: 'POST', body: JSON.stringify(data) }),
+  getOnboardingSummary: () => request<any>('/onboarding/summary'),
+  getKybRecheckQueue: () => request<any>('/onboarding/recheck'),
+  scoreMerchantApplication: (data: any) =>
+    request<any>('/onboarding/score', { method: 'POST', body: JSON.stringify(data) }),
+  getMerchantApplications: (params?: Query) => request<any>(`/onboarding${qs(params)}`),
+  getMerchantApplication: (id: string) => request<any>(`/onboarding/${id}`),
+  createMerchantApplication: (data: any) =>
+    request<any>('/onboarding', { method: 'POST', body: JSON.stringify(data) }),
+  updateMerchantApplication: (id: string, data: any) =>
+    request<any>(`/onboarding/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  addMerchantOwner: (id: string, data: any) =>
+    request<any>(`/onboarding/${id}/owners`, { method: 'POST', body: JSON.stringify(data) }),
+  addApplicationDocuments: (id: string, data: any) =>
+    request<any>(`/onboarding/${id}/documents`, { method: 'POST', body: JSON.stringify(data) }),
+  screenMerchantApplication: (id: string, data?: any) =>
+    request<any>(`/onboarding/${id}/screening`, { method: 'POST', body: JSON.stringify(data || {}) }),
+  submitMerchantApplication: (id: string, data?: any) =>
+    request<any>(`/onboarding/${id}/submit`, { method: 'POST', body: JSON.stringify(data || {}) }),
+  decideMerchantApplication: (id: string, data: any) =>
+    request<any>(`/onboarding/${id}/decision`, { method: 'POST', body: JSON.stringify(data) }),
+  recheckMerchantApplication: (id: string, data?: any) =>
+    request<any>(`/onboarding/${id}/recheck`, { method: 'POST', body: JSON.stringify(data || {}) }),
+
+  // ── Payments operations: terminal fleet ──────────────────────────────────
+  getTerminalModels: (params?: Query) => request<any>(`/fleet/models${qs(params)}`),
+  syncTerminalModels: (data?: any) =>
+    request<any>('/fleet/models/sync', { method: 'POST', body: JSON.stringify(data || {}) }),
+  getFleetSummary: (months?: number) => request<any>(`/fleet/summary${qs({ months })}`),
+  getTerminalUnits: (params?: Query) => request<any>(`/fleet${qs(params)}`),
+  getTerminalUnit: (id: string) => request<any>(`/fleet/${id}`),
+  createTerminalUnit: (data: any) =>
+    request<any>('/fleet', { method: 'POST', body: JSON.stringify(data) }),
+  updateTerminalUnit: (id: string, data: any) =>
+    request<any>(`/fleet/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteTerminalUnit: (id: string) => request<any>(`/fleet/${id}`, { method: 'DELETE' }),
+  intakeTerminalUnits: (data: any) =>
+    request<any>('/fleet/intake', { method: 'POST', body: JSON.stringify(data) }),
+  recordTerminalHeartbeat: (data: any) =>
+    request<any>('/fleet/heartbeat', { method: 'POST', body: JSON.stringify(data) }),
+  setTerminalUnitStatus: (id: string, data: any) =>
+    request<any>(`/fleet/${id}/status`, { method: 'POST', body: JSON.stringify(data) }),
+  getFleetRmaCases: (params?: Query) => request<any>(`/fleet/rma${qs(params)}`),
+  openTerminalRma: (id: string, data: any) =>
+    request<any>(`/fleet/${id}/rma`, { method: 'POST', body: JSON.stringify(data) }),
+  setFleetRmaStatus: (caseId: string, data: any) =>
+    request<any>(`/fleet/rma/${caseId}/status`, { method: 'POST', body: JSON.stringify(data) }),
+
+  // ── Payments operations: channel partners, residuals & ISV share ─────────
+  getChannelPartners: (params?: Query) => request<any>(`/partners${qs(params)}`),
+  getChannelPartner: (id: string) => request<any>(`/partners/${id}`),
+  createChannelPartner: (data: any) =>
+    request<any>('/partners', { method: 'POST', body: JSON.stringify(data) }),
+  updateChannelPartner: (id: string, data: any) =>
+    request<any>(`/partners/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  getPartnerPortfolio: (params?: Query) => request<any>(`/partners/portfolio${qs(params)}`),
+  getResidualAccruals: (params?: Query) => request<any>(`/partners/accruals${qs(params)}`),
+  getResidualAccrualStatement: (id: string) => request<any>(`/partners/accruals/${id}/statement`),
+  setResidualAccrualStatus: (id: string, data: any) =>
+    request<any>(`/partners/accruals/${id}/status`, { method: 'POST', body: JSON.stringify(data) }),
+  accruePartnerResiduals: (data?: any) =>
+    request<any>('/partners/accrue', { method: 'POST', body: JSON.stringify(data || {}) }),
+  recordIsvRevenueEvents: (data: any) =>
+    request<any>('/partners/isv/events', { method: 'POST', body: JSON.stringify(data) }),
+  settleIsvRevenueEvents: (data?: any) =>
+    request<any>('/partners/isv/settle', { method: 'POST', body: JSON.stringify(data || {}) }),
+  computePartnerSplit: (data: any) =>
+    request<any>('/partners/split', { method: 'POST', body: JSON.stringify(data) }),
+  createPartnerReferral: (data: any) =>
+    request<any>('/partners/referral', { method: 'POST', body: JSON.stringify(data) }),
+  getDormantPartners: (params?: Query) => request<any>(`/partners/dormant${qs(params)}`),
+  assignPartnerMerchant: (id: string, data: any) =>
+    request<any>(`/partners/${id}/merchants`, { method: 'POST', body: JSON.stringify(data) }),
+  unassignPartnerMerchant: (id: string, organizationId: string) =>
+    request<any>(`/partners/${id}/merchants/${organizationId}`, { method: 'DELETE' }),
 };

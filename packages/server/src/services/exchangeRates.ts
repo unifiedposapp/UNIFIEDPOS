@@ -229,39 +229,71 @@ export function staticRates(now: Date = new Date()): RateRow[] {
 }
 
 /**
- * Fetch live rates from an open FX provider (env-gated). Returns null when no
- * provider is configured or the request fails, so the caller falls back to the
- * static table / stored rows without the request path ever hard-failing on a
- * third-party outage. We deliberately depend on nothing but global `fetch`.
+ * Free, keyless, broad-coverage reference feed (~160 active ISO 4217 codes,
+ * returns `{ rates, date }` relative to a base). Used as the default when no
+ * `FX_RATES_URL` is configured so the converter is live out of the box; any
+ * operator-provided `FX_RATES_URL` (with a `{base}` placeholder) still wins.
  */
-export async function fetchLiveRates(base = 'USD'): Promise<RateRow[] | null> {
-  const url = process.env.FX_RATES_URL;
-  if (!url) return null;
+export const DEFAULT_FX_RATES_URL = 'https://open.er-api.com/v6/latest/{base}';
+
+/** Reuse a provider pull for this long so repeated converts don't hammer it. */
+const LIVE_CACHE_TTL_MS = 60_000;
+const liveCache = new Map<string, { at: number; rows: RateRow[] }>();
+
+/**
+ * Fetch live rates from an open FX provider. Falls back to the default provider
+ * when `FX_RATES_URL` is unset, and returns null when the request fails, so the
+ * caller always degrades to the stored rows / static table without a third-party
+ * outage ever hard-failing the request path. Depends on nothing but global
+ * `fetch`. Results are cached per base for `LIVE_CACHE_TTL_MS` unless `force`.
+ */
+export async function fetchLiveRates(base = 'USD', opts: { force?: boolean } = {}): Promise<RateRow[] | null> {
+  const b = String(base || 'USD').toUpperCase();
+  const cached = liveCache.get(b);
+  if (!opts.force && cached && Date.now() - cached.at < LIVE_CACHE_TTL_MS) return cached.rows;
+  const url = process.env.FX_RATES_URL || DEFAULT_FX_RATES_URL;
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), Number(process.env.FX_RATES_TIMEOUT_MS) || 6000);
-    const res = await fetch(url.replace('{base}', encodeURIComponent(base)), { signal: controller.signal });
+    const res = await fetch(url.replace('{base}', encodeURIComponent(b)), { signal: controller.signal });
     clearTimeout(timer);
     if (!res.ok) return null;
-    const body = (await res.json()) as { rates?: Record<string, number>; timestamp?: string; date?: string };
+    const body = (await res.json()) as { rates?: Record<string, number>; timestamp?: string; date?: string; time_last_update_utc?: string };
     const rates = body.rates;
     if (!rates || typeof rates !== 'object') return null;
-    const stamp = body.timestamp || body.date || new Date().toISOString();
+    const rawStamp = body.timestamp || body.date || body.time_last_update_utc;
+    const stamp = rawStamp && !Number.isNaN(new Date(rawStamp).getTime())
+      ? new Date(rawStamp).toISOString()
+      : new Date().toISOString();
     const rows: RateRow[] = [];
     const source = `PROVIDER:${new URL(url).host}`;
     for (const [code, value] of Object.entries(rates)) {
       const to = String(code).toUpperCase();
       const rate = Number(value);
-      if (to === base || !Number.isFinite(rate) || rate <= 0) continue;
-      rows.push({ from: base, to, rate, source, fetchedAt: stamp, effectiveDate: stamp });
-      rows.push({ from: to, to: base, rate: 1 / rate, source, fetchedAt: stamp, effectiveDate: stamp });
+      if (to === b || !Number.isFinite(rate) || rate <= 0) continue;
+      rows.push({ from: b, to, rate, source, fetchedAt: stamp, effectiveDate: stamp });
+      rows.push({ from: to, to: b, rate: 1 / rate, source, fetchedAt: stamp, effectiveDate: stamp });
     }
-    return rows.length ? rows : null;
+    if (!rows.length) return null;
+    liveCache.set(b, { at: Date.now(), rows });
+    return rows;
   } catch {
     return null;
   }
 }
 
+/**
+ * Whether a live pull is available: always true now, since a default provider is
+ * bundled. An explicit `FX_RATES_URL` is still honored when set.
+ */
 export function fxProviderConfigured(): boolean {
-  return Boolean(process.env.FX_RATES_URL);
+  return Boolean(process.env.FX_RATES_URL || DEFAULT_FX_RATES_URL);
+}
+
+/** Human-readable origin of the live feed, for the UI's provenance display. */
+export function fxProviderSource(): string {
+  if (process.env.FX_RATES_URL) {
+    try { return new URL(process.env.FX_RATES_URL).host; } catch { return 'FX_RATES_URL'; }
+  }
+  return new URL(DEFAULT_FX_RATES_URL).host;
 }

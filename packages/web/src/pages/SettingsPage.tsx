@@ -5,6 +5,7 @@ import { COUNTRIES } from '../data/countries';
 import { CURRENCIES } from '../data/currencies';
 import { COPYRIGHT } from '../data/legal';
 import PhoneInput from '../components/PhoneInput';
+import PasswordField from '../components/PasswordField';
 import {
   Save, Upload, Image as ImageIcon, Trash2, Palette, MapPin, Store as StoreIcon,
   Globe2, X, FileText, ShieldCheck, Receipt, Bell, KeyRound,
@@ -43,7 +44,7 @@ const SOCIAL_FIELDS: { key: string; label: string; placeholder: string }[] = [
 export default function SettingsPage() {
   const [settings, setSettings] = useState<any>({
     storeName: '', address: '', phone: '', phoneDialCode: '+1', email: '',
-    receiptFooter: '', lowStockAlertEnabled: true,
+    receiptFooter: '', lowStockAlertEnabled: true, autoAvailabilitySync: true,
     tagline: '', businessDescription: '', website: '',
     logoUrl: '', faviconUrl: '', coverUrl: '',
     brandPrimaryColor: '#2563eb', brandSecondaryColor: '',
@@ -100,7 +101,7 @@ export default function SettingsPage() {
       const s = res.data;
       setSettings({
         storeName: s.storeName || '', address: s.address || '', phone: s.phone || '', phoneDialCode: s.phoneDialCode || '+1', email: s.email || '',
-        receiptFooter: s.receiptFooter || '', lowStockAlertEnabled: s.lowStockAlertEnabled ?? true,
+        receiptFooter: s.receiptFooter || '', lowStockAlertEnabled: s.lowStockAlertEnabled ?? true, autoAvailabilitySync: s.autoAvailabilitySync ?? true,
         tagline: s.tagline || '', businessDescription: s.businessDescription || '', website: s.website || '',
         logoUrl: s.logoUrl || '', faviconUrl: s.faviconUrl || '', coverUrl: s.coverUrl || '',
         brandPrimaryColor: s.brandPrimaryColor || '#2563eb', brandSecondaryColor: s.brandSecondaryColor || '',
@@ -374,6 +375,13 @@ export default function SettingsPage() {
               <input type="checkbox" checked={settings.lowStockAlertEnabled} onChange={(e) => set('lowStockAlertEnabled', e.target.checked)} className="w-4 h-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500" />
               <span className="text-sm font-medium">Enable low stock alerts</span>
             </label>
+            <label className="flex items-start gap-3 cursor-pointer mt-3">
+              <input type="checkbox" checked={settings.autoAvailabilitySync} onChange={(e) => set('autoAvailabilitySync', e.target.checked)} className="mt-0.5 w-4 h-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500" />
+              <span>
+                <span className="text-sm font-medium block">Auto-sync availability with stock</span>
+                <span className="text-xs text-gray-500">Out-of-stock items are removed from the register and online store automatically; incoming or replenished stock re-lists them. Records and history are always kept.</span>
+              </span>
+            </label>
           </div>
 
           {/* ── Single Sign-On (OIDC / SAML) ── */}
@@ -385,6 +393,10 @@ export default function SettingsPage() {
             <div className="flex flex-wrap gap-4 text-sm mb-3">
               <Link to="/legal/privacy" className="text-primary-600 hover:text-primary-700 font-medium">Privacy Policy</Link>
               <Link to="/legal/terms" className="text-primary-600 hover:text-primary-700 font-medium">Terms of Use</Link>
+              <Link to="/legal/sla" className="text-primary-600 hover:text-primary-700 font-medium">Service Level Agreement</Link>
+              <Link to="/legal/msa" className="text-primary-600 hover:text-primary-700 font-medium">Master Service Agreement</Link>
+              <Link to="/legal/dpa" className="text-primary-600 hover:text-primary-700 font-medium">Data Processing Agreement</Link>
+              <Link to="/legal/refunds" className="text-primary-600 hover:text-primary-700 font-medium">Refund Policy</Link>
             </div>
             <p className="text-xs text-gray-500 leading-relaxed">{COPYRIGHT}</p>
           </div>
@@ -525,7 +537,7 @@ function SsoPanel() {
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Client Secret <span className="text-gray-400 font-normal">(write-only — leave blank to keep)</span></label>
-              <input type="password" autoComplete="new-password" className={input} value={form.clientSecret} onChange={(e) => setForm({ ...form, clientSecret: e.target.value })} placeholder="••••••••" />
+              <PasswordField autoComplete="new-password" showLabel="Show secret" hideLabel="Hide secret" className={input} value={form.clientSecret} onChange={(e) => setForm({ ...form, clientSecret: e.target.value })} placeholder="••••••••" />
             </div>
           </>
         ) : (

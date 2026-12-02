@@ -8,6 +8,7 @@
 // subscription down the dunning ladder instead of silently cancelling it.
 import { prisma } from '../db/client.js';
 import { createCharge } from './paymentProvider.js';
+import { authorizeCharge, isTerminalFailure, selectDefaultMethod, type MandateLike, type StoredMethodLike } from './cardVault.js';
 import { round2 } from './moneyMath.js';
 
 export type BillingInterval = 'DAY' | 'WEEK' | 'MONTH' | 'QUARTER' | 'YEAR';
@@ -155,35 +156,122 @@ async function openInvoice(
 }
 
 /** Attempt collection on one open/past-due invoice. Returns true when paid. */
-export async function attemptCollection(invoiceId: string): Promise<{ paid: boolean; status: string; reference?: string; message?: string }> {
+export async function attemptCollection(invoiceId: string): Promise<{ paid: boolean; status: string; reference?: string; message?: string; code?: string }> {
   const invoice = await prisma.subscriptionInvoice.findFirst({
     where: { id: invoiceId, status: { in: ['OPEN', 'UNPAID', 'DUNNING'] } },
   });
   if (!invoice) return { paid: false, status: 'NOT_FOUND' };
+  const sub = await prisma.subscription.findUnique({ where: { id: invoice.subscriptionId } });
+  if (!sub) return { paid: false, status: 'NO_SUBSCRIPTION' };
+  const plan = await prisma.subscriptionPlan.findUnique({ where: { id: sub.planId } });
+
+  // A renewal is a merchant-initiated charge, so it needs the card *and* the
+  // consent behind it. Checking that here — instead of firing a tokenless charge
+  // at the PSP and finding out in a chargeback three months later — is the whole
+  // point of the vault.
+  const methods = (await prisma.cardMethod.findMany({
+    where: { organizationId: sub.organizationId, customerId: sub.customerId, status: 'ACTIVE' },
+  })) as StoredMethodLike[];
+  const method = selectDefaultMethod(methods, { at: new Date(), preferNetworkToken: true });
+  const mandateRows = method
+    ? await prisma.paymentMandate.findMany({ where: { cardMethodId: method.id, status: 'ACTIVE' }, orderBy: { consentAt: 'desc' } })
+    : [];
+  // Prefer the mandate whose interval matches the plan; fall back to any live one
+  // so an annual plan on a broadly-worded consent still bills.
+  const mandateRow = (plan ? mandateRows.find((row) => row.interval === plan.interval) : null) ?? mandateRows[0] ?? null;
+  const mandate: MandateLike | null = mandateRow
+    ? { ...mandateRow, amountCap: mandateRow.amountCap == null ? null : Number(mandateRow.amountCap), firstAmount: mandateRow.firstAmount == null ? null : Number(mandateRow.firstAmount) }
+    : null;
+  const verdict = authorizeCharge({
+    method,
+    mandate,
+    origin: 'MIT',
+    chargeOrigin: 'RECURRING_SUBSCRIPTION',
+    amount: Number(invoice.amount),
+    currency: invoice.currency,
+    expectedCustomerId: sub.customerId,
+    methodCustomerId: method?.customerId ?? null,
+    periodStart: invoice.periodStart,
+  });
+
+  if (!verdict.ok) {
+    // Nothing was sent to the PSP, so no attempt is burned: the invoice waits for
+    // the customer to supply a card or give consent again.
+    const attempts = invoice.attemptCount + 1;
+    const { retryAt } = nextRetryAt(new Date(), attempts);
+    // Only a charge that is early can be retried into success; an expired card or a
+    // revoked consent stays exactly as broken on the next pass, so the ladder parks
+    // the invoice (null window = the sweep skips it) until the customer acts.
+    const blocked = isTerminalFailure(verdict.code);
+    await prisma.subscriptionInvoice.update({
+      where: { id: invoice.id },
+      data: { status: 'DUNNING', attemptCount: attempts, nextRetryAt: blocked ? null : retryAt, failureCode: verdict.code ?? 'NO_METHOD', failureReason: verdict.reason ?? null },
+    });
+    await prisma.subscription.update({ where: { id: sub.id }, data: { status: 'PAST_DUE' } });
+    return { paid: false, status: 'NEEDS_CONSENT', code: verdict.code, message: verdict.reason ?? 'No chargeable stored card' };
+  }
+
   const charge = await createCharge({
     amount: Number(invoice.amount),
     currency: invoice.currency,
-    metadata: { subscriptionInvoiceId: invoice.id, kind: 'SUBSCRIPTION' },
+    paymentMethodId: method!.providerToken ?? undefined,
+    customerId: method!.providerCustomerId ?? undefined,
+    // Charge the token at the gateway that issued it: an Adyen recurring detail
+    // reference sent to Stripe (or the reverse) declines as a nonexistent method.
+    connector: method!.provider ?? undefined,
+    // The customer is not present: this is the mandate, not a new consent.
+    offSession: true,
+    mandateReference: mandate?.mandateReference ?? undefined,
+    description: `Subscription renewal ${invoice.number || invoice.id}`,
+    metadata: { subscriptionInvoiceId: invoice.id, subscriptionId: sub.id, kind: 'SUBSCRIPTION' },
+    // One key per (invoice, attempt): a retried request after a timeout reuses the
+    // PSP's stored answer instead of double-charging the customer.
+    idempotencyKey: `sub-inv-${invoice.id}-a${invoice.attemptCount + 1}`,
   });
   if (charge.status === 'SUCCEEDED') {
-    // The PSP reference is returned to the caller for logging; the invoice row
-    // itself only needs the accounting state.
+    // The PSP reference is kept on the invoice: without it a disputed renewal
+    // cannot be tied back to the authorisation that cleared it.
     await prisma.subscriptionInvoice.update({
       where: { id: invoice.id },
-      data: { status: 'PAID', paidAt: new Date() },
+      data: {
+        status: 'PAID',
+        paidAt: new Date(),
+        provider: charge.provider,
+        providerReference: charge.reference ?? null,
+        cardMethodId: method!.id,
+        mandateId: mandate?.id ?? null,
+        failureCode: null,
+        failureReason: null,
+        nextRetryAt: null,
+      },
     });
+    await prisma.cardMethod.update({ where: { id: method!.id }, data: { lastUsedAt: new Date() } }).catch(() => null);
     // A paid invoice always rescues a PAST_DUE subscription.
     await prisma.subscription.update({ where: { id: invoice.subscriptionId }, data: { status: 'ACTIVE' } });
     return { paid: true, status: 'PAID', reference: charge.reference ?? undefined };
   }
   const attempts = invoice.attemptCount + 1;
   const { retryAt, exhausted } = nextRetryAt(new Date(), attempts);
+  // A hard decline (expired card, revoked mandate) never succeeds on retry, so the
+  // ladder stops here and the customer is asked for a card instead.
+  const terminal = isTerminalFailure(charge.declineCode);
   await prisma.subscriptionInvoice.update({
     where: { id: invoice.id },
-    data: { status: 'DUNNING', attemptCount: attempts, nextRetryAt: retryAt },
+    data: {
+      status: 'DUNNING',
+      attemptCount: attempts,
+      nextRetryAt: terminal ? null : retryAt,
+      failureCode: charge.declineCode ?? 'CHARGE_FAILED',
+      failureReason: charge.message ?? null,
+    },
   });
-  await prisma.subscription.update({ where: { id: invoice.subscriptionId }, data: { status: exhausted ? 'CANCELLED' : 'PAST_DUE' } });
-  return { paid: false, status: exhausted ? 'DUNNING_EXHAUSTED' : 'PAST_DUE', message: charge.message ?? 'charge declined' };
+  await prisma.subscription.update({ where: { id: invoice.subscriptionId }, data: { status: exhausted || terminal ? 'CANCELLED' : 'PAST_DUE' } });
+  return {
+    paid: false,
+    status: terminal ? 'NEEDS_CONSENT' : exhausted ? 'DUNNING_EXHAUSTED' : 'PAST_DUE',
+    code: charge.declineCode,
+    message: charge.message ?? 'charge declined',
+  };
 }
 
 export interface CycleResult {
@@ -191,6 +279,8 @@ export interface CycleResult {
   periodsAdvanced: number;
   invoicesCharged: number;
   dunned: number;
+  /** Invoices that cannot be collected until the customer acts (new card / consent). */
+  needsConsent: number;
   cancelled: number;
 }
 
@@ -203,7 +293,7 @@ export interface CycleResult {
  *  4. expire nothing — the ladder in attemptCollection handles final failure.
  */
 export async function runSubscriptionCycle(now = new Date()): Promise<CycleResult> {
-  const result: CycleResult = { trialsActivated: 0, periodsAdvanced: 0, invoicesCharged: 0, dunned: 0, cancelled: 0 };
+  const result: CycleResult = { trialsActivated: 0, periodsAdvanced: 0, invoicesCharged: 0, dunned: 0, needsConsent: 0, cancelled: 0 };
   // The models are relation-free by migration design, so plans are fetched
   // through a per-tick cache instead of `include`.
   const planCache = new Map<string, Awaited<ReturnType<typeof prisma.subscriptionPlan.findUnique>> | null>();
@@ -267,6 +357,7 @@ export async function runSubscriptionCycle(now = new Date()): Promise<CycleResul
       if (!windowStart || windowStart > now) continue;
       const outcome = await attemptCollection(invoice.id);
       if (outcome.paid) result.invoicesCharged += 1;
+      else if (outcome.status === 'NEEDS_CONSENT') result.needsConsent += 1;
       else if (outcome.status === 'PAST_DUE' || outcome.status === 'DUNNING_EXHAUSTED') {
         result.dunned += 1;
         if (outcome.status === 'DUNNING_EXHAUSTED') result.cancelled += 1;

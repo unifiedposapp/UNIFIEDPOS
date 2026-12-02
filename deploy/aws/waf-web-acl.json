@@ -1,0 +1,151 @@
+{
+  "Name": "unified-pos-edge",
+  "Scope": "CLOUDFRONT",
+  "Description": "Layer-7 edge policy for Unified POS. Order matters: allow-listed operators first (so a monitoring probe can never be locked out by its own traffic), then the platform blocklist that scripts/sync-ip-blocklist.mjs maintains from the app's IP verdicts, then exploit-signature and reputation filters, then the volumetric rate cap. Replace the three <WAF_IP_SET_*_ARN> placeholders with the ARNs returned by create-ip-set before applying.",
+  "VisibilityConfig": {
+    "CloudWatchMetricsEnabled": true,
+    "MetricName": "unified-pos-edge",
+    "SampledRequestsEnabled": true
+  },
+  "DefaultAction": {
+    "Allow": {}
+  },
+  "Rules": [
+    {
+      "Name": "allowlisted-operators",
+      "Priority": 0,
+      "Action": { "Allow": {} },
+      "Statement": {
+        "IPSetReferenceStatement": { "ARN": "<WAF_IP_SET_ALLOW_V4_ARN>" }
+      },
+      "VisibilityConfig": {
+        "CloudWatchMetricsEnabled": true,
+        "MetricName": "allowlisted-operators",
+        "SampledRequestsEnabled": true
+      }
+    },
+    {
+      "Name": "platform-blocklist-ipv4",
+      "Priority": 1,
+      "Action": { "Block": {} },
+      "Statement": {
+        "IPSetReferenceStatement": { "ARN": "<WAF_IP_SET_V4_ARN>" }
+      },
+      "VisibilityConfig": {
+        "CloudWatchMetricsEnabled": true,
+        "MetricName": "platform-blocklist-ipv4",
+        "SampledRequestsEnabled": true
+      }
+    },
+    {
+      "Name": "platform-blocklist-ipv6",
+      "Priority": 2,
+      "Action": { "Block": {} },
+      "Statement": {
+        "IPSetReferenceStatement": { "ARN": "<WAF_IP_SET_V6_ARN>" }
+      },
+      "VisibilityConfig": {
+        "CloudWatchMetricsEnabled": true,
+        "MetricName": "platform-blocklist-ipv6",
+        "SampledRequestsEnabled": true
+      }
+    },
+    {
+      "Name": "scanner-exploit-paths",
+      "Priority": 3,
+      "Action": { "Block": {} },
+      "Statement": {
+        "RegexPattern": {
+          "RegexString": "(wp-admin|wp-login\\.php|xmlrpc\\.php|phpmyadmin|administrator/|\\.env\\b|\\.git/|web\\.config|server-status|etc/(passwd|shadow)|shell\\.php|db\\.ini|cgi-bin/)"
+        }
+      },
+      "VisibilityConfig": {
+        "CloudWatchMetricsEnabled": true,
+        "MetricName": "scanner-exploit-paths",
+        "SampledRequestsEnabled": true
+      }
+    },
+    {
+      "Name": "known-bad-inputs",
+      "Priority": 4,
+      "Action": { "Block": {} },
+      "Statement": {
+        "ManagedRuleGroupStatement": {
+          "Name": "AWSManagedRulesKnownBadInputsRuleSet",
+          "VendorName": "AWS"
+        }
+      },
+      "VisibilityConfig": {
+        "CloudWatchMetricsEnabled": true,
+        "MetricName": "known-bad-inputs",
+        "SampledRequestsEnabled": false
+      }
+    },
+    {
+      "Name": "ip-reputation",
+      "Priority": 5,
+      "Action": { "Block": {} },
+      "Statement": {
+        "ManagedRuleGroupStatement": {
+          "Name": "AWSManagedRulesIPReputationSet",
+          "VendorName": "AWS"
+        }
+      },
+      "VisibilityConfig": {
+        "CloudWatchMetricsEnabled": true,
+        "MetricName": "ip-reputation",
+        "SampledRequestsEnabled": false
+      }
+    },
+    {
+      "Name": "common-attacks",
+      "Priority": 6,
+      "Action": { "Block": {} },
+      "Statement": {
+        "ManagedRuleGroupStatement": {
+          "Name": "AWSManagedRulesCommonRuleSet",
+          "VendorName": "AWS",
+          "RuleActionOverrides": [
+            {
+              "ActionToUse": { "Count": {} },
+              "Name": { "AWSManagedRulesCommonRuleSet": "SizeRestrictions_BODY" }
+            }
+          ]
+        }
+      },
+      "VisibilityConfig": {
+        "CloudWatchMetricsEnabled": true,
+        "MetricName": "common-attacks",
+        "SampledRequestsEnabled": true
+      }
+    },
+    {
+      "Name": "api-flood-cap",
+      "Priority": 7,
+      "Action": { "Block": {} },
+      "Statement": {
+        "RateBasedStatement": {
+          "Limit": 2000,
+          "AggregateKeyType": "IP",
+          "ScopeDownStatement": {
+            "ByteMatchStatement": {
+              "FieldToMatch": { "UriPath": {} },
+              "TextTransformations": [{ "Priority": 0, "Type": "NONE" }],
+              "PositionalConstraint": "IS_PREFIX",
+              "SearchString": "/api"
+            }
+          }
+        }
+      },
+      "VisibilityConfig": {
+        "CloudWatchMetricsEnabled": true,
+        "MetricName": "api-flood-cap",
+        "SampledRequestsEnabled": true
+      }
+    }
+  ],
+  "Tags": [
+    { "Key": "app", "Value": "unified-pos" },
+    { "Key": "tier", "Value": "edge" }
+  ]
+}

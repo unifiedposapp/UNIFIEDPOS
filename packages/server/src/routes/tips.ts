@@ -34,7 +34,7 @@ const ruleSchema = z.object({
   name: z.string().min(1).max(160),
   method: z.enum(['EQUAL', 'HOURS', 'SALES', 'POINTS']).default('HOURS'),
   roles: z.array(z.string().min(1)).default([]),
-  rolePoints: z.record(z.number()).nullable().optional(),
+  rolePoints: z.record(z.string(), z.number()).nullable().optional(),
   includeCashTips: z.boolean().optional(),
   includeCardTips: z.boolean().optional(),
   minHoursPerShift: z.number().min(0).max(24).nullable().optional(),

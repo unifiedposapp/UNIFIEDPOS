@@ -61,6 +61,10 @@ export default function CommercePage() {
   const [zoneForm, setZoneForm] = useState<any>({ name: '', radiusMiles: '5', baseFee: '5', perMileFee: '1', minOrder: '0', maxDistance: '10' });
   const [showIntegrationForm, setShowIntegrationForm] = useState(false);
   const [integrationForm, setIntegrationForm] = useState({ provider: 'shopify', type: 'ECOMMERCE', name: '' });
+  // Global provider catalog (drives the Marketplace connect picker so every
+  // world marketplace / ecommerce / delivery platform is offered, not a
+  // hand-picked few). Loaded once from GET /api/developer/catalog.
+  const [catalog, setCatalog] = useState<any>(null);
 
   const guard = useCallback(async (fn: () => Promise<void>) => {
     try { setError(null); await fn(); } catch (e: any) { setError(e.message || 'Request failed'); }
@@ -90,6 +94,11 @@ export default function CommercePage() {
   }, [guard, products.length, customers.length]);
 
   useEffect(() => { loadTab(tab); }, [tab, loadTab]);
+
+  // Load the global integration catalog once on mount.
+  useEffect(() => {
+    api.getDeveloperCatalog().then((r) => setCatalog(r.data)).catch(() => { /* picker falls back to empty until retry */ });
+  }, []);
 
   // ── Actions ────────────────────────────────────────────────
   const createChannel = () => guard(async () => {
@@ -160,6 +169,20 @@ export default function CommercePage() {
     { id: 'marketplace' as Tab, label: 'Marketplace', icon: Link2, count: integrations.length },
     { id: 'inventory' as Tab, label: 'Omnichannel Stock', icon: Boxes, count: inventory.length },
   ];
+
+  // ── Global provider picker (Commerce Hub → Marketplace) ──
+  // Only the storefront-relevant categories are offered here; the full
+  // catalog (payments, accounting, CRM …) lives in the App Marketplace.
+  const COMMERCE_CATEGORIES = ['ECOMMERCE', 'MARKETPLACE', 'DELIVERY'];
+  const commerceGroups: { category: string; providers: any[] }[] = (catalog?.groups || [])
+    .filter((g: any) => COMMERCE_CATEGORIES.includes(g.category))
+    .map((g: any) => ({ ...g, providers: [...(g.providers || [])].sort((a: any, b: any) => a.name.localeCompare(b.name)) }));
+  const providerIndex: Record<string, any> = {};
+  (catalog?.providers || []).forEach((p: any) => { providerIndex[p.id] = p; });
+  const chooseProvider = (id: string) => {
+    const p = providerIndex[id];
+    setIntegrationForm({ provider: id, type: p?.category || integrationForm.type, name: integrationForm.name || p?.name || '' });
+  };
 
   return (
     <div className="p-6 space-y-6">
@@ -486,11 +509,16 @@ export default function CommercePage() {
           </div>
           {showIntegrationForm && (
             <div className="bg-white rounded-lg border p-4 grid grid-cols-2 md:grid-cols-4 gap-3">
-              <select value={integrationForm.provider} onChange={(e) => setIntegrationForm({ ...integrationForm, provider: e.target.value })} className="border rounded px-3 py-2">
-                {['shopify', 'amazon', 'ebay', 'etsy', 'woocommerce', 'bigcommerce', 'doordash', 'ubereats', 'grubhub'].map((p) => <option key={p} value={p}>{p}</option>)}
+              <select value={integrationForm.provider} onChange={(e) => chooseProvider(e.target.value)} className="border rounded px-3 py-2">
+                {commerceGroups.length === 0 && <option value={integrationForm.provider}>{integrationForm.provider}</option>}
+                {commerceGroups.map((g) => (
+                  <optgroup key={g.category} label={`${g.category} (${g.providers.length})`}>
+                    {g.providers.map((p) => <option key={p.id} value={p.id}>{p.name} — {p.description}</option>)}
+                  </optgroup>
+                ))}
               </select>
               <select value={integrationForm.type} onChange={(e) => setIntegrationForm({ ...integrationForm, type: e.target.value })} className="border rounded px-3 py-2">
-                {['ECOMMERCE', 'MARKETPLACE', 'DELIVERY'].map((t) => <option key={t} value={t}>{t}</option>)}
+                {COMMERCE_CATEGORIES.map((t) => <option key={t} value={t}>{t}</option>)}
               </select>
               <input placeholder="Display name" value={integrationForm.name} onChange={(e) => setIntegrationForm({ ...integrationForm, name: e.target.value })} className="border rounded px-3 py-2" />
               <button onClick={connectIntegration} className="bg-purple-600 text-white rounded px-4 py-2 hover:bg-purple-700">Connect</button>

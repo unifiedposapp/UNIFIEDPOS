@@ -6,6 +6,7 @@ import {
   ShieldCheck, Users, Building2, CreditCard, BarChart3, History as HistoryIcon,
   Pause, Play, Ban, Archive, Trash2, RotateCcw, Wallet, Layers, RefreshCw,
 } from 'lucide-react';
+import PasswordField from '../components/PasswordField';
 import {
   PageHeader, Card, Stat, Badge, Table, Th, Td, Money, Empty, ErrorNote,
   Field, JsonBox, inputClass, primaryButton, ghostButton, dangerButton, call,
@@ -464,7 +465,9 @@ export default function AdminPortalPage() {
           <div className="grid grid-cols-2 gap-3">
             <Field label="Name"><input className={inputClass} value={userForm.name} onChange={(e) => setUserForm({ ...userForm, name: e.target.value })} /></Field>
             <Field label="Email"><input type="email" className={inputClass} value={userForm.email} onChange={(e) => setUserForm({ ...userForm, email: e.target.value })} /></Field>
-            <Field label="Temp password" hint="min 8 chars"><input type="text" className={inputClass} value={userForm.password} onChange={(e) => setUserForm({ ...userForm, password: e.target.value })} /></Field>
+            {/* Masked like any other credential, but the operator can reveal it -
+                which is what typing it out to someone over the phone needs. */}
+            <Field label="Temp password" hint="min 8 chars"><PasswordField autoComplete="new-password" className={inputClass} value={userForm.password} onChange={(e) => setUserForm({ ...userForm, password: e.target.value })} /></Field>
             <Field label="Role">
               <select className={inputClass} value={userForm.role} onChange={(e) => setUserForm({ ...userForm, role: e.target.value })}>
                 {['OWNER', 'ADMIN', 'MANAGER', 'CASHIER'].map((r) => <option key={r}>{r}</option>)}

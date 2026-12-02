@@ -21,6 +21,9 @@
     "db:migrate": "npm run db:migrate --workspace=packages/server",
     "db:deploy": "npm run db:deploy --workspace=packages/server",
     "db:seed": "npm run db:seed --workspace=packages/server",
+    "db:drift": "node scripts/db-drift.mjs",
+    "demo:seed": "node scripts/seed-demo.mjs",
+    "demo:verify": "node scripts/verify-demo.mjs",
     "db:studio": "npm run db:studio --workspace=packages/server",
     "docker:build": "docker build -t unified-pos:latest .",
     "docker:up": "docker compose up --build",
@@ -29,19 +32,23 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "smoke": "node scripts/smoke-test.mjs",
-    "smoke:global": "node scripts/smoke-global.mjs"
+    "smoke:global": "node scripts/smoke-global.mjs",
+    "config:parity": "node scripts/config-parity.mjs",
+    "i18n:parity": "node scripts/i18n-parity.mjs",
+    "metrics:contract": "node scripts/metrics-contract.mjs",
+    "outside-in": "node scripts/outside-in.mjs"
   },
   "devDependencies": {
-    "@vitest/coverage-v8": "^5.0.0",
+    "@vitest/coverage-v8": "^5.0.5",
     "concurrently": "^9.1.0",
     "typescript": "^5.6.3",
-    "vitest": "^5.0.0"
+    "vitest": "^5.0.5"
   },
   "allowScripts": {
     "@prisma/client@5.22.0": true,
     "@prisma/engines@5.22.0": true,
     "prisma@5.22.0": true,
-    "esbuild@0.28.2": true
+    "esbuild@0.25.12": true
   },
   "overrides": {
     "qs": "^6.16.0"

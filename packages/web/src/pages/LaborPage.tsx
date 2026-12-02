@@ -354,8 +354,8 @@ export default function LaborPage() {
 
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         <div className="bg-white rounded-lg border p-4">
-          <div className="text-xs text-gray-500">Rostered hours</div>
-          <div className="text-xl font-semibold tabular-nums">{num(totalHours, 2)}</div>
+          <div className="text-xs text-gray-500">Hours worked</div>
+          <div className="text-xl font-semibold tabular-nums">{num(summary?.hours ?? 0, 2)}<span className="text-xs font-normal text-gray-400"> of {num(totalHours, 2)} rostered</span></div>
         </div>
         <div className="bg-white rounded-lg border p-4">
           <div className="text-xs text-gray-500">Labour cost</div>
@@ -367,7 +367,7 @@ export default function LaborPage() {
         </div>
         <div className="bg-white rounded-lg border p-4">
           <div className="text-xs text-gray-500">Labour %</div>
-          <div className="text-xl font-semibold tabular-nums">{num(summary?.labourPercent ?? 0)}%</div>
+          <div className="text-xl font-semibold tabular-nums">{summary?.labourPercent == null ? '—' : `${num(summary.labourPercent)}%`}</div>
         </div>
         <div className="bg-white rounded-lg border p-4">
           <div className="text-xs text-gray-500">Sales / labour hour</div>

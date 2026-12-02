@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api/client';
-import { ShieldAlert, CheckCircle2, XCircle, Eye } from 'lucide-react';
+import NetworkDefensePanel from '../components/NetworkDefensePanel';
+import { ShieldAlert, CheckCircle2, XCircle, Eye, Globe } from 'lucide-react';
 import clsx from 'clsx';
+
+/** Two tiers of the same defense: the money path and the network path (§37). */
+type Tab = 'alerts' | 'network';
 
 const SEVERITY_STYLE: Record<string, string> = {
   LOW: 'bg-gray-100 text-gray-600',
@@ -21,6 +25,7 @@ function ruleList(meta: any): { rule: string; message?: string; weight?: number 
 }
 
 export default function FraudPage() {
+  const [tab, setTab] = useState<Tab>('alerts');
   const [alerts, setAlerts] = useState<any[]>([]);
   const [stats, setStats] = useState<any>(null);
   const [statusFilter, setStatusFilter] = useState('');
@@ -58,6 +63,22 @@ export default function FraudPage() {
         </select>
       </div>
 
+      <div className="flex gap-1 bg-gray-100 p-1 rounded-lg w-fit">
+        {([
+          { id: 'alerts' as Tab, label: 'Payment alerts', icon: ShieldAlert },
+          { id: 'network' as Tab, label: 'Network defense', icon: Globe },
+        ]).map((t) => (
+          <button key={t.id} onClick={() => setTab(t.id)}
+            className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm transition-colors ${tab === t.id ? 'bg-white shadow text-blue-700 font-medium' : 'text-gray-600 hover:text-gray-900'}`}>
+            <t.icon size={16} />{t.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'network' && <NetworkDefensePanel />}
+
+      {tab === 'alerts' && (
+      <>
       {stats && (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <div className="bg-white rounded-lg border p-4">
@@ -130,6 +151,8 @@ export default function FraudPage() {
           {alerts.length === 0 && <div className="p-8 text-center text-gray-500">No fraud alerts — looking good</div>}
         </div>
       </div>
+      </>
+      )}
     </div>
   );
 }

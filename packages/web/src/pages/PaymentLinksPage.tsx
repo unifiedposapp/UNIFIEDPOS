@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api/client';
+import { CURRENCIES, currencyDecimals, formatAmount } from '../data/currencies';
 import { Link2, Plus, Copy, XCircle, Trash2, Check } from 'lucide-react';
 
 const STATUS_STYLE: Record<string, string> = {
@@ -14,7 +15,18 @@ export default function PaymentLinksPage() {
   const [showForm, setShowForm] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
   const [form, setForm] = useState({ amount: '', currency: 'USD', description: '', maxPayments: '1', expiresAt: '' });
+  const [currencySearch, setCurrencySearch] = useState('');
   const [error, setError] = useState('');
+
+  // Full ISO 4217 catalog, searchable — every active world currency selectable.
+  const filteredCurrencies = useMemo(() => {
+    const q = currencySearch.trim().toLowerCase();
+    if (!q) return CURRENCIES;
+    return CURRENCIES.filter((c) => c.code.toLowerCase().includes(q) || c.name.toLowerCase().includes(q));
+  }, [currencySearch]);
+  // Amount precision follows the selected currency's minor unit (JPY 0, KWD 3, USD 2).
+  const amountDecimals = currencyDecimals(form.currency);
+  const amountStep = amountDecimals <= 0 ? '1' : String(1 / 10 ** amountDecimals);
 
   const load = async () => {
     try {
@@ -87,13 +99,21 @@ export default function PaymentLinksPage() {
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <label className="text-sm">
               <span className="text-gray-500">Amount</span>
-              <input type="number" min="0" step="0.01" placeholder="0.00" value={form.amount}
+              <input type="number" min="0" step={amountStep} placeholder="0.00" value={form.amount}
                 onChange={(e) => setForm({ ...form, amount: e.target.value })} className="border rounded px-3 py-2 w-full mt-1" />
             </label>
             <label className="text-sm">
               <span className="text-gray-500">Currency</span>
-              <input placeholder="USD" value={form.currency}
-                onChange={(e) => setForm({ ...form, currency: e.target.value.toUpperCase() })} className="border rounded px-3 py-2 w-full mt-1" />
+              <input value={currencySearch} onChange={(e) => setCurrencySearch(e.target.value)}
+                placeholder={`Search ${CURRENCIES.length} currencies…`} className="border rounded px-3 py-2 w-full mt-1 mb-1" />
+              <select value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value })} className="border rounded px-3 py-2 w-full">
+                {filteredCurrencies.map((c) => (
+                  <option key={c.code} value={c.code}>{c.code} — {c.name}{c.symbol ? ` (${c.symbol})` : ''}</option>
+                ))}
+                {!filteredCurrencies.some((c) => c.code === form.currency) && form.currency && (
+                  <option value={form.currency}>{form.currency}</option>
+                )}
+              </select>
             </label>
             <label className="text-sm">
               <span className="text-gray-500">Max payments</span>
@@ -123,7 +143,7 @@ export default function PaymentLinksPage() {
               <div className="min-w-0">
                 <div className="font-medium truncate">{l.description || `Payment link ${l.token.slice(0, 8)}`}</div>
                 <div className="text-sm text-gray-500">
-                  {Number(l.amount).toFixed(2)} {l.currency} · {l.paymentCount}/{l.maxPayments} paid
+                  {formatAmount(l.amount, l.currency)} {l.currency} · {l.paymentCount}/{l.maxPayments} paid
                 </div>
                 <button onClick={() => copy(l.url, l.id)} className="mt-1 flex items-center gap-1 text-xs text-violet-600 hover:text-violet-800">
                   {copied === l.id ? <Check size={13} /> : <Copy size={13} />}

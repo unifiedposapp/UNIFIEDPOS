@@ -26,7 +26,7 @@ const tierSchema = z.object({
   name: z.string().min(1).max(60),
   minLifetimePoints: z.number().int().min(0).max(100_000_000),
   pointsMultiplier: z.number().min(0.01).max(100).optional(),
-  perks: z.record(z.unknown()).nullable().optional(),
+  perks: z.record(z.string(), z.unknown()).nullable().optional(),
   sortOrder: z.number().int().min(0).max(1000).optional(),
 });
 

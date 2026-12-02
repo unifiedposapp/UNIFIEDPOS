@@ -1,0 +1,85 @@
+# ─── Alertmanager routing for Unified POS (copy to alertmanager.yml) ─────────
+# The rules in prometheus-rules.yml carry a `severity` label with exactly two
+# values, and they mean something specific here rather than "urgent/not urgent":
+#
+#   page   → a human is needed now. Either the money path is failing, a replica
+#            is invisible, or an objective is burning budget at the 14.4x rate
+#            that eats a day of budget per hour.
+#   ticket → the SLA is not at immediate risk, but the queue has to be worked
+#            today: budget nearly spent, throttle pressure, an alert backlog.
+#
+# Both routes are configured with obvious placeholders. The application also
+# sends its own transactional email (RESEND_API_KEY / SMTP); do not route
+# `page` through that same path — alerting that depends on the app being healthy
+# is not alerting.
+global:
+  resolve_timeout: 5m
+  # smtp_smarthost: 'smtp.example.com:587'
+  # smtp_from: 'alerts@<PUBLIC_HOSTNAME>'
+  # smtp_auth_username: '<user>'
+  # smtp_auth_password: '<secret in the secrets store, not here>'
+
+route:
+  receiver: tickets
+  group_by: ['alertname', 'sli', 'stack']
+  # Long enough to let a flapping scrape settle, short enough that a real
+  # outage is not batched behind a whole window.
+  group_wait: 45s
+  group_interval: 5m
+  # An unacked page must come back. 3h matches the 6h burn window, so a paging
+  # incident is re-notified before its budget is mathematically gone.
+  repeat_interval: 3h
+  routes:
+    - matchers:
+        - severity = "page"
+      receiver: oncall
+      group_wait: 15s
+      repeat_interval: 1h
+      continue: false
+    - matchers:
+        - severity = "ticket"
+      receiver: tickets
+    # The network-defense alerts are useful to the same people who read the
+    # fraud queue, but they are never a 3am page on their own.
+    - matchers:
+        - team = "platform"
+      receiver: platform-channel
+
+receivers:
+  - name: oncall
+    # pagerduty_configs:
+    #   - routing_key: '<PAGERDUTY_INTEGRATION_KEY>'
+    webhook_configs:
+      - url: 'https://<ONCALL_WEBHOOK_HOST>/hooks/unified-pos-page'
+        send_resolved: true
+    # A second channel, because a single webhook that 500s is how a 43-minute
+    # monthly budget disappears without anyone noticing.
+    email_configs:
+      - to: '<ONCALL_EMAIL>'
+        send_resolved: true
+
+  - name: tickets
+    webhook_configs:
+      - url: 'https://<CHAT_WEBHOOK_HOST>/hooks/unified-pos-alerts'
+        send_resolved: true
+
+  - name: platform-channel
+    webhook_configs:
+      - url: 'https://<CHAT_WEBHOOK_HOST>/hooks/unified-pos-reliability'
+        send_resolved: true
+
+inhibit_rules:
+  # A paging burn-rate alert makes the warning-level one for the same objective
+  # pure noise.
+  - source_matchers:
+      - severity = "page"
+    target_matchers:
+      - severity = "ticket"
+    equal: ['sli', 'stack']
+  # Nothing should shout about latency while the target is unreachable: the
+  # missing data is the finding, not the quantile.
+  - source_matchers:
+      - alertname = "ReplicaUnreachable"
+    target_matchers:
+      - alertname =~ "ApiLatencyP95OverBudget|EventLoopLagHigh|InflightSaturation"
+    equal: ['instance']

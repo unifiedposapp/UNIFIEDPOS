@@ -1,10 +1,11 @@
 import { useEffect, useState, useCallback } from 'react';
 import { api } from '../api/client';
+import SloPanel from '../components/SloPanel';
 import {
-  Activity, Gauge, ShieldCheck, DatabaseBackup, RefreshCw, CheckCircle2, AlertTriangle, X,
+  Activity, Gauge, ShieldCheck, DatabaseBackup, RefreshCw, CheckCircle2, AlertTriangle, X, Target,
 } from 'lucide-react';
 
-type Tab = 'overview' | 'observability' | 'nfr' | 'backup';
+type Tab = 'overview' | 'observability' | 'reliability' | 'nfr' | 'backup';
 
 const money = (n: any) => `$${Number(n || 0).toFixed(2)}`;
 
@@ -52,6 +53,9 @@ export default function SystemPage() {
   }, []);
 
   const loadTab = useCallback(async (t: Tab) => {
+    // 'reliability' owns its own fetching (SloPanel) - it polls on a minute
+    // cadence because the scheduler writes SLO samples on the same rhythm.
+    if (t === 'reliability') { setError(null); return; }
     await guard(async () => {
       if (t === 'overview') {
         setMetrics((await api.getSystemMetrics()).data);
@@ -68,6 +72,7 @@ export default function SystemPage() {
   const tabs = [
     { id: 'overview' as Tab, label: 'Overview', icon: Gauge },
     { id: 'observability' as Tab, label: 'Observability', icon: Activity },
+    { id: 'reliability' as Tab, label: 'SLO & Error Budget', icon: Target },
     { id: 'nfr' as Tab, label: 'NFR Status', icon: ShieldCheck },
     { id: 'backup' as Tab, label: 'Backup & DR', icon: DatabaseBackup },
   ];
@@ -161,6 +166,9 @@ export default function SystemPage() {
           </Card>
         </div>
       )}
+
+      {/* ── SLO & error budget ── */}
+      {tab === 'reliability' && <SloPanel />}
 
       {/* ── NFR ── */}
       {tab === 'nfr' && nfr && (

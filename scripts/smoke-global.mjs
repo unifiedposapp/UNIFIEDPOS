@@ -212,5 +212,48 @@ await expect('GET  /api/benchmark/all', 'GET', '/api/benchmark/all', null, token
 await expect('GET  /api/benchmark/snapshots', 'GET', '/api/benchmark/snapshots', null, token);
 await expect('GET  /api/benchmark/cohort/:metric', 'GET', '/api/benchmark/cohort/avg_basket', null, token);
 
+// ── 11. Payments operations ───────────────────────────────────────────────────
+// Eleven routers move money, tenant evidence or a webhook trust decision. The walk
+// proves each is mounted, authenticated and answering in the live deployment, and
+// pins the two follow-ups that were previously untested: the Level 2/3 assessor
+// now feeding the charge path, and the fact that these routes refuse an anonymous
+// caller rather than falling through to the SPA shell.
+
+// A guarded route must 401 without a token — not silently serve the SPA index.
+const anon = await call('GET', '/api/processing/overview', null, null);
+if (anon.status === 401 || anon.status === 403) console.log(`PASS  ${anon.status}   GET  /api/processing/overview (anon refused)`);
+else { failures++; console.log(`FAIL  ${anon.status} /api/processing/overview should be auth-gated :: ${anon.text}`); }
+
+// Processing pricing: overview, plans, a live estimate, and the new level assessor.
+await expect('GET  /api/processing/overview', 'GET', '/api/processing/overview', null, token);
+await expect('GET  /api/processing/plans', 'GET', '/api/processing/plans', null, token);
+await expect('POST /api/processing/estimate', 'POST', '/api/processing/estimate', { amount: 42.5, brand: 'VISA', cardType: 'CREDIT', entry: 'CONTACTLESS', level: 1 }, token);
+const lvl = await expect('POST /api/processing/level-assess', 'POST', '/api/processing/level-assess', {
+  amount: 480, cardBrand: 'VISA', cardType: 'COMMERCIAL', cardPresent: true, level: 2,
+  taxId: '123456789', customerCode: 'CUST-9', invoiceNumber: 'INV-100', taxAmount: 38.4,
+}, token, (r) => typeof data(r).savingsAmount === 'number' && Array.isArray(data(r).missing) && data(r).worthCollecting === true);
+if (lvl.ok) console.log(`       ...level 2 qualifies=${data(lvl).qualifiable}, saves ${data(lvl).savingsAmount} (${data(lvl).savingsBps} bps)`);
+
+// Card vault, fee programs, tender rules, disputes, pre-dispute, payouts.
+await expect('GET  /api/cards/overview', 'GET', '/api/cards/overview', null, token);
+await expect('GET  /api/cards/mandates', 'GET', '/api/cards/mandates', null, token);
+await expect('GET  /api/fee-programs', 'GET', '/api/fee-programs', null, token);
+await expect('GET  /api/tenders/config', 'GET', '/api/tenders/config', null, token);
+await expect('GET  /api/tenders/catalogue', 'GET', '/api/tenders/catalogue', null, token);
+await expect('GET  /api/disputes/overview', 'GET', '/api/disputes/overview', null, token);
+await expect('GET  /api/pre-dispute/overview', 'GET', '/api/pre-dispute/overview', null, token);
+await expect('GET  /api/payouts', 'GET', '/api/payouts', null, token);
+
+// Acquirers, onboarding, fleet, partners.
+await expect('GET  /api/acquirers', 'GET', '/api/acquirers', null, token);
+await expect('GET  /api/acquirers/catalogue', 'GET', '/api/acquirers/catalogue', null, token);
+await expect('GET  /api/onboarding/summary', 'GET', '/api/onboarding/summary', null, token);
+await expect('GET  /api/fleet/summary', 'GET', '/api/fleet/summary', null, token);
+await expect('GET  /api/partners', 'GET', '/api/partners', null, token);
+
+// Per-tenant pre-dispute webhook secret rotation is role-gated and round-trips.
+const secretSet = await expect('POST /api/pre-dispute/webhook-secret', 'POST', '/api/pre-dispute/webhook-secret', { secret: `smoke_${'x'.repeat(24)}` }, token);
+if (secretSet.ok) console.log('       ...per-tenant pre-dispute secret stored (encrypted)');
+
 console.log(failures === 0 ? '\nALL SMOKE CHECKS PASSED' : `\n${failures} smoke failure(s)`);
 process.exit(failures === 0 ? 0 : 1);

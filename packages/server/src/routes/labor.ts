@@ -978,10 +978,19 @@ router.get('/summary', authMiddleware, async (req: AuthRequest, res: Response) =
     const organizationId = req.user!.organizationId!;
     const { from, to } = rangeQuery(req.query.from, req.query.to, 7);
 
+    // A labour percentage is wages divided by sales over the same span. A roster
+    // window that reaches into next week carries scheduled hours for shifts
+    // nobody has worked yet, so billing them against sales booked so far
+    // reports a percentage several times too high. Stop the clock at "now":
+    // for a closed period that is simply the end date, for one still running it
+    // is the current minute, so the figure is always week-to-date.
+    const now = new Date();
+    const asOf = to.getTime() > now.getTime() ? now : to;
+
     const [lines, sales] = await Promise.all([
-      computePayroll(organizationId, from, to),
+      computePayroll(organizationId, from, asOf),
       prisma.order.aggregate({
-        where: { organizationId, status: { in: ['COMPLETED', 'PAID', 'FULFILLED'] }, createdAt: { gte: from, lt: to } },
+        where: { organizationId, status: { in: ['COMPLETED', 'PAID', 'FULFILLED'] }, createdAt: { gte: from, lt: asOf } },
         _sum: { totalAmount: true, tipAmount: true },
         _count: true,
       }),
@@ -1002,7 +1011,7 @@ router.get('/summary', authMiddleware, async (req: AuthRequest, res: Response) =
         salesPerLabourHour: salesPerLabourHour(netSales, hours),
         estimatedLines: lines.filter((l) => l.source === 'SCHEDULE').length,
       },
-      meta: { from, to },
+      meta: { from, to: asOf, requestedTo: to },
     });
   } catch (error) {
     handleError(error, res);

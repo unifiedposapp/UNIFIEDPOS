@@ -31,6 +31,12 @@ export default function LegalFooter({ tone = 'light', className = '' }: Props) {
         <span className={textCls}>&middot;</span>
         <Link to="/legal/terms" className={linkCls}>Terms</Link>
         <span className={textCls}>&middot;</span>
+        <Link to="/legal/sla" className={linkCls} title="Measured uptime, error budget and service credits">SLA</Link>
+        <span className={textCls}>&middot;</span>
+        <Link to="/legal/msa" className={linkCls} title="Governing contract for enterprise subscriptions">MSA</Link>
+        <span className={textCls}>&middot;</span>
+        <Link to="/legal/dpa" className={linkCls}>DPA</Link>
+        <span className={textCls}>&middot;</span>
         <Link to="/legal/cookies" className={linkCls}>Cookies</Link>
         <span className={textCls}>&middot;</span>
         <Link to="/legal/accessibility" className={linkCls}>Accessibility</Link>

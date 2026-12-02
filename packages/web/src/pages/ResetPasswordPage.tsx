@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { KeyRound } from 'lucide-react';
+import PasswordField from '../components/PasswordField';
 
 const input =
   'w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition';
@@ -143,12 +144,12 @@ export default function ResetPasswordPage() {
                     </div>
                   )}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">New password</label>
-                    <input className={input} type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Min. 8 characters" required minLength={8} />
+                    <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="reset-new-password">New password</label>
+                    <PasswordField id="reset-new-password" className={input} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Min. 8 characters" required minLength={8} />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Confirm new password</label>
-                    <input className={input} type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Re-enter new password" required minLength={8} />
+                    <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="reset-confirm-password">Confirm new password</label>
+                    <PasswordField id="reset-confirm-password" className={input} autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Re-enter new password" required minLength={8} />
                   </div>
                   <button
                     type="submit"

@@ -4,6 +4,7 @@ import { prisma } from '../db/client.js';
 import { AuthRequest, authMiddleware, requireRole } from '../middleware/auth.js';
 import { validateRequest, handleError } from '../middleware/error.js';
 import { createAuditEvent } from '../utils/audit.js';
+import { reconcileOrgAvailability } from '../services/inventoryAvailability.js';
 
 const router = Router();
 
@@ -78,7 +79,11 @@ router.delete('/categories/:id', authMiddleware, async (req: AuthRequest, res: R
 router.get('/products', authMiddleware, async (req: AuthRequest, res: Response) => {
   try {
     const { search, categoryId, type, page = '1', pageSize = '20' } = req.query;
+    const availableOnly = String(req.query.availableOnly ?? '') === 'true';
     const where: any = { organizationId: req.user!.organizationId };
+    // The selling surfaces pass availableOnly to hide out-of-stock items; the
+    // back-office listing omits it so managers still see (and can act on) them.
+    if (availableOnly) where.availableForSale = true;
 
     if (search) {
       where.OR = [
@@ -206,6 +211,24 @@ router.get('/low-stock', authMiddleware, async (req: AuthRequest, res: Response)
     // Filter in JS for reorder point comparison
     const lowStock = balances.filter(b => b.quantity <= b.reorderPoint);
     res.json({ success: true, data: lowStock });
+  } catch (error) {
+    handleError(error, res);
+  }
+});
+
+// ─── Automatic availability sync ──────────────────────────────
+
+// POST /api/inventory/reconcile - recompute availableForSale across the board
+// (one-time backfill after enabling the feature, or an on-demand sweep).
+router.post('/reconcile', authMiddleware, requireRole('OWNER', 'ADMIN', 'MANAGER'), async (req: AuthRequest, res: Response) => {
+  try {
+    const result = await reconcileOrgAvailability(req.user!.organizationId!);
+    await createAuditEvent({
+      organizationId: req.user!.organizationId!, actorId: req.user!.employeeId,
+      action: 'INVENTORY_RECONCILED', resourceType: 'INVENTORY',
+      newValue: result,
+    });
+    res.json({ success: true, data: result });
   } catch (error) {
     handleError(error, res);
   }

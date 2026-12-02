@@ -4,7 +4,7 @@
 << /Type /Catalog /Pages 2 0 R >>
 endobj
 2 0 obj
-<< /Type /Pages /Count 57 /Kids [7 0 R 9 0 R 11 0 R 13 0 R 15 0 R 17 0 R 19 0 R 21 0 R 23 0 R 25 0 R 27 0 R 29 0 R 31 0 R 33 0 R 35 0 R 37 0 R 39 0 R 41 0 R 43 0 R 45 0 R 47 0 R 49 0 R 51 0 R 53 0 R 55 0 R 57 0 R 59 0 R 61 0 R 63 0 R 65 0 R 67 0 R 69 0 R 71 0 R 73 0 R 75 0 R 77 0 R 79 0 R 81 0 R 83 0 R 85 0 R 87 0 R 89 0 R 91 0 R 93 0 R 95 0 R 97 0 R 99 0 R 101 0 R 103 0 R 105 0 R 107 0 R 109 0 R 111 0 R 113 0 R 115 0 R 117 0 R 119 0 R] >>
+<< /Type /Pages /Count 66 /Kids [7 0 R 9 0 R 11 0 R 13 0 R 15 0 R 17 0 R 19 0 R 21 0 R 23 0 R 25 0 R 27 0 R 29 0 R 31 0 R 33 0 R 35 0 R 37 0 R 39 0 R 41 0 R 43 0 R 45 0 R 47 0 R 49 0 R 51 0 R 53 0 R 55 0 R 57 0 R 59 0 R 61 0 R 63 0 R 65 0 R 67 0 R 69 0 R 71 0 R 73 0 R 75 0 R 77 0 R 79 0 R 81 0 R 83 0 R 85 0 R 87 0 R 89 0 R 91 0 R 93 0 R 95 0 R 97 0 R 99 0 R 101 0 R 103 0 R 105 0 R 107 0 R 109 0 R 111 0 R 113 0 R 115 0 R 117 0 R 119 0 R 121 0 R 123 0 R 125 0 R 127 0 R 129 0 R 131 0 R 133 0 R 135 0 R 137 0 R] >>
 endobj
 3 0 obj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
@@ -16,7 +16,7 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
 endobj
 6 0 obj
-<< /Title (Unified POS - Manual of Use) /Author (Unified POS, a division of Glorified Technology Solution) /Subject (Edition 1.1 - A Division of Glorified Technology Solution \(GTS\)) /Creator (Unified POS) /ModDate (D:20261028000000Z) >>
+<< /Title (Unified POS - Manual of Use) /Author (Unified POS, a division of Glorified Technology Solution) /Subject (Edition 1.1 - A Division of Glorified Technology Solution \(GTS\)) /Creator (Unified POS) /ModDate (D:20261130000000Z) >>
 endobj
 7 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 8 0 R >>
@@ -216,7 +216,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 12 0 R >>
 endobj
 12 0 obj
-<< /Length 1863 >>
+<< /Length 2348 >>
 stream
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 652.00 Tm (30. Roles at a Glance) Tj ET
@@ -236,23 +236,33 @@ BT /F2 11.5 Tf 1 0 0 1 535.21 614.00 Tm (42) Tj ET
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 595.00 Tm (33. Storefront, Delivery, Labels and Trading Insights) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 595.00 Tm (48) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 595.00 Tm (49) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 590.00 m 548.00 590.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 576.00 Tm (34. Quotes, Backorders, Service Work and Team Operations) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 576.00 Tm (50) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 576.00 Tm (51) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 571.00 m 548.00 571.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 557.00 Tm (35. Platform Administration \(Super Admin\)) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 557.00 Tm (54) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 557.00 Tm (55) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 552.00 m 548.00 552.00 l S
 0.08 0.08 0.09 rg
-BT /F1 11.5 Tf 1 0 0 1 68.00 538.00 Tm (36. Getting Help) Tj ET
+BT /F1 11.5 Tf 1 0 0 1 68.00 538.00 Tm (36. Service Levels, Error Budgets and Network Defense) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 538.00 Tm (57) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 538.00 Tm (58) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 533.00 m 548.00 533.00 l S
+0.08 0.08 0.09 rg
+BT /F1 11.5 Tf 1 0 0 1 68.00 519.00 Tm (37. Payments Operations \(Card Acquiring Depth\)) Tj ET
+0.11 0.19 0.44 rg
+BT /F2 11.5 Tf 1 0 0 1 535.21 519.00 Tm (62) Tj ET
+0.80 0.82 0.86 RG 0.4 w 68.00 514.00 m 548.00 514.00 l S
+0.08 0.08 0.09 rg
+BT /F1 11.5 Tf 1 0 0 1 68.00 500.00 Tm (38. Getting Help) Tj ET
+0.11 0.19 0.44 rg
+BT /F2 11.5 Tf 1 0 0 1 535.21 500.00 Tm (66) Tj ET
+0.80 0.82 0.86 RG 0.4 w 68.00 495.00 m 548.00 495.00 l S
 0.35 0.38 0.43 rg
 0.35 0.38 0.43 rg
 BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
@@ -356,7 +366,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 16 0 R >>
 endobj
 16 0 obj
-<< /Length 5310 >>
+<< /Length 5065 >>
 stream
 0.11 0.19 0.44 rg
 0.11 0.19 0.44 rg
@@ -412,43 +422,39 @@ BT /F1 11 Tf 1 0 0 1 90.00 358.00 Tm (full experience, including hardware pairin
 0.11 0.19 0.44 rg
 BT /F2 11 Tf 1 0 0 1 66.00 341.00 Tm (2.) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 90.00 341.00 Tm (Enter your email and password on the Sign In page and choose Sign In.) Tj ET
+BT /F1 11 Tf 1 0 0 1 90.00 341.00 Tm (Enter your email and password on the Sign In page and choose Sign In. Every password box) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 90.00 326.00 Tm (carries an eye at its end: choose it to read exactly what you have typed, choose it again to) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 90.00 311.00 Tm (hide it. Nothing is ever revealed unless you ask - the dots are there to protect the screen from) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 90.00 296.00 Tm (other people, not your own typing from you.) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11 Tf 1 0 0 1 66.00 324.00 Tm (3.) Tj ET
+BT /F2 11 Tf 1 0 0 1 66.00 279.00 Tm (3.) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 90.00 324.00 Tm (If you do not yet have an account, choose Create Account to register a new business. You will) Tj ET
+BT /F1 11 Tf 1 0 0 1 90.00 279.00 Tm (If you do not yet have an account, choose Create Account to register a new business. You will) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 90.00 309.00 Tm (provide a business name, industry, currency, your name, email and a password. The first) Tj ET
+BT /F1 11 Tf 1 0 0 1 90.00 264.00 Tm (provide a business name, industry, currency, your name, email and a password. The first) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 90.00 294.00 Tm (account becomes the Owner.) Tj ET
+BT /F1 11 Tf 1 0 0 1 90.00 249.00 Tm (account becomes the Owner. Both the password and its confirmation can be revealed the) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 90.00 234.00 Tm (same way, which is the quickest way to be sure the two boxes match before you submit.) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11 Tf 1 0 0 1 66.00 277.00 Tm (4.) Tj ET
+BT /F2 11 Tf 1 0 0 1 66.00 217.00 Tm (4.) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 90.00 277.00 Tm (If your company uses single sign-on \(Okta, Microsoft Entra ID, Google Workspace and any) Tj ET
+BT /F1 11 Tf 1 0 0 1 90.00 217.00 Tm (If your company uses single sign-on \(Okta, Microsoft Entra ID, Google Workspace and any) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 90.00 262.00 Tm (other OIDC or SAML provider\), Unified POS recognises your email domain on the Sign In) Tj ET
+BT /F1 11 Tf 1 0 0 1 90.00 202.00 Tm (other OIDC or SAML provider\), Unified POS recognises your email domain on the Sign In) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 90.00 247.00 Tm (page and routes you to your own identity provider. Your company password never passes) Tj ET
+BT /F1 11 Tf 1 0 0 1 90.00 187.00 Tm (page and routes you to your own identity provider. Your company password never passes) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 90.00 232.00 Tm (through us, and your account is created automatically on first login inside your organization.) Tj ET
+BT /F1 11 Tf 1 0 0 1 90.00 172.00 Tm (through us, and your account is created automatically on first login inside your organization.) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11 Tf 1 0 0 1 66.00 215.00 Tm (5.) Tj ET
+BT /F2 11 Tf 1 0 0 1 66.00 155.00 Tm (5.) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 90.00 215.00 Tm (If you forget your password, choose Forgot Password. A secure reset link is emailed to you.) Tj ET
+BT /F1 11 Tf 1 0 0 1 90.00 155.00 Tm (If you forget your password, choose Forgot Password. A secure reset link is emailed to you.) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 90.00 200.00 Tm (Open the link, set a new password, and you will be returned to Sign In.) Tj ET
-0.11 0.19 0.44 rg
-BT /F2 13 Tf 1 0 0 1 64.00 177.00 Tm (Try before you buy) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 159.00 Tm (Unified POS is a subscription service. The Pricing page in the footer lists every plan \(Starter,) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 144.00 Tm (Growth, Scale, Enterprise\) with its monthly price, trial length and included features, and every plan) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 129.00 Tm (starts with a free trial - no card is required to open a store. When the trial ends, your tenant moves) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 114.00 Tm (to a short grace window before it is suspended; a single recorded payment restores it and extends) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 99.00 Tm (the paid-through date. Section 35 describes how the platform team manages that lifecycle on your) Tj ET
+BT /F1 11 Tf 1 0 0 1 90.00 140.00 Tm (Open the link, set a new password, and you will be returned to Sign In.) Tj ET
 0.35 0.38 0.43 rg
 0.35 0.38 0.43 rg
 BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
@@ -462,67 +468,79 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 18 0 R >>
 endobj
 18 0 obj
-<< /Length 3842 >>
+<< /Length 4738 >>
 stream
+0.11 0.19 0.44 rg
+BT /F2 13 Tf 1 0 0 1 64.00 686.00 Tm (Try before you buy) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 692.00 Tm (behalf.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 668.00 Tm (Unified POS is a subscription service. The Pricing page in the footer lists every plan \(Starter,) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 653.00 Tm (Growth, Scale, Enterprise\) with its monthly price, trial length and included features, and every plan) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 638.00 Tm (starts with a free trial - no card is required to open a store. When the trial ends, your tenant moves) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 623.00 Tm (to a short grace window before it is suspended; a single recorded payment restores it and extends) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 608.00 Tm (the paid-through date. Section 35 describes how the platform team manages that lifecycle on your) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 593.00 Tm (behalf.) Tj ET
 0.20 0.27 0.42 rg
-BT /F3 10.5 Tf 1 0 0 1 84.00 672.00 Tm (Security: For your protection the password reset link is only ever sent by email. It is never) Tj ET
+BT /F3 10.5 Tf 1 0 0 1 84.00 573.00 Tm (Security: For your protection the password reset link is only ever sent by email. It is never) Tj ET
 0.20 0.27 0.42 rg
-BT /F3 10.5 Tf 1 0 0 1 84.00 658.00 Tm (displayed on screen in a production deployment.) Tj ET
-0.70 0.53 0.14 RG 0 w 70.00 675.00 m 70.00 675.00 l S
-0.70 0.53 0.14 RG 2 w 70 656.00 m 70 672.00 l S
+BT /F3 10.5 Tf 1 0 0 1 84.00 559.00 Tm (displayed on screen in a production deployment.) Tj ET
+0.70 0.53 0.14 RG 0 w 70.00 576.00 m 70.00 576.00 l S
+0.70 0.53 0.14 RG 2 w 70 557.00 m 70 573.00 l S
 0.80 0.82 0.86 RG 0.8 w
 0.11 0.19 0.44 rg
-BT /F2 13 Tf 1 0 0 1 64.00 632.00 Tm (Understanding the layout) Tj ET
+BT /F2 13 Tf 1 0 0 1 64.00 533.00 Tm (Understanding the layout) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 614.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 515.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 614.00 Tm (Left navigation sidebar: all modules, grouped by area, with your profile and sign-out at the) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 515.00 Tm (Left navigation sidebar: all modules, grouped by area, with your profile and sign-out at the) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 599.00 Tm (bottom and the legal and manual links in the footer.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 500.00 Tm (bottom and the legal and manual links in the footer.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 582.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 483.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 582.00 Tm (Top bar: search, notifications bell with an unread badge, language selector, and quick actions.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 483.00 Tm (Top bar: search, notifications bell with an unread badge, language selector, and quick actions.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 565.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 466.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 565.00 Tm (Main area: the selected module.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 466.00 Tm (Main area: the selected module.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 548.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 449.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 548.00 Tm (Footer: Privacy, Terms, Cookies, Accessibility, Refunds and the one-click User Manual) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 449.00 Tm (Footer: Privacy, Terms, Cookies, Accessibility, Refunds and the one-click User Manual) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 533.00 Tm (download.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 434.00 Tm (download.) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 13 Tf 1 0 0 1 64.00 510.00 Tm (Choosing your language and region) Tj ET
+BT /F2 13 Tf 1 0 0 1 64.00 411.00 Tm (Choosing your language and region) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 492.00 Tm (Use the language selector in the top bar to switch the interface language. Seventeen languages) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 393.00 Tm (Use the language selector in the top bar to switch the interface language. Seventeen languages) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 477.00 Tm (ship today, each fully translated across the whole interface \(not just the sidebar\): English, Spanish,) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 378.00 Tm (ship today, each fully translated across the whole interface \(not just the sidebar\): English, Spanish,) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 462.00 Tm (French, German, Portuguese, Arabic, Simplified Chinese, Hindi, Turkish, Japanese, Korean,) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 363.00 Tm (French, German, Portuguese, Arabic, Simplified Chinese, Hindi, Turkish, Japanese, Korean,) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 447.00 Tm (Vietnamese, Indonesian, Thai, Swahili, Hebrew and Persian. Arabic, Hebrew and Persian flip the) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 348.00 Tm (Vietnamese, Indonesian, Thai, Swahili, Hebrew and Persian. Arabic, Hebrew and Persian flip the) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 432.00 Tm (entire shell to right-to-left reading - sidebar, tables, forms and navigation all mirror automatically -) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 333.00 Tm (entire shell to right-to-left reading - sidebar, tables, forms and navigation all mirror automatically -) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 417.00 Tm (and dates and numbers are formatted for each language's own conventions. A) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 318.00 Tm (and dates and numbers are formatted for each language's own conventions. A) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 402.00 Tm (continuous-integration check enforces that no language silently drops back to English, so every) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 303.00 Tm (continuous-integration check enforces that no language silently drops back to English, so every) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 387.00 Tm (locale stays complete. Set your business country, address, tax rate and currency in Settings.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 288.00 Tm (locale stays complete. Set your business country, address, tax rate and currency in Settings.) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 372.00 Tm (Unified POS supports businesses in every nation and every ISO 4217 currency.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 273.00 Tm (Unified POS supports businesses in every nation and every ISO 4217 currency.) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 13 Tf 1 0 0 1 64.00 346.00 Tm (The demo environment) Tj ET
+BT /F2 13 Tf 1 0 0 1 64.00 247.00 Tm (The demo environment) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 328.00 Tm (A fresh installation seeds a demo business with sample products, an owner, a manager and a) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 229.00 Tm (A fresh installation seeds a demo business with sample products, an owner, a manager and a) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 313.00 Tm (cashier so you can explore safely. Replace or remove demo data before going live, and change the) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 214.00 Tm (cashier so you can explore safely. Replace or remove demo data before going live, and change the) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 298.00 Tm (seeded passwords immediately.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 199.00 Tm (seeded passwords immediately.) Tj ET
 0.35 0.38 0.43 rg
 0.35 0.38 0.43 rg
 BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
@@ -1147,7 +1165,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 26 0 R >>
 endobj
 26 0 obj
-<< /Length 3504 >>
+<< /Length 4345 >>
 stream
 0.11 0.19 0.44 rg
 BT /F2 11 Tf 1 0 0 1 66.00 692.00 Tm (3.) Tj ET
@@ -1155,60 +1173,72 @@ BT /F2 11 Tf 1 0 0 1 66.00 692.00 Tm (3.) Tj ET
 BT /F1 11 Tf 1 0 0 1 90.00 692.00 Tm (Forgotten it? A manager or owner can clear it, and you then choose a new one,) Tj ET
 0.08 0.08 0.09 rg
 BT /F1 11 Tf 1 0 0 1 64.00 675.00 Tm (which also releases your locked drawer.) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 655.00 Tm (The eye toggle works here too, but only on the two boxes where you are creating a) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 635.00 Tm (PIN, where checking your typing prevents a second trip through this form. Entering an) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 615.00 Tm (existing PIN - the Your PIN unlock box on this page and the PIN pad on the locked) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 595.00 Tm (POS screen - stays masked by design: those codes are typed on an open shop floor with) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 575.00 Tm (customers standing behind you, and a reveal button there would be an invitation to) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 555.00 Tm (shoulder-surfing rather than a convenience.) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 13 Tf 1 0 0 1 64.00 649.00 Tm (Locking the register when you step away) Tj ET
+BT /F2 13 Tf 1 0 0 1 64.00 529.00 Tm (Locking the register when you step away) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 631.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 511.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 631.00 Tm (Tap "Lock register" in the POS header \(or Lock Register on the Registers page\).) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 511.00 Tm (Tap "Lock register" in the POS header \(or Lock Register on the Registers page\).) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 614.00 Tm (The screen is replaced by a PIN pad, your basket stays exactly where it is, and) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 494.00 Tm (The screen is replaced by a PIN pad, your basket stays exactly where it is, and) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 594.00 Tm (the drawer stays open.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 474.00 Tm (the drawer stays open.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 574.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 454.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 574.00 Tm (Nobody else can get in: only your own PIN unlocks your own drawer, and while it is) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 454.00 Tm (Nobody else can get in: only your own PIN unlocks your own drawer, and while it is) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 557.00 Tm (locked the server refuses sales, discounts, holds, refunds, voids and cash moves) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 437.00 Tm (locked the server refuses sales, discounts, holds, refunds, voids and cash moves) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 537.00 Tm (on that register.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 417.00 Tm (on that register.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 517.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 397.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 517.00 Tm (You can also simply walk away. An unattended register locks itself after the) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 397.00 Tm (You can also simply walk away. An unattended register locks itself after the) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 500.00 Tm (manager's auto-lock window \(default 5 minutes\) has passed with no typing,) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 380.00 Tm (manager's auto-lock window \(default 5 minutes\) has passed with no typing,) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 480.00 Tm (tapping or scanning.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 360.00 Tm (tapping or scanning.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 460.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 340.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 460.00 Tm (Five wrong PIN guesses freeze the PIN for five minutes as a brute-force guard.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 340.00 Tm (Five wrong PIN guesses freeze the PIN for five minutes as a brute-force guard.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 443.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 323.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 443.00 Tm (End of shift is different from stepping away: unlock your drawer, then Close) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 323.00 Tm (End of shift is different from stepping away: unlock your drawer, then Close) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 426.00 Tm (Register to count the cash and record the variance.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 306.00 Tm (Register to count the cash and record the variance.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 406.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 286.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 406.00 Tm (Managers see every open drawer on the floor \(who holds it, whether it is locked,) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 286.00 Tm (Managers see every open drawer on the floor \(who holds it, whether it is locked,) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 389.00 Tm (how often it has been locked\) and can force unlock or force close one when a) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 269.00 Tm (how often it has been locked\) and can force unlock or force close one when a) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 369.00 Tm (cashier is genuinely unavailable. Both actions are written to the audit log.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 249.00 Tm (cashier is genuinely unavailable. Both actions are written to the audit log.) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 13 Tf 1 0 0 1 64.00 343.00 Tm (Guest orders and quotes) Tj ET
+BT /F2 13 Tf 1 0 0 1 64.00 223.00 Tm (Guest orders and quotes) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 325.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 205.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 325.00 Tm (Create a guest order for walk-in or phone customers without a customer profile.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 205.00 Tm (Create a guest order for walk-in or phone customers without a customer profile.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 308.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 188.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 308.00 Tm (Convert a quote into a sale when the customer confirms.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 188.00 Tm (Convert a quote into a sale when the customer confirms.) Tj ET
 0.35 0.38 0.43 rg
 0.35 0.38 0.43 rg
 BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
@@ -2873,7 +2903,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 48 0 R >>
 endobj
 48 0 obj
-<< /Length 1541 >>
+<< /Length 3808 >>
 stream
 0.11 0.19 0.44 rg
 0.11 0.19 0.44 rg
@@ -2901,6 +2931,44 @@ BT /F1 11 Tf 1 0 0 1 84.00 591.00 Tm (Split bills by seat, item or amount, and m
 BT /F1 11 Tf 1 0 0 1 68.00 574.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
 BT /F1 11 Tf 1 0 0 1 84.00 574.00 Tm (Manage menus, modifiers, recipes and ingredient-level stock.) Tj ET
+0.11 0.19 0.44 rg
+BT /F2 13 Tf 1 0 0 1 64.00 551.00 Tm (13.1 Colour-coded floor plan) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 533.00 Tm (The Floor Plan gives every dining table its own full-colour identity so staff can read the room at a) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 518.00 Tm (glance:) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 498.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 498.00 Tm (Each table is shown as a rich, saturated colour card. By default the colour is assigned) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 483.00 Tm (automatically from the table number \(spread so consecutive tables never share a hue\), and) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 468.00 Tm (you can override it with any of twelve named colours - Rose, Amber, Emerald, Sky, Violet,) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 453.00 Tm (Fuchsia, Lime, Cyan, Teal, Indigo, Orange and Pink - from the Colour selector on the card or) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 438.00 Tm (when creating the table.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 421.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 421.00 Tm (A table deepens its shade when it is busy \(Occupied or Reserved\), so hue tells you which table) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 406.00 Tm (it is while colour intensity tells you how it is doing.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 389.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 389.00 Tm (A separate status badge still carries the live state - Available, Occupied, Reserved or Dirty -) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 374.00 Tm (independent of the table's own colour, and the summary strip at the top counts each state) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 359.00 Tm (across the venue.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 342.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 342.00 Tm (Grouping: when tables belong to sections \(for example Patio, Main Hall\), the floor plan groups) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 327.00 Tm (them under each section heading; otherwise all tables appear under a single view.) Tj ET
 0.35 0.38 0.43 rg
 0.35 0.38 0.43 rg
 BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
@@ -2914,7 +2982,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 50 0 R >>
 endobj
 50 0 obj
-<< /Length 8136 >>
+<< /Length 8726 >>
 stream
 0.11 0.19 0.44 rg
 0.11 0.19 0.44 rg
@@ -3086,11 +3154,20 @@ BT /F1 11 Tf 1 0 0 1 68.00 312.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
 BT /F1 11 Tf 1 0 0 1 84.00 312.00 Tm (In non-production setups a simulator allows full end-to-end testing without live charges.) Tj ET
 0.20 0.27 0.42 rg
-BT /F3 10.5 Tf 1 0 0 1 84.00 295.00 Tm (Security: Card data is handled by your connected, compliant payment provider. Unified POS does) Tj ET
+BT /F3 10.5 Tf 1 0 0 1 84.00 295.00 Tm (For the deeper acquiring workflow - Level 2/3 interchange, stored-card mandates, fee programs,) Tj ET
 0.20 0.27 0.42 rg
-BT /F3 10.5 Tf 1 0 0 1 84.00 281.00 Tm (not store full card numbers.) Tj ET
+BT /F3 10.5 Tf 1 0 0 1 84.00 281.00 Tm (benefit tenders, disputes and pre-dispute alerts, payout scheduling, acquirer routing, onboarding,) Tj ET
+0.20 0.27 0.42 rg
+BT /F3 10.5 Tf 1 0 0 1 84.00 267.00 Tm (terminal fleet and channel-partner residuals - see 37 Payments Operations.) Tj ET
 0.70 0.53 0.14 RG 0 w 70.00 298.00 m 70.00 298.00 l S
-0.70 0.53 0.14 RG 2 w 70 279.00 m 70 295.00 l S
+0.70 0.53 0.14 RG 2 w 70 265.00 m 70 295.00 l S
+0.80 0.82 0.86 RG 0.8 w
+0.20 0.27 0.42 rg
+BT /F3 10.5 Tf 1 0 0 1 84.00 247.00 Tm (Security: Card data is handled by your connected, compliant payment provider. Unified POS does) Tj ET
+0.20 0.27 0.42 rg
+BT /F3 10.5 Tf 1 0 0 1 84.00 233.00 Tm (not store full card numbers.) Tj ET
+0.70 0.53 0.14 RG 0 w 70.00 250.00 m 70.00 250.00 l S
+0.70 0.53 0.14 RG 2 w 70 231.00 m 70 247.00 l S
 0.80 0.82 0.86 RG 0.8 w
 0.35 0.38 0.43 rg
 0.35 0.38 0.43 rg
@@ -4909,7 +4986,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 74 0 R >>
 endobj
 74 0 obj
-<< /Length 8011 >>
+<< /Length 8527 >>
 stream
 0.11 0.19 0.44 rg
 0.11 0.19 0.44 rg
@@ -5074,11 +5151,19 @@ BT /F1 11 Tf 1 0 0 1 84.00 360.00 Tm (Monitor non-functional requirements such a
 0.70 0.53 0.14 rg
 BT /F1 11 Tf 1 0 0 1 68.00 343.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 343.00 Tm (Manage backups and disaster-recovery posture.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 326.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 343.00 Tm (SLO & Error Budget tab: the measured service levels, the error budget remaining on each) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 326.00 Tm (Review the audit log of sensitive actions for security and accountability.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 328.00 Tm (objective, burn-rate alerts while they are firing, outside-in probe evidence, recorded incidents) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 313.00 Tm (and the SLA credits the system proposes. Section 36 explains how to read it.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 296.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 296.00 Tm (Manage backups and disaster-recovery posture.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 279.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 279.00 Tm (Review the audit log of sensitive actions for security and accountability.) Tj ET
 0.35 0.38 0.43 rg
 0.35 0.38 0.43 rg
 BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
@@ -5294,7 +5379,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 78 0 R >>
 endobj
 78 0 obj
-<< /Length 1934 >>
+<< /Length 3202 >>
 stream
 0.11 0.19 0.44 rg
 0.11 0.19 0.44 rg
@@ -5311,23 +5396,43 @@ BT /F1 11 Tf 1 0 0 1 84.00 645.00 Tm (Passwords are hashed; sensitive credential
 0.70 0.53 0.14 rg
 BT /F1 11 Tf 1 0 0 1 68.00 628.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 628.00 Tm (Role-based access control and rate limiting protect against abuse.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 628.00 Tm (Anything secret you type arrives masked, with an eye you can press to check your own) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 611.00 Tm (typing - for sign-in passwords, new passwords, integration keys and webhook signing) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 591.00 Tm (secrets alike. Revealing is always your choice, never the default, and never available) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 571.00 Tm (for a PIN that only authenticates an already-locked register.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 611.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 551.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 611.00 Tm (Each cashier's register drawer is protected by their own individual PIN: a locked) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 594.00 Tm (register accepts no sale, refund or cash movement until its owner unlocks it, and) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 574.00 Tm (repeated wrong guesses temporarily freeze the PIN.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 551.00 Tm (Role-based access control and rate limiting protect against abuse.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 554.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 534.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 554.00 Tm (Sessions use secure cookies; audit logging records sensitive actions.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 534.00 Tm (Adaptive network defense: per-address telemetry and anomaly detection set each address's) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 519.00 Tm (request ceiling while the platform is under load, and refusals carry a Retry-After the app) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 504.00 Tm (honours with backoff. The Fraud page's Network defense tab shows the policy actually in force,) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 489.00 Tm (and section 36 explains the whole layer.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 537.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 472.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 537.00 Tm (You own your data. Export or request deletion at any time from the Compliance Center.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 472.00 Tm (Each cashier's register drawer is protected by their own individual PIN: a locked) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 455.00 Tm (register accepts no sale, refund or cash movement until its owner unlocks it, and) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 435.00 Tm (repeated wrong guesses temporarily freeze the PIN.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 415.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 415.00 Tm (Sessions use secure cookies; audit logging records sensitive actions.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 398.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 398.00 Tm (You own your data. Export or request deletion at any time from the Compliance Center.) Tj ET
 0.35 0.38 0.43 rg
 0.35 0.38 0.43 rg
 BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
@@ -5996,7 +6101,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 96 0 R >>
 endobj
 96 0 obj
-<< /Length 5662 >>
+<< /Length 6263 >>
 stream
 0.70 0.53 0.14 rg
 BT /F1 11 Tf 1 0 0 1 68.00 692.00 Tm (•) Tj ET
@@ -6012,84 +6117,86 @@ BT /F1 11 Tf 1 0 0 1 84.00 660.00 Tm (Custom fields add the columns your trade n
 BT /F1 11 Tf 1 0 0 1 84.00 645.00 Tm (orders, customers or products. Values are typed and validated at the edge, so a number field) Tj ET
 0.08 0.08 0.09 rg
 BT /F1 11 Tf 1 0 0 1 84.00 630.00 Tm (never quietly accepts "yes".) Tj ET
-0.11 0.19 0.44 rg
-BT /F2 13 Tf 1 0 0 1 64.00 607.00 Tm (32.10 Peer benchmarking) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 589.00 Tm (Where: Benchmark.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 613.00 Tm (#### Paid add-ons and entitlements) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 569.00 Tm (Ten metrics - average basket, gross margin, labour cost, shrink, discounting, attachment rate,) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 593.00 Tm (Many ecosystem apps are free; the more capable ones are paid add-ons. A price is only real while) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 554.00 Tm (repeat customers, digital share, inventory turns and daily sales - compared against stores in your) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 578.00 Tm (the add-on is entitled - a subscription, an open trial or a one-time purchase - so an integration stops) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 539.00 Tm (country, trade and size band.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 563.00 Tm (working the moment you stop paying, even though its API token may still exist.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 519.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 543.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 519.00 Tm (A cohort smaller than the k threshold never publishes, not even a median. Outliers are clipped) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 543.00 Tm (Three billing modes. Recurring \(a monthly or yearly subscription, e.g. E-commerce Sync,) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 504.00 Tm (into the 5th-95th percentile range and a calibrated noise figure is added to what is shown.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 528.00 Tm (Loyalty Plus, Workforce, Procurement, Agent Storefront\), one-time \(a single purchase\), and) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 513.00 Tm (usage-based \(metered per unit with a free allowance, e.g. Delivery Dispatch per dispatch,) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 498.00 Tm (Fiscal Bridge per transmission, WhatsApp Receipts per message\). Free apps install with no) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 483.00 Tm (gate at all.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 487.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 466.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 487.00 Tm (The page publishes the privacy ledger with every figure: cohort size, k, noise applied,) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 466.00 Tm (Buying or trialing. From a catalog card, Subscribe \(or Start free trial\) takes you to Stripe-hosted) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 472.00 Tm (participation rate. A suppressed cell is the model working, not a missing feature.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 451.00 Tm (Checkout - your card is collected by Stripe, never by this server, so the store stays in the) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 436.00 Tm (lightest PCI scope. Trial length follows the app, or the ADDON_TRIAL_DAYS default \(14) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 421.00 Tm (days\). Collecting a card up front is optional \(ADDON_TRIAL_REQUIRES_CARD\).) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 455.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 404.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 455.00 Tm (Contributing your own numbers is what makes the comparison exist at all; the participation rate) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 404.00 Tm (Installing is gated. Installing a paid app with no live entitlement returns 402 Payment Required) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 440.00 Tm (is shown alongside every metric.) Tj ET
-0.11 0.19 0.44 rg
-BT /F2 13 Tf 1 0 0 1 64.00 417.00 Tm (32.11 Exchange rates and multi-currency consolidation) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 399.00 Tm (Where: Exchange Rates.) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 379.00 Tm (A group that trades in more than one currency needs one honest number at the end of the month.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 389.00 Tm (and the app prompts you to subscribe first; a free app installs immediately.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 359.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 372.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 359.00 Tm (Store rates per pair and effective date - imported in bulk, or fetched from a configured provider) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 372.00 Tm (Managing. The Apps page lists every entitlement with its status, next renewal date and) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 344.00 Tm (- each tagged with its source and timestamp.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 357.00 Tm (this-period usage. Cancel a recurring add-on keeps it live until the paid period ends \(it stops at) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 342.00 Tm (renewal\); Reactivate reverses a cancel-before-renewal. One-time and usage cancellations) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 327.00 Tm (revoke the token straight away.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 327.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 310.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 327.00 Tm (The built-in converter answers any pair directly, by inverse, or by triangulating through a) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 310.00 Tm (Usage and invoicing. A metered app records billable events; each period the platform sums) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 312.00 Tm (common base, and it always shows which method and which stored rate it used, with a) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 295.00 Tm (them beyond the free allowance, applies the per-unit rate \(optionally clamped to a soft cap\) and) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 297.00 Tm (staleness warning when the rate is older than your tolerance.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 280.00 Tm (charges the stored card, marking events billed so a re-run never double-charges.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 280.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 263.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 280.00 Tm (Franchise consolidation \(32.8\), subscription revenue and any cross-currency report draw on) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 263.00 Tm (Non-payment. A failed renewal moves the entitlement to past due; after) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 265.00 Tm (this single rate table, so the same rate is never quietly different in two places.) Tj ET
-0.11 0.19 0.44 rg
-BT /F2 13 Tf 1 0 0 1 64.00 242.00 Tm (32.12 Subscriptions and recurring billing) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 248.00 Tm (ADDON_GRACE_DAYS \(default 7\) it is cancelled, the installation is disabled and its token) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 224.00 Tm (Where: Subscriptions.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 233.00 Tm (revoked, with a APP_DEAUTHORIZED audit entry. Nothing is deleted - history and audit are) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 204.00 Tm (Recurring revenue runs through exactly the same money path as a one-off sale.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 218.00 Tm (kept.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 184.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 201.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 184.00 Tm (Plans cover daily, weekly, monthly, quarterly and yearly intervals, optional trial days, and) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 201.00 Tm (Honest money flow. Add-on purchases are the platform billing you for its own software) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 169.00 Tm (feature lists; prices are kept in the plan's own currency.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 152.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 186.00 Tm (\(standard SaaS\), collected on the platform's own Stripe account and ledgered separately from) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 152.00 Tm (Each billing cycle runs automatically: invoices open, payment is attempted through your) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 171.00 Tm (customer takings - this is not a payment-facilitation or fund-holding arrangement, and any) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 137.00 Tm (configured provider, and failures walk a dunning ladder \(retry at 1, 3, 7, 14 and 21 days\) before) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 156.00 Tm (publisher revenue-share is settled off-platform. Platform collections are reconciled on a) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 122.00 Tm (the subscription expires - no silent churn.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 105.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 141.00 Tm (dedicated signed webhook endpoint \(/api/webhooks/stripe-platform, 37\). With no Stripe keys) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 105.00 Tm (Cancel immediately or at period end, reinstate later, and prorate when a customer changes) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 126.00 Tm (configured, every purchase degrades to a clearly-labelled simulator so the whole flow can be) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 111.00 Tm (rehearsed without real money.) Tj ET
 0.35 0.38 0.43 rg
 0.35 0.38 0.43 rg
 BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
@@ -6103,100 +6210,100 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 98 0 R >>
 endobj
 98 0 obj
-<< /Length 6030 >>
+<< /Length 5629 >>
 stream
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 692.00 Tm (plan mid-cycle.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 675.00 Tm (•) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 675.00 Tm (The dashboard shows live MRR, status mix, open invoices and twelve months of collected) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 660.00 Tm (revenue; every invoice keeps its attempt history for audit.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 643.00 Tm (•) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 643.00 Tm (A webhook endpoint lets a payment provider push success or failure straight back, so status) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 628.00 Tm (updates are instant rather than waiting for the next cycle tick.) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 13 Tf 1 0 0 1 64.00 605.00 Tm (32.13 Enterprise single sign-on and directory sync) Tj ET
+BT /F2 13 Tf 1 0 0 1 64.00 686.00 Tm (32.10 Peer benchmarking) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 587.00 Tm (Where: Settings, Single Sign-On panel.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 668.00 Tm (Where: Benchmark.) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 648.00 Tm (Ten metrics - average basket, gross margin, labour cost, shrink, discounting, attachment rate,) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 633.00 Tm (repeat customers, digital share, inventory turns and daily sales - compared against stores in your) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 618.00 Tm (country, trade and size band.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 567.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 598.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 567.00 Tm (Two federation protocols: OIDC \(authorization-code, with provider discovery and) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 598.00 Tm (A cohort smaller than the k threshold never publishes, not even a median. Outliers are clipped) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 552.00 Tm (signature-verified ID tokens\) and SAML 2.0. Add as many connections as you have directories,) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 537.00 Tm (each with its own label.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 583.00 Tm (into the 5th-95th percentile range and a calibrated noise figure is added to what is shown.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 520.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 566.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 520.00 Tm (Staff simply type their work email: the domain whitelist decides whether they sign in with a) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 566.00 Tm (The page publishes the privacy ledger with every figure: cohort size, k, noise applied,) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 505.00 Tm (password or are redirected to your identity provider, and their account - with a staff role - is) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 490.00 Tm (provisioned automatically inside your organization on first login. Automatic provisioning can) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 475.00 Tm (never claim or merge an existing owner account.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 551.00 Tm (participation rate. A suppressed cell is the model working, not a missing feature.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 458.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 534.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 458.00 Tm (Client secrets are write-only: stored encrypted, never returned to the browser afterwards.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 441.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 534.00 Tm (Contributing your own numbers is what makes the comparison exist at all; the participation rate) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 441.00 Tm (Directory sync \(SCIM 2.0\) lets your identity provider create, update and deactivate staff) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 426.00 Tm (accounts as roles change, always scoped to your organization. Deactivating is never) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 411.00 Tm (destructive, and the last active owner of an organization cannot be removed by directory sync.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 394.00 Tm (•) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 394.00 Tm (Trust is fail-closed: unsigned SAML assertions, mismatched issuers, wrong audience, expired) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 379.00 Tm (tokens and replayed nonces are all refused.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 519.00 Tm (is shown alongside every metric.) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 13 Tf 1 0 0 1 64.00 356.00 Tm (32.14 Country tax defaults and payment-gateway breadth) Tj ET
+BT /F2 13 Tf 1 0 0 1 64.00 496.00 Tm (32.11 Exchange rates and multi-currency consolidation) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 338.00 Tm (Where: Fiscal \(Default consumption tax panel\), Settings, Integrations.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 478.00 Tm (Where: Exchange Rates.) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 318.00 Tm (So that opening a store in a new country is a selection rather than a research project, the platform) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 303.00 Tm (keeps two world maps of configuration.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 458.00 Tm (A group that trades in more than one currency needs one honest number at the end of the month.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 283.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 438.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 283.00 Tm (Country tax profiles. Beyond how a receipt is sealed \(32.1\), the Fiscal page answers what the) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 438.00 Tm (Store rates per pair and effective date - imported in bulk, or fetched from a configured provider) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 268.00 Tm (default rate is. It carries the standard VAT/GST/sales-tax rate and the common reduced slabs) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 253.00 Tm (for 100+ markets - Nigeria 7.5%, Kenya 16%, South Africa 15%, Germany 19%, Saudi Arabia) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 238.00 Tm (15%, the UAE 5%, India's 5/12/18/28% GST slabs, Japan's 10% with an 8% reduced food rate,) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 223.00 Tm (and so on \(rates reflect the mid-2026 global survey and are sensible defaults, not legal advice\).) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 208.00 Tm (Your selected country is highlighted with a suggested rate you can use to pre-fill the) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 193.00 Tm (organisation tax rate; tax-free and unknown markets return 0 rather than a wrong non-zero) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 178.00 Tm (guess. Actual return filing is delegated to a TAX_COMPLIANCE integration \(Avalara, TaxJar,) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 163.00 Tm (Stripe Tax, Sovos\).) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 423.00 Tm (- each tagged with its source and timestamp.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 146.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 406.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 146.00 Tm (Payment-gateway breadth. The Integrations catalog now lists the major regional processors on) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 406.00 Tm (The built-in converter answers any pair directly, by inverse, or by triangulating through a) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 131.00 Tm (every continent alongside the global names: Interswitch, Yoco, PayFast, DPO and PesaPal) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 391.00 Tm (common base, and it always shows which method and which stored rate it used, with a) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 116.00 Tm (\(Africa\); Cashfree, Paytm, PhonePe, SafePay and SSLCommerz \(South Asia\); Xendit, 2C2P,) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 376.00 Tm (staleness warning when the rate is older than your tolerance.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 359.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 101.00 Tm (iPay88 and VNPay \(Southeast Asia\); Telr, PayTabs, Moyasar, HyperPay, Amazon Payment) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 359.00 Tm (Franchise consolidation \(32.8\), subscription revenue and any cross-currency report draw on) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 344.00 Tm (this single rate table, so the same rate is never quietly different in two places.) Tj ET
+0.11 0.19 0.44 rg
+BT /F2 13 Tf 1 0 0 1 64.00 321.00 Tm (32.12 Subscriptions and recurring billing) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 303.00 Tm (Where: Subscriptions.) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 283.00 Tm (Recurring revenue runs through exactly the same money path as a one-off sale.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 263.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 263.00 Tm (Plans cover daily, weekly, monthly, quarterly and yearly intervals, optional trial days, and) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 248.00 Tm (feature lists; prices are kept in the plan's own currency.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 231.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 231.00 Tm (Each billing cycle runs automatically: invoices open, payment is attempted through your) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 216.00 Tm (configured provider, and failures walk a dunning ladder \(retry at 1, 3, 7, 14 and 21 days\) before) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 201.00 Tm (the subscription expires - no silent churn.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 184.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 184.00 Tm (Cancel immediately or at period end, reinstate later, and prorate when a customer changes) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 169.00 Tm (plan mid-cycle.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 152.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 152.00 Tm (The dashboard shows live MRR, status mix, open invoices and twelve months of collected) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 137.00 Tm (revenue; every invoice keeps its attempt history for audit.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 120.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 120.00 Tm (A webhook endpoint lets a payment provider push success or failure straight back, so status) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 105.00 Tm (updates are instant rather than waiting for the next cycle tick.) Tj ET
 0.35 0.38 0.43 rg
 0.35 0.38 0.43 rg
 BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
@@ -6210,88 +6317,98 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 100 0 R >>
 endobj
 100 0 obj
-<< /Length 5610 >>
+<< /Length 6058 >>
 stream
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 692.00 Tm (Services, Tap and iyzico \(MENA and Trkiye\); Toss Payments, KG Inicis, Multi Payment,) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 677.00 Tm (UnionPay \(East Asia\); Mollie, Worldline, Nuvei, SumUp, Adyen, and more. Each is a) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 662.00 Tm (bring-your-own-credentials connection - the platform stores the API keys and webhook secrets) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 647.00 Tm (encrypted and never fabricates a partner endpoint.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 630.00 Tm (•) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 630.00 Tm (Suggested rate, applied automatically. When a new business is created, its tax rate is pre-filled) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 615.00 Tm (from this table using the sign-up country, so the very first receipt is already taxed correctly;) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 600.00 Tm (tax-free and unknown markets seed 0 rather than a wrong non-zero guess. You can always) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 585.00 Tm (override it in Settings.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 568.00 Tm (•) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 568.00 Tm (Country compliance profiles. The Fiscal page also carries a per-country compliance card: the) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 553.00 Tm (privacy/data-protection law that governs customer data \(GDPR, NDPA, LGPD, PIPL, DPDP) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 538.00 Tm (and so on\), whether records must stay inside the border \(data residency\), the local name for) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 523.00 Tm (your tax identifier, the mandated e-invoice message standard, and the default legal lines a) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 508.00 Tm (receipt is expected to print. These lines seed your receipt footer automatically \(Settings can still) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 493.00 Tm (override it\). This is routing and guidance to configure a market correctly, not legal advice -) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 478.00 Tm (nothing here auto-submits to a regulator.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 461.00 Tm (•) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 461.00 Tm (Language breadth. The interface ships in seventeen languages \( Choosing your language) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 446.00 Tm (and region\), all fully translated and including three right-to-left scripts, so the register speaks) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 431.00 Tm (the customer's language in most of the world's major markets. A continuous-integration check) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 416.00 Tm (enforces that no locale silently drops back to English.) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 13 Tf 1 0 0 1 64.00 393.00 Tm (32.15 Regional payment gateways) Tj ET
+BT /F2 13 Tf 1 0 0 1 64.00 686.00 Tm (32.13 Enterprise single sign-on and directory sync) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 375.00 Tm (Where: Fiscal \(Regional payment gateways card\), Integrations.) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 355.00 Tm (Most of the world does not pay by card. Alongside the card PSP layer \(Stripe and an offline) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 340.00 Tm (simulator\), the platform ships first-class charge adapters for the three gateways that dominate their) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 325.00 Tm (regions, each driven by its own documented public REST API and the merchant's own credentials:) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 668.00 Tm (Where: Settings, Single Sign-On panel.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 305.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 648.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 305.00 Tm (Paystack \(Nigeria, Ghana, South Africa, Kenya, Egypt\) - hosted checkout returning an) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 648.00 Tm (Two federation protocols: OIDC \(authorization-code, with provider discovery and) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 290.00 Tm (authorization URL; webhooks authenticated by an HMAC-SHA512 x-paystack-signature.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 633.00 Tm (signature-verified ID tokens\) and SAML 2.0. Add as many connections as you have directories,) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 618.00 Tm (each with its own label.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 273.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 601.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 273.00 Tm (Flutterwave \(across Africa\) - hosted checkout; webhooks authenticated by a shared verif-hash.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 601.00 Tm (Staff simply type their work email: the domain whitelist decides whether they sign in with a) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 586.00 Tm (password or are redirected to your identity provider, and their account - with a staff role - is) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 571.00 Tm (provisioned automatically inside your organization on first login. Automatic provisioning can) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 556.00 Tm (never claim or merge an existing owner account.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 256.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 539.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 256.00 Tm (M-Pesa via the Safaricom Daraja API \(Kenya, Tanzania\) - an STK-Push PIN prompt to the) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 539.00 Tm (Client secrets are write-only: stored encrypted, never returned to the browser afterwards.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 522.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 241.00 Tm (customer's handset; callbacks are unsigned, so settlement is confirmed by a status query) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 522.00 Tm (Directory sync \(SCIM 2.0\) lets your identity provider create, update and deactivate staff) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 226.00 Tm (before it is trusted.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 507.00 Tm (accounts as roles change, always scoped to your organization. Deactivating is never) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 209.00 Tm (A connection stores its keys encrypted at rest \(never returned to the browser\). With no credentials) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 492.00 Tm (destructive, and the last active owner of an organization cannot be removed by directory sync.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 475.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 194.00 Tm (configured, every charge runs in a clearly-labelled simulation so the full flow - initiate, redirect or) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 475.00 Tm (Trust is fail-closed: unsigned SAML assertions, mismatched issuers, wrong audience, expired) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 179.00 Tm (PIN prompt, webhook, reconcile - can be rehearsed offline before a live account exists. Nothing) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 460.00 Tm (tokens and replayed nonces are all refused.) Tj ET
+0.11 0.19 0.44 rg
+BT /F2 13 Tf 1 0 0 1 64.00 437.00 Tm (32.14 Country tax defaults and payment-gateway breadth) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 164.00 Tm (here invents a partner's endpoint or pretends a demo is real money.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 419.00 Tm (Where: Fiscal \(Default consumption tax panel\), Settings, Integrations.) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 399.00 Tm (So that opening a store in a new country is a selection rather than a research project, the platform) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 384.00 Tm (keeps two world maps of configuration.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 364.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 364.00 Tm (Country tax profiles. Beyond how a receipt is sealed \(32.1\), the Fiscal page answers what the) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 349.00 Tm (default rate is. It carries the standard VAT/GST/sales-tax rate and the common reduced slabs) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 334.00 Tm (for 100+ markets - Nigeria 7.5%, Kenya 16%, South Africa 15%, Germany 19%, Saudi Arabia) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 319.00 Tm (15%, the UAE 5%, India's 5/12/18/28% GST slabs, Japan's 10% with an 8% reduced food rate,) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 304.00 Tm (and so on \(rates reflect the mid-2026 global survey and are sensible defaults, not legal advice\).) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 289.00 Tm (Your selected country is highlighted with a suggested rate you can use to pre-fill the) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 274.00 Tm (organisation tax rate; tax-free and unknown markets return 0 rather than a wrong non-zero) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 259.00 Tm (guess. Actual return filing is delegated to a TAX_COMPLIANCE integration \(Avalara, TaxJar,) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 244.00 Tm (Stripe Tax, Sovos\).) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 227.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 227.00 Tm (Payment-gateway breadth. The Integrations catalog now lists the major regional processors on) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 212.00 Tm (every continent alongside the global names: Interswitch, Yoco, PayFast, DPO and PesaPal) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 197.00 Tm (\(Africa\); Cashfree, Paytm, PhonePe, SafePay and SSLCommerz \(South Asia\); Xendit, 2C2P,) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 182.00 Tm (iPay88 and VNPay \(Southeast Asia\); Telr, PayTabs, Moyasar, HyperPay, Amazon Payment) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 167.00 Tm (Services, Tap and iyzico \(MENA and Trkiye\); Toss Payments, KG Inicis, Multi Payment,) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 152.00 Tm (UnionPay \(East Asia\); Mollie, Worldline, Nuvei, SumUp, Adyen, and more. Each is a) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 137.00 Tm (bring-your-own-credentials connection - the platform stores the API keys and webhook secrets) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 122.00 Tm (encrypted and never fabricates a partner endpoint.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 105.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 105.00 Tm (Suggested rate, applied automatically. When a new business is created, its tax rate is pre-filled) Tj ET
 0.35 0.38 0.43 rg
 0.35 0.38 0.43 rg
 BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
@@ -6305,6 +6422,89 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 102 0 R >>
 endobj
 102 0 obj
+<< /Length 4817 >>
+stream
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 692.00 Tm (from this table using the sign-up country, so the very first receipt is already taxed correctly;) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 677.00 Tm (tax-free and unknown markets seed 0 rather than a wrong non-zero guess. You can always) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 662.00 Tm (override it in Settings.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 645.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 645.00 Tm (Country compliance profiles. The Fiscal page also carries a per-country compliance card: the) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 630.00 Tm (privacy/data-protection law that governs customer data \(GDPR, NDPA, LGPD, PIPL, DPDP) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 615.00 Tm (and so on\), whether records must stay inside the border \(data residency\), the local name for) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 600.00 Tm (your tax identifier, the mandated e-invoice message standard, and the default legal lines a) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 585.00 Tm (receipt is expected to print. These lines seed your receipt footer automatically \(Settings can still) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 570.00 Tm (override it\). This is routing and guidance to configure a market correctly, not legal advice -) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 555.00 Tm (nothing here auto-submits to a regulator.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 538.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 538.00 Tm (Language breadth. The interface ships in seventeen languages \( Choosing your language) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 523.00 Tm (and region\), all fully translated and including three right-to-left scripts, so the register speaks) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 508.00 Tm (the customer's language in most of the world's major markets. A continuous-integration check) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 493.00 Tm (enforces that no locale silently drops back to English.) Tj ET
+0.11 0.19 0.44 rg
+BT /F2 13 Tf 1 0 0 1 64.00 470.00 Tm (32.15 Regional payment gateways) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 452.00 Tm (Where: Fiscal \(Regional payment gateways card\), Integrations.) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 432.00 Tm (Most of the world does not pay by card. Alongside the card PSP layer \(Stripe and an offline) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 417.00 Tm (simulator\), the platform ships first-class charge adapters for the three gateways that dominate their) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 402.00 Tm (regions, each driven by its own documented public REST API and the merchant's own credentials:) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 382.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 382.00 Tm (Paystack \(Nigeria, Ghana, South Africa, Kenya, Egypt\) - hosted checkout returning an) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 367.00 Tm (authorization URL; webhooks authenticated by an HMAC-SHA512 x-paystack-signature.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 350.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 350.00 Tm (Flutterwave \(across Africa\) - hosted checkout; webhooks authenticated by a shared verif-hash.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 333.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 333.00 Tm (M-Pesa via the Safaricom Daraja API \(Kenya, Tanzania\) - an STK-Push PIN prompt to the) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 318.00 Tm (customer's handset; callbacks are unsigned, so settlement is confirmed by a status query) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 303.00 Tm (before it is trusted.) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 286.00 Tm (A connection stores its keys encrypted at rest \(never returned to the browser\). With no credentials) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 271.00 Tm (configured, every charge runs in a clearly-labelled simulation so the full flow - initiate, redirect or) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 256.00 Tm (PIN prompt, webhook, reconcile - can be rehearsed offline before a live account exists. Nothing) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 241.00 Tm (here invents a partner's endpoint or pretends a demo is real money.) Tj ET
+0.35 0.38 0.43 rg
+0.35 0.38 0.43 rg
+BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
+0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
+0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
+0.35 0.38 0.43 rg
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 48) Tj ET
+endstream
+endobj
+103 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 104 0 R >>
+endobj
+104 0 obj
 << /Length 5871 >>
 stream
 0.11 0.19 0.44 rg
@@ -6407,13 +6607,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 48) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 49) Tj ET
 endstream
 endobj
-103 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 104 0 R >>
+105 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 106 0 R >>
 endobj
-104 0 obj
+106 0 obj
 << /Length 4364 >>
 stream
 0.11 0.19 0.44 rg
@@ -6488,13 +6688,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 49) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 50) Tj ET
 endstream
 endobj
-105 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 106 0 R >>
+107 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 108 0 R >>
 endobj
-106 0 obj
+108 0 obj
 << /Length 5217 >>
 stream
 0.11 0.19 0.44 rg
@@ -6587,13 +6787,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 50) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 51) Tj ET
 endstream
 endobj
-107 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 108 0 R >>
+109 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 110 0 R >>
 endobj
-108 0 obj
+110 0 obj
 << /Length 5480 >>
 stream
 0.70 0.53 0.14 rg
@@ -6692,13 +6892,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 51) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 52) Tj ET
 endstream
 endobj
-109 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 110 0 R >>
+111 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 112 0 R >>
 endobj
-110 0 obj
+112 0 obj
 << /Length 5471 >>
 stream
 0.08 0.08 0.09 rg
@@ -6799,13 +6999,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 52) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 53) Tj ET
 endstream
 endobj
-111 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 112 0 R >>
+113 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 114 0 R >>
 endobj
-112 0 obj
+114 0 obj
 << /Length 3821 >>
 stream
 0.08 0.08 0.09 rg
@@ -6872,13 +7072,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 53) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 54) Tj ET
 endstream
 endobj
-113 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 114 0 R >>
+115 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 116 0 R >>
 endobj
-114 0 obj
+116 0 obj
 << /Length 5902 >>
 stream
 0.11 0.19 0.44 rg
@@ -6981,13 +7181,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 54) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 55) Tj ET
 endstream
 endobj
-115 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 116 0 R >>
+117 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 118 0 R >>
 endobj
-116 0 obj
+118 0 obj
 << /Length 5385 >>
 stream
 0.08 0.08 0.09 rg
@@ -7080,13 +7280,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 55) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 56) Tj ET
 endstream
 endobj
-117 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 118 0 R >>
+119 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 120 0 R >>
 endobj
-118 0 obj
+120 0 obj
 << /Length 5054 >>
 stream
 0.11 0.19 0.44 rg
@@ -7171,18 +7371,588 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 56) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 57) Tj ET
 endstream
 endobj
-119 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 120 0 R >>
+121 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 122 0 R >>
 endobj
-120 0 obj
+122 0 obj
+<< /Length 4738 >>
+stream
+0.11 0.19 0.44 rg
+0.11 0.19 0.44 rg
+BT /F2 18 Tf 1 0 0 1 64.00 692.00 Tm (36. Service Levels, Error Budgets and Network Defense) Tj ET
+0.70 0.53 0.14 RG 1.4 w 64.00 684.00 m 548.00 684.00 l S
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 662.00 Tm (Everything in this section is measured rather than asserted. The uptime a merchant is) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 642.00 Tm (billed against, the credit the platform owes, and the ceiling a hostile address meets all) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 622.00 Tm (come from the same ledger, which the server keeps by itself.) Tj ET
+0.11 0.19 0.44 rg
+BT /F2 13 Tf 1 0 0 1 64.00 596.00 Tm (36.1 What the platform promises) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 578.00 Tm (The Service Level Agreement \(/legal/sla, linked from the footer and the Compliance) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 558.00 Tm (Center\) publishes four objectives over a rolling 30-day window:) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 538.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 538.00 Tm (Availability - 99.9%: the share of eligible requests that were not answered by a) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 521.00 Tm (server-side failure.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 501.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 501.00 Tm (Latency - 99%: the share of requests answered inside the p95 budget, 400 ms by) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 484.00 Tm (default.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 464.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 464.00 Tm (Payment success - 99.5%: the share of payment attempts that reached a terminal answer) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 447.00 Tm (rather than being lost. A card its issuer refuses is such an answer, so declines count) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 427.00 Tm (here as successes; that is why this is a separate objective rather than part of) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 407.00 Tm (availability, and why a bad-card day costs revenue without costing error budget. What does) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 387.00 Tm (count against it is an attempt nobody answered at all: a gateway that timed out,) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 367.00 Tm (credentials that were rejected, an integration that errored. Declines are still reported) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 347.00 Tm (apart from failures, in the payment outcomes exposed by /api/metrics, so a real problem) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 327.00 Tm (hiding behind a falling number - expired credentials, a provider incident, a payment method) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 307.00 Tm (mis-configured for the country - is never confused with customers simply having poor cards.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 287.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 287.00 Tm (Outside-in availability - 99.9%: independent probes reaching the service from outside) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 270.00 Tm (our own network \(section 36.5\).) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 250.00 Tm (The exact arithmetic - including what makes a request "bad" - is in the agreement, and the) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 230.00 Tm (console shows the same numbers. These are not marketing figures the code cannot reproduce:) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 210.00 Tm (a test compares every number in the SLA and MSA text against the server's own defaults and) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 190.00 Tm (fails the build if one drifts.) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 170.00 Tm (What is deliberately not counted. Traffic that exists only to check on the system) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 150.00 Tm (\(/api/health, /api/ready, /api/metrics and their /api/v1 twins\) and requests the) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 130.00 Tm (platform refused with 429 while protecting everyone else. Each response is classified once,) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 110.00 Tm (at the moment it finishes, so a monitor polling every second cannot inflate availability and) Tj ET
+0.35 0.38 0.43 rg
+0.35 0.38 0.43 rg
+BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
+0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
+0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
+0.35 0.38 0.43 rg
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 58) Tj ET
+endstream
+endobj
+123 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 124 0 R >>
+endobj
+124 0 obj
+<< /Length 4692 >>
+stream
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 692.00 Tm (a throttled attacker cannot depress it. A minute with no eligible traffic counts as healthy) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 672.00 Tm (rather than as a breach - the platform is not penalised for a quiet night.) Tj ET
+0.11 0.19 0.44 rg
+BT /F2 13 Tf 1 0 0 1 64.00 646.00 Tm (36.2 Reading the SLO & Error Budget tab \(System page\)) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 628.00 Tm (Platform operators only; a merchant session gets a short explanation instead, because) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 608.00 Tm (service levels describe the platform as a whole rather than one store.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 588.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 588.00 Tm (Window switch \(7-day / 30-day\) and a "Rolled up ..." stamp. Samples are written every) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 571.00 Tm (minute and rolled up hourly, so a freshly deployed platform legitimately shows nothing for) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 551.00 Tm (the first hour.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 531.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 531.00 Tm (One card per objective - the measured percentage, the objective, how many events were) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 514.00 Tm (counted and how many were bad, the error budget left as a bar \(green, amber below a) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 494.00 Tm (quarter, red at zero\), and the burn rate over the last hour and the last six hours.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 474.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 474.00 Tm (Burn-rate alerts appear in an amber banner while they are firing: 14.4 over an hour) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 457.00 Tm (is a page, 6 over six hours is a ticket. Both thresholds and the objectives themselves) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 437.00 Tm (are configuration, so the promise can be tightened or relaxed without a code change - and) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 417.00 Tm (the legal text has to be reissued when it is.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 397.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 397.00 Tm (Live request path - requests in flight, event-loop lag and the measurement classes,) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 380.00 Tm (so the ratio can be traced back to what produced it.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 360.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 360.00 Tm (Outside-in monitoring - the latest independent probes, their latency, and which checks) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 343.00 Tm (failed when one did not pass.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 323.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 323.00 Tm (Incidents - record severity, summary, cause and the window it ran. Its duration is) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 306.00 Tm (folded into the availability figure the credit ladder is read from, unless the operator) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 286.00 Tm (explicitly marks the incident as not Service downtime \(a provider-side failure, which the) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 266.00 Tm (agreement excludes\). An incident that says nothing is counted: silence is never the cheap) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 246.00 Tm (option.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 226.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 226.00 Tm (SLA service credits - what the ladder says is owed and where each one stands) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 209.00 Tm (\(proposed  approved  applied\).) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 189.00 Tm (An error budget is not permission to be down. It is the shared measure that decides whether) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 169.00 Tm (a bad hour is noise or a breach; once it is spent, the correct response is to stop risky) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 149.00 Tm (deploys until the window rolls forward, not to argue about the arithmetic.) Tj ET
+0.35 0.38 0.43 rg
+0.35 0.38 0.43 rg
+BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
+0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
+0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
+0.35 0.38 0.43 rg
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 59) Tj ET
+endstream
+endobj
+125 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 126 0 R >>
+endobj
+126 0 obj
+<< /Length 4940 >>
+stream
+0.11 0.19 0.44 rg
+BT /F2 13 Tf 1 0 0 1 64.00 686.00 Tm (36.3 Network defense \(Fraud page  Network defense\)) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 668.00 Tm (Rate limiting used to be one fixed number per minute. It is now a decision per address:) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 648.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 648.00 Tm (Live policy shows what is actually in force - whether the adaptive ceiling is on,) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 631.00 Tm (whether automatic blocking is enabled, the scores that escalate an address) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 611.00 Tm (\(suspect  throttle  block\), the score half-life, how long a block is held, each) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 591.00 Tm (detector's threshold, and the per-level ceiling multipliers.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 571.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 571.00 Tm (Highest-signal addresses ranks the addresses in the current window by requests,) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 554.00 Tm (failures, distinct accounts touched, probe scanning, and how close they are running to) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 534.00 Tm (their own ceiling.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 514.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 514.00 Tm (Anomaly alerts come from seven detectors: password brute force, credential spread) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 497.00 Tm (across accounts, many addresses on one account, scanner probing, traffic bursts measured) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 477.00 Tm (against a learned baseline, a new jurisdiction combined with failures, and ceiling) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 457.00 Tm (stress. Each is resolvable, and resolution is recorded.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 437.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 437.00 Tm (Verdicts list every address with a standing decision. An operator can pin a throttle) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 420.00 Tm (or a block with a note and a duration, or lift one. Pinning takes effect on the next) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 400.00 Tm (refresh, so the console re-reads the real verdicts rather than a cache.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 380.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 380.00 Tm (Blocklist export - Copy or .txt. That list is what the edge synchroniser publishes) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 363.00 Tm (to the WAF/CDN, so a hostile address is refused before it ever reaches the application.) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 343.00 Tm (Automatic blocking is off by default: the platform reduces an address's ceiling until a) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 323.00 Tm (human pins a verdict or the address repeatedly offends with the feature switched on. That) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 303.00 Tm (choice is deliberate - blocking a real merchant who happens to share an office's egress) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 283.00 Tm (address is exactly the failure the availability objective measures.) Tj ET
+0.11 0.19 0.44 rg
+BT /F2 13 Tf 1 0 0 1 64.00 257.00 Tm (36.4 When the app says "Rate limited") Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 239.00 Tm (A throttled response carries Retry-After, and the app obeys it: it waits the interval the) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 219.00 Tm (server asked for, replays a safe request up to twice, and keeps one cooldown per area of the) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 199.00 Tm (API so a throttled report export never freezes the register. You see) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 179.00 Tm ("Rate limited \(server asked\) - retrying in Ns" instead of a wall of failures, and normal) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 159.00 Tm (service resumes on the first success. A sale that cannot be sent is kept locally and) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 139.00 Tm (replayed rather than lost \(section 18\).) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 119.00 Tm (If a legitimate client of yours keeps getting throttled - a bulk importer, or kiosks behind) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 99.00 Tm (one address - the answer is the allow-list or a per-customer exception, not turning the) Tj ET
+0.35 0.38 0.43 rg
+0.35 0.38 0.43 rg
+BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
+0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
+0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
+0.35 0.38 0.43 rg
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 60) Tj ET
+endstream
+endobj
+127 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 128 0 R >>
+endobj
+128 0 obj
+<< /Length 2055 >>
+stream
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 692.00 Tm (defense off. Those knobs live in the deployment's environment \(IP_ALLOWLIST_CIDRS,) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 672.00 Tm (RATE_LIMIT_MAX_PER_MIN, ADAPTIVE_RATE_ENABLED\), each documented in .env.example;) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 657.00 Tm (an) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 637.00 Tm (empty value means "use the default", never "zero".) Tj ET
+0.11 0.19 0.44 rg
+BT /F2 13 Tf 1 0 0 1 64.00 611.00 Tm (36.5 Evidence from outside the platform) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 593.00 Tm (A service that looks healthy on its own machine and cannot be reached from the internet is) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 573.00 Tm (down. So a probe runs from outside the platform's network on a schedule and checks DNS, the) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 553.00 Tm (TLS certificate's remaining validity, the API probes, the browser's first request, a deep) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 533.00 Tm (link, that unknown API routes still answer JSON, compression and the security headers - then) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 513.00 Tm (reports the result into the probe ledger that feeds the outside-in objective. The ingest) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 493.00 Tm (endpoint accepts nothing until a shared token is configured, so nobody can manufacture) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 473.00 Tm (uptime, and the checks that matter gate the run's verdict: a probe that could not reach the) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 453.00 Tm (API reports a failure rather than a quiet success.) Tj ET
+0.35 0.38 0.43 rg
+0.35 0.38 0.43 rg
+BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
+0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
+0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
+0.35 0.38 0.43 rg
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 61) Tj ET
+endstream
+endobj
+129 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 130 0 R >>
+endobj
+130 0 obj
+<< /Length 5157 >>
+stream
+0.11 0.19 0.44 rg
+0.11 0.19 0.44 rg
+BT /F2 18 Tf 1 0 0 1 64.00 692.00 Tm (37. Payments Operations \(Card Acquiring Depth\)) Tj ET
+0.70 0.53 0.14 RG 1.4 w 64.00 684.00 m 548.00 684.00 l S
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 662.00 Tm (Section 14 covers taking a payment. Once you process real volume, the work moves) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 642.00 Tm (around the payment: qualifying for the cheapest interchange a business card) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 622.00 Tm (allows, answering a dispute before it becomes a chargeback, deciding when and) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 602.00 Tm (where your money is paid out, and - if you have the relationship - routing to) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 582.00 Tm (more than one acquirer. These eleven screens live under the Payments group in) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 562.00 Tm (navigation and are written for a manager or owner, not a cashier. Where a screen) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 542.00 Tm (only works with a live provider configured, it says so; without credentials every) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 522.00 Tm (one still runs against the built-in simulator so you can learn the workflow.) Tj ET
+0.20 0.27 0.42 rg
+BT /F3 10.5 Tf 1 0 0 1 84.00 502.00 Tm (What this is not: Unified POS is not a payment facilitator and does not hold) Tj ET
+0.70 0.53 0.14 RG 0 w 70.00 505.00 m 70.00 505.00 l S
+0.70 0.53 0.14 RG 2 w 70 500.00 m 70 502.00 l S
+0.80 0.82 0.86 RG 0.8 w
+0.20 0.27 0.42 rg
+BT /F3 10.5 Tf 1 0 0 1 84.00 482.00 Tm (funds. It routes to your own Stripe or Adyen \(or a supported terminal\) and) Tj ET
+0.70 0.53 0.14 RG 0 w 70.00 485.00 m 70.00 485.00 l S
+0.70 0.53 0.14 RG 2 w 70 480.00 m 70 482.00 l S
+0.80 0.82 0.86 RG 0.8 w
+0.20 0.27 0.42 rg
+BT /F3 10.5 Tf 1 0 0 1 84.00 462.00 Tm (records what that provider tells it. It will never invent an approval code, a) Tj ET
+0.70 0.53 0.14 RG 0 w 70.00 465.00 m 70.00 465.00 l S
+0.70 0.53 0.14 RG 2 w 70 460.00 m 70 462.00 l S
+0.80 0.82 0.86 RG 0.8 w
+0.20 0.27 0.42 rg
+BT /F3 10.5 Tf 1 0 0 1 84.00 442.00 Tm (cryptogram, or an interchange discount a card brand does not actually offer.) Tj ET
+0.70 0.53 0.14 RG 0 w 70.00 445.00 m 70.00 445.00 l S
+0.70 0.53 0.14 RG 2 w 70 440.00 m 70 442.00 l S
+0.80 0.82 0.86 RG 0.8 w
+0.11 0.19 0.44 rg
+BT /F2 13 Tf 1 0 0 1 64.00 416.00 Tm (37.1 Processing & Level 2/3 interchange \(Processing page\)) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 398.00 Tm (Business-to-business cards \(Visa Business, Mastercard World, corporate purchasing) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 378.00 Tm (cards\) are billed higher than consumer cards precisely because the acquirer cannot) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 358.00 Tm (tell an office-supply run from a personal splurge. Sending the tax, invoice,) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 338.00 Tm (customer and line-item detail - Level 2, and Level 3 when the itemised) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 318.00 Tm (lines go too - moves the transaction into a lower interchange band.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 298.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 298.00 Tm (Plans & estimates show your modelled cost per transaction by card type and) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 281.00 Tm (ticket size, and let you compare processing plans.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 261.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 261.00 Tm (Level 2/3 data savings panel: enter an amount, card brand, card type and how) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 244.00 Tm (much commercial detail you can actually capture, then choose Assess. The) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 224.00 Tm (screen reports the best level the data supports, the modelled saving in basis) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 204.00 Tm (points and currency, exactly which fields are still missing, and whether the) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 184.00 Tm (upload is worth collecting at all \(it will honestly tell you an Amex or debit) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 164.00 Tm (card earns nothing here\).) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 144.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 144.00 Tm (On a real charge the same assessment drives the wire: Adyen receives the) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 127.00 Tm (line items and tax/invoice fields natively, but **only when the payload fully) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 107.00 Tm (qualifies; Stripe** has no line-item field, so the summary is kept in the) Tj ET
+0.35 0.38 0.43 rg
+0.35 0.38 0.43 rg
+BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
+0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
+0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
+0.35 0.38 0.43 rg
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 62) Tj ET
+endstream
+endobj
+131 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 132 0 R >>
+endobj
+132 0 obj
+<< /Length 4241 >>
+stream
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 692.00 Tm (transaction metadata for your acquirer's B2B programme and the dispute record.) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 672.00 Tm (A half-filled Level-2 submission is never sent, because it bills at the) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 652.00 Tm (Level-1 rate anyway and only burns the attempt.) Tj ET
+0.11 0.19 0.44 rg
+BT /F2 13 Tf 1 0 0 1 64.00 626.00 Tm (37.2 Stored cards and mandates \(Card Vault page\)) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 608.00 Tm (Cards on file are tokenised by your provider - the raw number never touches this) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 588.00 Tm (server \(SAQ-A scope\). This screen lists the stored methods and the mandates) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 568.00 Tm (behind them. A customer-initiated transaction \(CIT\) that raises consent for later) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 548.00 Tm (merchant-initiated charges \(MIT\) is where the recurring relationship is legally) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 528.00 Tm (established; on Adyen in the EEA/UK for a euro card, the first such charge is) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 508.00 Tm (forced through 3-D Secure, and you will see the mandate carry that proof.) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 488.00 Tm (Revoking a card detaches the token so a cancelled consent truly stops working.) Tj ET
+0.11 0.19 0.44 rg
+BT /F2 13 Tf 1 0 0 1 64.00 462.00 Tm (37.3 Fee programs \(Fee Programs page\)) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 444.00 Tm (Configure surcharging, cash discounting and dual pricing where your region and) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 424.00 Tm (card rules allow it. Each program declares how the fee is disclosed and applied so) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 404.00 Tm (the receipt and the settlement stay consistent. Surcharging is regulated in some) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 384.00 Tm (markets - the program records your chosen posture rather than assuming it is) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 364.00 Tm (lawful everywhere.) Tj ET
+0.11 0.19 0.44 rg
+BT /F2 13 Tf 1 0 0 1 64.00 338.00 Tm (37.4 Tender rules \(Tenders page\)) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 320.00 Tm (Benefit and restricted tenders - SNAP, WIC, FSA/HSA - plus cash back and cheque) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 300.00 Tm (acceptance. A benefit transaction can be split across eligible and ineligible) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 280.00 Tm (items, and the rules decide what may be paid how \(for example, SNAP cash) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 260.00 Tm (conversion is checked before the general tender allow-list, and an unknown) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 240.00 Tm (account age on a cheque is not silently treated as brand-new\). Eligibility that) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 220.00 Tm (is genuinely unavailable reads as unavailable, not as a zero that lets anything) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 200.00 Tm (through.) Tj ET
+0.11 0.19 0.44 rg
+BT /F2 13 Tf 1 0 0 1 64.00 174.00 Tm (37.5 Disputes & representment \(Disputes page\)) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 156.00 Tm (When a cardholder disputes a charge, this is the case file: triage the reason) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 136.00 Tm (codes, assemble the evidence packet \(receipt, mandate, delivery proof, the Level) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 116.00 Tm (2/3 detail where it helps\), submit a representment and track the outcome. A) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 96.00 Tm (dispute you answer well is money you keep; the page is built so the packet you) Tj ET
+0.35 0.38 0.43 rg
+0.35 0.38 0.43 rg
+BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
+0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
+0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
+0.35 0.38 0.43 rg
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 63) Tj ET
+endstream
+endobj
+133 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 134 0 R >>
+endobj
+134 0 obj
+<< /Length 3946 >>
+stream
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 692.00 Tm (send to the acquirer matches what the transaction actually was.) Tj ET
+0.11 0.19 0.44 rg
+BT /F2 13 Tf 1 0 0 1 64.00 666.00 Tm (37.6 Pre-dispute alerts \(Pre-Dispute page\)) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 648.00 Tm (Ethoca- and RDR-style alerts arrive before a chargeback and give you the) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 628.00 Tm (chance to refund voluntarily and avoid the dispute fee and the ratio hit. Alerts) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 608.00 Tm (are matched to the original payment \(an Account Reference Number is trusted first,) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 588.00 Tm (then a scored heuristic\) and can auto-refund within your rules. **Get webhook) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 568.00 Tm (secret** mints a signing secret unique to your store, shown once, that your alert) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 548.00 Tm (provider uses so a callback can be verified as genuinely yours rather than) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 528.00 Tm (accepted on trust.) Tj ET
+0.11 0.19 0.44 rg
+BT /F2 13 Tf 1 0 0 1 64.00 502.00 Tm (37.7 Payout operations \(Payout Ops page\)) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 484.00 Tm (Control when and how the money that has settled reaches your bank: payout) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 464.00 Tm (schedules with a holiday roll, named destinations, a rolling reserve released) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 444.00 Tm (oldest-held-first, and retry handling for a failed payout. A reserve that has not) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 424.00 Tm (yet been earned is shown as held, not as spendable.) Tj ET
+0.11 0.19 0.44 rg
+BT /F2 13 Tf 1 0 0 1 64.00 398.00 Tm (37.8 Acquirer routing & failover \(Acquirers page\)) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 380.00 Tm (If you process with more than one acquirer, this is the catalogue, the routing) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 360.00 Tm (table and the health board. When a route fails it enters a cooldown it cannot) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 340.00 Tm (instantly re-enter, so a tripped acquirer is genuinely given time to recover) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 320.00 Tm (instead of being hammered on the very next sale.) Tj ET
+0.11 0.19 0.44 rg
+BT /F2 13 Tf 1 0 0 1 64.00 294.00 Tm (37.9 Merchant onboarding \(Onboarding page\)) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 276.00 Tm (Know-your-business intake: entity and MCC selection, ownership and control-person) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 256.00 Tm (capture, and an underwriting decision with the factors that produced it. The) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 236.00 Tm (risk-tier floor is applied only where the MCC genuinely warrants it, and a re-check) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 216.00 Tm (is scheduled from the screening date, not from an assumption.) Tj ET
+0.11 0.19 0.44 rg
+BT /F2 13 Tf 1 0 0 1 64.00 190.00 Tm (37.10 Terminal fleet \(Terminal Fleet page\)) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 172.00 Tm (Your physical readers, tracked: SKU catalogue, intake of new units, heartbeat) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 152.00 Tm (\(status and last-seen\), warranty state and RMA case handling. Break-even on a) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 132.00 Tm (leased cohort is recomputed as units move between leased and purchased.) Tj ET
+0.35 0.38 0.43 rg
+0.35 0.38 0.43 rg
+BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
+0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
+0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
+0.35 0.38 0.43 rg
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 64) Tj ET
+endstream
+endobj
+135 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 136 0 R >>
+endobj
+136 0 obj
+<< /Length 1193 >>
+stream
+0.11 0.19 0.44 rg
+BT /F2 13 Tf 1 0 0 1 64.00 686.00 Tm (37.11 Channel partners & residual \(Partners page\)) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 668.00 Tm (For ISOs, agents and ISV marketplace partners: residual income accrued from the) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 648.00 Tm (volume you introduced, and ISV revenue-share events. A partner can carry its own) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 628.00 Tm (chargeback fee and rolling reserve that override the platform-wide policy,) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 608.00 Tm (so a negotiated deal is honoured in the arithmetic \(gross  chargeback clawback ) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 588.00 Tm (after-clawback  reserve held  net\) rather than only in a contract nobody) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 568.00 Tm (computes against.) Tj ET
+0.35 0.38 0.43 rg
+0.35 0.38 0.43 rg
+BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
+0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
+0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
+0.35 0.38 0.43 rg
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 65) Tj ET
+endstream
+endobj
+137 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 138 0 R >>
+endobj
+138 0 obj
 << /Length 1412 >>
 stream
 0.11 0.19 0.44 rg
 0.11 0.19 0.44 rg
-BT /F2 18 Tf 1 0 0 1 64.00 692.00 Tm (36. Getting Help) Tj ET
+BT /F2 18 Tf 1 0 0 1 64.00 692.00 Tm (38. Getting Help) Tj ET
 0.70 0.53 0.14 RG 1.4 w 64.00 684.00 m 548.00 684.00 l S
 0.70 0.53 0.14 rg
 BT /F1 11 Tf 1 0 0 1 68.00 662.00 Tm (•) Tj ET
@@ -7209,134 +7979,152 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 57) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 66) Tj ET
 endstream
 endobj
 xref
-0 121
+0 139
 0000000000 65535 f
 0000000015 00000 n
 0000000064 00000 n
-0000000523 00000 n
-0000000620 00000 n
-0000000722 00000 n
-0000000827 00000 n
-0000001081 00000 n
-0000001227 00000 n
-0000002730 00000 n
-0000002877 00000 n
-0000009616 00000 n
-0000009764 00000 n
-0000011680 00000 n
-0000011828 00000 n
-0000016143 00000 n
-0000016291 00000 n
-0000021654 00000 n
-0000021802 00000 n
-0000025697 00000 n
-0000025845 00000 n
-0000033958 00000 n
-0000034106 00000 n
-0000047605 00000 n
-0000047753 00000 n
-0000053149 00000 n
-0000053297 00000 n
-0000056854 00000 n
-0000057002 00000 n
-0000065344 00000 n
-0000065492 00000 n
-0000075710 00000 n
-0000075858 00000 n
-0000076654 00000 n
-0000076802 00000 n
-0000085666 00000 n
-0000085814 00000 n
-0000086611 00000 n
-0000086759 00000 n
-0000094511 00000 n
-0000094659 00000 n
-0000102372 00000 n
-0000102520 00000 n
-0000110647 00000 n
-0000110795 00000 n
-0000119811 00000 n
-0000119959 00000 n
-0000128576 00000 n
-0000128724 00000 n
-0000130318 00000 n
-0000130466 00000 n
-0000138655 00000 n
-0000138803 00000 n
-0000146280 00000 n
-0000146428 00000 n
-0000154982 00000 n
-0000155130 00000 n
-0000165091 00000 n
-0000165239 00000 n
-0000168721 00000 n
-0000168869 00000 n
-0000176498 00000 n
-0000176646 00000 n
-0000185056 00000 n
-0000185204 00000 n
-0000193164 00000 n
-0000193312 00000 n
-0000194609 00000 n
-0000194757 00000 n
-0000202110 00000 n
-0000202258 00000 n
-0000210759 00000 n
-0000210907 00000 n
-0000218545 00000 n
-0000218693 00000 n
-0000226757 00000 n
-0000226905 00000 n
-0000235841 00000 n
-0000235989 00000 n
-0000237976 00000 n
-0000238124 00000 n
-0000241599 00000 n
-0000241747 00000 n
-0000243119 00000 n
-0000243267 00000 n
-0000245585 00000 n
-0000245733 00000 n
-0000252496 00000 n
-0000252644 00000 n
-0000254535 00000 n
-0000254683 00000 n
-0000259989 00000 n
-0000260137 00000 n
-0000265478 00000 n
-0000265626 00000 n
-0000271343 00000 n
-0000271491 00000 n
-0000277206 00000 n
-0000277354 00000 n
-0000283437 00000 n
-0000283586 00000 n
-0000289250 00000 n
-0000289400 00000 n
-0000295325 00000 n
-0000295475 00000 n
-0000299893 00000 n
-0000300043 00000 n
-0000305314 00000 n
-0000305464 00000 n
-0000310998 00000 n
-0000311148 00000 n
-0000316673 00000 n
-0000316823 00000 n
-0000320698 00000 n
-0000320848 00000 n
-0000326804 00000 n
-0000326954 00000 n
-0000332393 00000 n
-0000332543 00000 n
-0000337651 00000 n
-0000337801 00000 n
+0000000595 00000 n
+0000000692 00000 n
+0000000794 00000 n
+0000000899 00000 n
+0000001153 00000 n
+0000001299 00000 n
+0000002802 00000 n
+0000002949 00000 n
+0000009688 00000 n
+0000009836 00000 n
+0000012237 00000 n
+0000012385 00000 n
+0000016700 00000 n
+0000016848 00000 n
+0000021966 00000 n
+0000022114 00000 n
+0000026905 00000 n
+0000027053 00000 n
+0000035166 00000 n
+0000035314 00000 n
+0000048813 00000 n
+0000048961 00000 n
+0000054357 00000 n
+0000054505 00000 n
+0000058903 00000 n
+0000059051 00000 n
+0000067393 00000 n
+0000067541 00000 n
+0000077759 00000 n
+0000077907 00000 n
+0000078703 00000 n
+0000078851 00000 n
+0000087715 00000 n
+0000087863 00000 n
+0000088660 00000 n
+0000088808 00000 n
+0000096560 00000 n
+0000096708 00000 n
+0000104421 00000 n
+0000104569 00000 n
+0000112696 00000 n
+0000112844 00000 n
+0000121860 00000 n
+0000122008 00000 n
+0000130625 00000 n
+0000130773 00000 n
+0000134634 00000 n
+0000134782 00000 n
+0000143561 00000 n
+0000143709 00000 n
+0000151186 00000 n
+0000151334 00000 n
+0000159888 00000 n
+0000160036 00000 n
+0000169997 00000 n
+0000170145 00000 n
+0000173627 00000 n
+0000173775 00000 n
+0000181404 00000 n
+0000181552 00000 n
+0000189962 00000 n
+0000190110 00000 n
+0000198070 00000 n
+0000198218 00000 n
+0000199515 00000 n
+0000199663 00000 n
+0000207016 00000 n
+0000207164 00000 n
+0000215665 00000 n
+0000215813 00000 n
+0000223451 00000 n
+0000223599 00000 n
+0000232179 00000 n
+0000232327 00000 n
+0000241263 00000 n
+0000241411 00000 n
+0000244666 00000 n
+0000244814 00000 n
+0000248289 00000 n
+0000248437 00000 n
+0000249809 00000 n
+0000249957 00000 n
+0000252275 00000 n
+0000252423 00000 n
+0000259186 00000 n
+0000259334 00000 n
+0000261225 00000 n
+0000261373 00000 n
+0000266679 00000 n
+0000266827 00000 n
+0000272168 00000 n
+0000272316 00000 n
+0000278033 00000 n
+0000278181 00000 n
+0000284497 00000 n
+0000284645 00000 n
+0000290327 00000 n
+0000290476 00000 n
+0000296588 00000 n
+0000296738 00000 n
+0000301609 00000 n
+0000301759 00000 n
+0000307684 00000 n
+0000307834 00000 n
+0000312252 00000 n
+0000312402 00000 n
+0000317673 00000 n
+0000317823 00000 n
+0000323357 00000 n
+0000323507 00000 n
+0000329032 00000 n
+0000329182 00000 n
+0000333057 00000 n
+0000333207 00000 n
+0000339163 00000 n
+0000339313 00000 n
+0000344752 00000 n
+0000344902 00000 n
+0000350010 00000 n
+0000350160 00000 n
+0000354952 00000 n
+0000355102 00000 n
+0000359848 00000 n
+0000359998 00000 n
+0000364992 00000 n
+0000365142 00000 n
+0000367251 00000 n
+0000367401 00000 n
+0000372612 00000 n
+0000372762 00000 n
+0000377057 00000 n
+0000377207 00000 n
+0000381207 00000 n
+0000381357 00000 n
+0000382604 00000 n
+0000382754 00000 n
 trailer
-<< /Size 121 /Root 1 0 R /Info 6 0 R >>
+<< /Size 139 /Root 1 0 R /Info 6 0 R >>
 startxref
-339267
+384220
 %%EOF

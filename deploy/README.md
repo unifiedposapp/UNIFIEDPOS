@@ -14,7 +14,10 @@ all of them.
 | **Railway** | [`../railway.json`](../railway.json) | 2nd service, `SCHEDULER_ENABLED=true` | web boot |
 | **Docker Compose** (self-host/VPS) | [`../docker-compose.yml`](../docker-compose.yml) | `SCHEDULER_ENABLED` on one replica | `migrate` profile / boot |
 | **Per-region env** | [`regions/`](./regions) | — | — |
+| **Edge (CloudFront + WAF)** | [`aws/cloudfront-distribution.json`](./aws/cloudfront-distribution.json), [`aws/waf-web-acl.json`](./aws/waf-web-acl.json), [`aws/waf-ip-set-*.json`](./aws) | — | — |
+| **Alerting (SLO burn rate, money path, network defense)** | [`observability/`](./observability) | — | — |
 | **CI/CD** | [`../.github/workflows/ci.yml`](../.github/workflows/ci.yml), [`deploy.yml`](../.github/workflows/deploy.yml) | — | CD runs migrations |
+| **Outside-in monitoring** | [`../.github/workflows/outside-in.yml`](../.github/workflows/outside-in.yml), [`../scripts/outside-in.mjs`](../scripts/outside-in.mjs) | scheduled probe job (every 15 min) | posts into the `probe_availability` SLI |
 
 ## The three deployment roles (same image, different env)
 
@@ -62,8 +65,19 @@ above on Railway, create **two services from this same repo**:
 6. Deploy **web** (N replicas) + **scheduler** (1) + run the **migrator** once.
 7. Check boot logs for the `[config]` review — it must report no ERROR findings.
 8. Put CDN/WAF + TLS in front; wire health checks (`/api/health`, `/api/ready`).
-9. Run `SMOKE_URL=<region-url> npm run smoke` before routing traffic.
-10. Route tenants to their home region at DNS; confirm data residency.
+   The deployable policy is in [`aws/`](./aws) (`cloudfront-distribution.json`,
+   `waf-web-acl.json`, the three IP sets) — including the step people skip: scope
+   the ALB security group to CloudFront only, or everything in front of it is
+   decorative.
+9. Schedule `node scripts/sync-ip-blocklist.mjs --target=waf` (or `--target=file`
+   for a non-AWS edge) so the platform's IP verdicts are enforced before a hostile
+   address reaches Node, and `PROBE_TOKEN` + the `outside-in` workflow so the
+   published SLA has third-party evidence behind it.
+10. Point Prometheus at `/api/metrics` with `METRICS_TOKEN` and load
+    [`observability/prometheus-rules.yml`](./observability/prometheus-rules.yml) —
+    that file is what turns a spent error budget into a notification.
+11. Run `SMOKE_URL=<region-url> npm run smoke` before routing traffic.
+12. Route tenants to their home region at DNS; confirm data residency.
 
 Full operator detail (backups/DR, pooling, multi-region residency, security
 checklist, observability) lives in [`../DEPLOYMENT.md`](../DEPLOYMENT.md).

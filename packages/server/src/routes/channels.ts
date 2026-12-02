@@ -110,7 +110,7 @@ const connectionSchema = z.object({
   accessToken: z.string().min(1).max(4096).optional(),
   webhookSecret: z.string().min(1).max(4096).nullable().optional(),
   apiVersion: z.string().max(40).nullable().optional(),
-  locationMap: z.record(z.string()).nullable().optional(),
+  locationMap: z.record(z.string(), z.string()).nullable().optional(),
 });
 
 // GET /api/channels/providers - what can be connected, and what it needs

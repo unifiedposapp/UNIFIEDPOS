@@ -3,6 +3,8 @@ import { prisma } from '../db/client.js';
 import { AuthRequest, authMiddleware } from '../middleware/auth.js';
 import { handleError } from '../middleware/error.js';
 import { complianceFor, receiptFooterFor } from '../data/complianceProfiles.js';
+import { cardViewsForPayments } from '../services/cardLedger.js';
+import { receiptCompletenessReport } from '../services/receiptCardData.js';
 
 const router = Router();
 
@@ -46,6 +48,34 @@ router.get('/:orderId', authMiddleware, async (req: AuthRequest, res: Response) 
     const tip = Number(order.tipAmount);
     const paid = order.payments.reduce((sum, p) => sum + Number(p.amount), 0);
     const change = paid - total;
+    const currencySymbol = String(order.currency || 'USD') === 'USD' ? '$' : `${String(order.currency || 'USD')} `;
+
+    // Processor-grade card data: the approval code, masked PAN, entry mode, AID,
+    // TVR, terminal and descriptor the networks require on a card-present slip.
+    // Without it a cardholder reads "$40.00 CARD", does not recognise the charge
+    // and files a dispute we have nothing to answer with.
+    const cardViews = await cardViewsForPayments(
+      String(req.user!.organizationId!),
+      order.payments.map((p) => ({
+        id: p.id,
+        method: p.method,
+        amount: p.amount,
+        currency: p.currency,
+        createdAt: p.createdAt,
+        tipAmount: p.tipAmount == null ? null : Number(p.tipAmount),
+      })),
+      {
+        merchantName: settings?.storeName || order.location?.name || null,
+        merchantAddress: settings?.address || order.location?.address || null,
+        currencySymbol,
+        // What the sale cost is shown on the merchant copy only; a customer has no
+        // use for our interchange and it invites a price argument at the counter.
+        showMerchantCost: req.query.copy === 'merchant',
+        includeVerification: req.query.copy === 'merchant',
+      },
+    );
+    const blocks = [...cardViews.values()].map((v) => v.card);
+    const primary = blocks.find((b) => b.cardPresent) ?? blocks[0] ?? null;
 
     const receiptData = {
       // Store info
@@ -89,11 +119,21 @@ router.get('/:orderId', authMiddleware, async (req: AuthRequest, res: Response) 
       total,
       
       // Payments
-      payments: order.payments.map((p) => ({
-        method: p.method,
-        amount: Number(p.amount),
-        status: p.status,
-      })),
+      payments: order.payments.map((p) => {
+        const view = cardViews.get(p.id);
+        return {
+          method: p.method,
+          amount: Number(p.amount),
+          status: p.status,
+          tipAmount: p.tipAmount == null ? 0 : Number(p.tipAmount),
+          reference: p.reference || null,
+          // Printable card block for a card tender; null for cash, gift card, etc.
+          card: view?.card ?? null,
+          feeLines: view?.feeLines ?? [],
+          costLines: view?.costLines ?? [],
+          cost: view?.cost ?? null,
+        };
+      }),
       
       paid,
       change: change > 0 ? change : 0,
@@ -118,6 +158,19 @@ router.get('/:orderId', authMiddleware, async (req: AuthRequest, res: Response) 
       
       // Currency
       currency: order.currency,
+
+      // ─── Card-present block for the print path (ESC/POS + PDF) ────────────
+      card: primary ? {
+        headline: primary.headline,
+        approvalLabel: primary.approvalLabel,
+        signatureLine: primary.signatureLine,
+        retainLine: primary.retainLine,
+        lines: primary.lines,
+      } : null,
+      // Which required fields the processor never reported. Reported, not blocked:
+      // a queue must keep moving, but the cashier should know the slip is thin.
+      cardCompleteness: receiptCompletenessReport(blocks),
+      currencySymbol,
     };
 
     res.json({ success: true, data: receiptData });

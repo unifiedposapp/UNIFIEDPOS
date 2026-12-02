@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../api/client';
-import { CreditCard, Plus, RefreshCw, Trash2, Receipt, XCircle, Undo2, Banknote } from 'lucide-react';
+import { STRIPE_PAIRABLE_READERS, readerLabel, DEFAULT_READER_CODE } from '../data/terminalReaders';
+import { CreditCard, Plus, RefreshCw, Trash2, Receipt, XCircle, Undo2, Banknote, Boxes } from 'lucide-react';
 
 /**
  * Card-present payments (Stripe Terminal).
@@ -18,7 +20,7 @@ export default function TerminalPage() {
   const [refreshing, setRefreshing] = useState(false);
 
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState({ label: '', registrationCode: '', deviceType: 'CHIPPER_2X' });
+  const [form, setForm] = useState({ label: '', registrationCode: '', deviceType: DEFAULT_READER_CODE });
   const [saving, setSaving] = useState(false);
 
   // Manual charge against an order id, for when the till sends the guest to a
@@ -76,7 +78,7 @@ export default function TerminalPage() {
         alert('Reader registered in simulation mode — set STRIPE_SECRET_KEY to drive real hardware.');
       }
       setShowForm(false);
-      setForm({ label: '', registrationCode: '', deviceType: 'CHIPPER_2X' });
+      setForm({ label: '', registrationCode: '', deviceType: DEFAULT_READER_CODE });
       await load();
     } catch (err: any) {
       alert(err?.message || 'Could not register the reader');
@@ -232,13 +234,17 @@ export default function TerminalPage() {
                 onChange={(e) => setForm({ ...form, deviceType: e.target.value })}
                 className="w-full border rounded px-3 py-2 text-sm"
               >
-                <option value="CHIPPER_2X">Stripe Reader M2</option>
-                <option value="WISEPOS_E">WisePOS E</option>
-                <option value="WISEPAD_3">WisePad 3</option>
-                <option value="VERIFONE_P400">Verifone P400</option>
+                {STRIPE_PAIRABLE_READERS.map((r) => (
+                  <option key={r.code} value={r.code}>{r.name} — {r.vendor}</option>
+                ))}
               </select>
             </div>
           </div>
+          <p className="text-xs text-gray-500">
+            {(() => { const r = STRIPE_PAIRABLE_READERS.find((x) => x.code === form.deviceType); return r?.note || ''; })()}
+            {' '}These are the readers Stripe Terminal can pair and drive. For the full multi-vendor device register (Clover, ID TECH, phone-as-terminal, warranties, key ceremony, RMA), use the{' '}
+            <Link to="/fleet" className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 underline"><Boxes size={12} className="inline" /> Terminal Fleet</Link>.
+          </p>
           <div className="flex gap-2">
             <button onClick={() => setShowForm(false)} className="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300">
               Cancel
@@ -276,7 +282,7 @@ export default function TerminalPage() {
               {readers.map((r) => (
                 <tr key={r.id} className="hover:bg-gray-50">
                   <td className="px-4 py-3 font-medium">{r.label}</td>
-                  <td className="px-4 py-3">{r.deviceType}</td>
+                  <td className="px-4 py-3">{readerLabel(r.deviceType)}</td>
                   <td className="px-4 py-3 font-mono text-xs">{r.serialNumber || '—'}</td>
                   <td className="px-4 py-3">
                     <span

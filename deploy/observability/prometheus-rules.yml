@@ -1,0 +1,358 @@
+# ─── Prometheus recording + alert rules for Unified POS ──────────────────────
+# Loaded from `rule_files:` in prometheus.yml (see prometheus.yml.example here).
+#
+# TWO INDEPENDENT SOURCES OF TRUTH ON PURPOSE:
+#   • `pos_slo_*` series come from the application. The scheduler's rollup job
+#     computes them from the per-minute SLI ledger in Postgres and pushes the
+#     snapshot into the scrape (services/observability.ts). This is the number
+#     behind the published SLA and the credit ladder.
+#   • the `pos_slo:*` *recording* rules below re-derive availability from the raw
+#     HTTP counters. If the two disagree, the SLO pipeline itself (or the scrape)
+#     is broken — which is exactly the failure mode where a dashboard shows green
+#     while customers are timing out.
+#
+# Objectives live in the SloTarget table (sloDefaults()): 99.9% availability,
+# 99% of requests under the 400 ms p95 budget, 99.5% payment terminality, and a
+# 99.9% outside-in probe availability. Burn-rate alerting uses the Google SRE
+# multi-window pair shipped in burnThresholds(): 14.4x over 1h (page) and 6x over
+# 6h (ticket). A 99.9% objective over a 30-day window is ~43 minutes of budget,
+# so 14.4x burn consumes a full day's worth in about an hour.
+groups:
+  - name: pos.recording
+    interval: 30s
+    rules:
+      - record: job:pos_http_requests:rate5m
+        expr: sum by (job) (rate(pos_http_requests_total[5m]))
+
+      - record: job:pos_http_errors:rate5m
+        expr: sum by (job) (rate(pos_http_errors_total[5m]))
+
+      - record: pos:http_error_ratio:rate5m
+        expr: |
+          sum(rate(pos_http_errors_total[5m]))
+            / clamp_min(sum(rate(pos_http_requests_total[5m])), 0.001)
+
+      - record: pos:http_throttled_ratio:rate5m
+        expr: |
+          sum(rate(pos_http_throttled_total[5m]))
+            / clamp_min(sum(rate(pos_http_requests_total[5m])), 0.001)
+
+      # p95 across the whole fleet. The buckets are cumulative, so this is the
+      # same interpolation the app applies to its own in-process histogram.
+      - record: pos:http_latency_p95_seconds:rate5m
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(pos_http_request_duration_seconds_bucket[5m]))
+          )
+
+      - record: pos:http_latency_p50_seconds:rate5m
+        expr: |
+          histogram_quantile(0.50,
+            sum by (le) (rate(pos_http_request_duration_seconds_bucket[5m]))
+          )
+
+      # Independent availability estimate from server-observed responses, derived
+      # from the SAME measurement classes the app's own SLI uses: bad = eligible
+      # minus eligible_good. Deliberately not pos_http_errors_total / *_requests_total,
+      # because that denominator still contains monitoring traffic and 429
+      # refusals, which the published SLA excludes - a Prometheus-side alert on a
+      # different definition than the app's would page at moments the contract
+      # says nothing went wrong (and stay quiet during a shed storm that is
+      # degrading real customers). Keep this in step with sampleSli().
+      #
+      # The numerator is parenthesised on purpose: in PromQL `/` binds tighter
+      # than `-`, so `A - B / C` silently means `A - (B / C)` and would report a
+      # nonsense ratio (and, at any real traffic level, a negative availability).
+      - record: pos_slo:availability_ratio:rate1h
+        expr: |
+          1 - (
+            (
+              sum(increase(pos_http_measured_requests_total{class="eligible"}[1h]))
+                - sum(increase(pos_http_measured_requests_total{class="eligible_good"}[1h]))
+            )
+            / clamp_min(sum(increase(pos_http_measured_requests_total{class="eligible"}[1h])), 1)
+          )
+
+      - record: pos_slo:availability_ratio:rate6h
+        expr: |
+          1 - (
+            (
+              sum(increase(pos_http_measured_requests_total{class="eligible"}[6h]))
+                - sum(increase(pos_http_measured_requests_total{class="eligible_good"}[6h]))
+            )
+            / clamp_min(sum(increase(pos_http_measured_requests_total{class="eligible"}[6h])), 1)
+          )
+
+  - name: pos.slo.alerts
+    rules:
+      # PAGE: fast burn confirmed in both windows. Short window is 1h, long is 6h
+      # (what the rollup job exports), so this is the 14.4x/1h + 6x/6h pair.
+      - alert: SloBurnRateCritical
+        expr: |
+          (pos_slo_burn_rate_short >= 14.4 and pos_slo_burn_rate_long >= 6)
+        for: 2m
+        labels:
+          severity: page
+          team: platform
+        annotations:
+          summary: "SLO {{ $labels.sli }} is burning its error budget {{ printf \"%.1f\" $value }}x faster than allowed"
+          description: >
+            Over the last hour the {{ $labels.sli }} objective ({{ $labels.window }})
+            is failing at 14.4x the rate the SLA allows. Roughly a full day of
+            budget goes every hour at this rate. Check the SLO console
+            (/system → Reliability), the incident list and the outside-in probes
+            before the customer support queue does it for you.
+
+      # TICKET: slower burn, still worth looking before it becomes the page above.
+      - alert: SloBurnRateWarning
+        expr: |
+          (pos_slo_burn_rate_short >= 6 and pos_slo_burn_rate_long >= 2)
+        for: 15m
+        labels:
+          severity: ticket
+          team: platform
+        annotations:
+          summary: "SLO {{ $labels.sli }} is burning budget at {{ printf \"%.1f\" $value }}x"
+          description: Warning-level burn rate over the 1h and 6h windows.
+
+      - alert: ErrorBudgetNearlyExhausted
+        expr: pos_slo_budget_remaining_ratio < 0.1
+        for: 30m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "Less than 10% of the {{ $labels.sli }} error budget is left for the {{ $labels.window }} window"
+          description: >
+            Freeze risky deploys on this objective: the next incident of any
+            length breaches the SLA and starts a service-credit obligation.
+
+      - alert: ErrorBudgetExhausted
+        expr: pos_slo_budget_remaining_ratio <= 0
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: "The {{ $labels.sli }} error budget for the {{ $labels.window }} window is spent"
+          description: >
+            Measured SLI is at or below the objective. This is the condition the
+            SLA credits ladder is computed from - review proposed credits in the
+            SLO console before the month closes.
+
+      # The published SLI depends on probes arriving. Two ways that dies quietly:
+      # PROBE_TOKEN is unset (ingest answers 503) or the scheduled workflow stops
+      # running. Either leaves the last probe row ageing without an error anywhere.
+      - alert: OutsideInProbesNotArriving
+        expr: sum(rate(pos_http_probe_total[30m])) == 0
+        for: 45m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "No health/readiness/metrics probe traffic has reached this replica in 30 minutes"
+          description: >
+            Outside-in monitoring has gone quiet: check that the
+            .github/workflows/outside-in.yml schedule is still enabled, that
+            PROBE_URL/PROBE_TOKEN are configured, and that the edge is not
+            caching /api/health.
+
+      - alert: ProbeAvailabilitySloMissing
+        expr: absent(pos_slo_current_ratio{sli="probe_availability"})
+        for: 60m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "The probe_availability SLI has never been computed"
+          description: >
+            The SLO rollup job has not published a probe objective yet. Usually
+            this means no UptimeProbe rows exist: the ingest endpoint is
+            unconfigured (PROBE_TOKEN unset) or the scheduler leader is not
+            running.
+
+      # Cross-check: the app says one thing, the scrape says another.
+      - alert: SloLedgerDisagreesWithScrape
+        expr: |
+          (pos_slo:availability_ratio:rate1h < 0.999)
+            and on()
+          (pos_slo_current_ratio{sli="availability", window="30d"} > 0.9995)
+        for: 15m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "Prometheus sees sub-99.9% availability while the SLO ledger reports healthy"
+          description: >
+            Either the rollup job is stale (check the slo.rollup scheduler log),
+            a replica is failing scrapes so its errors never reach the ledger, or
+            the SLI is excluding traffic it should not. Do not dismiss this as
+            metric noise: it is the one signal that the measurement is wrong.
+
+  - name: pos.latency.alerts
+    rules:
+      - alert: ApiLatencyP95OverBudget
+        expr: pos:http_latency_p95_seconds:rate5m > 0.4
+        for: 10m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "p95 request latency is {{ $value | humanizeDuration }}, above the 400 ms budget"
+          description: >
+            The latency objective counts requests under 400 ms. Sustained p95
+            above that erodes the objective even with zero 5xx. Check in-flight
+            saturation and event-loop lag first.
+
+      - alert: EventLoopLagHigh
+        expr: pos_http_event_loop_delay_seconds > 0.12
+        for: 5m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "Event-loop lag above 120 ms on {{ $labels.instance }}"
+          description: >
+            This is the signal the adaptive limiter uses to shrink ceilings
+            (ADAPTIVE_ELAPSED_BUDGET_MS). If it stays high the task is CPU-bound:
+            scale out rather than raising the limit.
+
+      - alert: InflightSaturation
+        expr: pos_http_inflight_requests > 160
+        for: 5m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "Replica {{ $labels.instance }} is holding {{ $value }} concurrent requests (80% of ADAPTIVE_CAPACITY_INFLIGHT)"
+          description: Scale out the web service, or find the slow dependency holding sockets open.
+
+      - alert: ThrottlingPressureHigh
+        expr: pos:http_throttled_ratio:rate5m > 0.05
+        for: 15m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "More than 5% of responses are 429"
+          description: >
+            Real users are being rate limited, not just attackers (the network
+            console shows which endpoints and which addresses). Raise the static
+            limit, scale out, or confirm the adaptive ceilings are not clamping a
+            whole NAT behind one verdict.
+
+  - name: pos.money.alerts
+    rules:
+      - alert: PaymentFailureRateHigh
+        expr: |
+          sum(increase(pos_payment_failures_total[10m]))
+            / clamp_min(sum(increase(pos_payments_total[10m])), 1) > 0.2
+          and sum(increase(pos_payments_total[10m])) >= 5
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: "Over 20% of payment attempts are reaching no answer at all"
+          description: >
+            Payment terminality is the SLI with the tightest objective (99.5%).
+            The numerator counts attempts the platform lost - a gateway that never
+            answered, credentials refused, an integration error - and deliberately
+            not cards their issuer refused, which are a terminal answer under SLA
+            1 and are visible as pos_payments_by_outcome{outcome="declined"}. So
+            this firing means our rails, not your customers' cards: check provider
+            status, credentials and the payment_methods catalog before assuming a
+            code regression.
+
+      - alert: Http5xxBurst
+        expr: sum(increase(pos_http_errors_total[5m])) >= 10
+        for: 2m
+        labels:
+          severity: page
+        annotations:
+          summary: "{{ $value }} server errors in the last 5 minutes"
+          description: Matches the app's own ALERT_HTTP_5XX rule; the app-side alert and this one fire together by design.
+
+      - alert: SyncBacklogGrowing
+        expr: sum(increase(pos_sync_failed_total[15m])) > 10
+        for: 5m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "Offline sync transactions are failing to apply"
+          description: A register can keep selling while its queue grows; the money lands later or not at all.
+
+  - name: pos.network.alerts
+    rules:
+      - alert: NetworkDefenseEscalating
+        expr: sum(increase(pos_security_escalations_total[15m])) > 20
+        for: 5m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "{{ $value }} verdict escalations in 15 minutes"
+          description: >
+            The detectors are actively moving addresses up LOW → SUSPECT →
+            THROTTLE → BLOCKED. Usually a credential-stuffing run or a scan wave.
+            Confirm the edge blocklist sync ran, then check /api/security alerts.
+
+      - alert: ManyAddressesBlocked
+        expr: sum(pos_security_ip_verdicts{level="BLOCKED"}) > 50
+        for: 10m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "{{ $value }} addresses are currently blocked at the network tier"
+          description: >
+            Verify these are attackers and not a NAT egress shared by merchants
+            (one office behind one IP looks exactly like a flood). Each block is
+            reversible from the network console.
+
+      - alert: AnomalyQueueGrowing
+        expr: sum(pos_security_anomaly_alerts{status="OPEN"}) > 25
+        for: 30m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "{{ $value }} anomaly alerts are unreviewed"
+          description: Detection that nobody reads is monitoring theatre. Work the queue or lower the alert thresholds deliberately.
+
+      - alert: EdgeBlocklistDrift
+        expr: |
+          sum(pos_security_ip_verdicts{level="BLOCKED"}) > 0
+            and on()
+          absent(pos_security_tracked_ips)
+        for: 60m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "The platform is blocking addresses but exporting no network telemetry"
+          description: >
+            pos_security_* series are absent, so the scheduler job that publishes
+            them is not running on this replica set. The edge sync
+            (scripts/sync-ip-blocklist.mjs) can still be pushing the old list.
+
+  - name: pos.infra.alerts
+    rules:
+      - alert: ReplicaUnreachable
+        expr: up{job="unified-pos"} == 0
+        for: 4m
+        labels:
+          severity: page
+        annotations:
+          summary: "Prometheus cannot scrape {{ $labels.instance }}"
+          description: >
+            Either the task died, the ALB deregistered it, or METRICS_TOKEN does
+            not match the scraper's bearer token. Availability cannot be asserted
+            while a replica is invisible.
+
+      - alert: ProcessRestartLoop
+        expr: pos_uptime_seconds{job="unified-pos"} < 120
+        for: 1m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "{{ $labels.instance }} restarted less than 2 minutes ago"
+          description: Repeated firing means a crash loop; check the strict-config review in the boot log first.
+
+      - alert: MemoryPressure
+        expr: pos_memory_rss_bytes > 3.75e9
+        for: 10m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "RSS above 3.6 GB on {{ $labels.instance }} (a 4 GB Fargate task is killed at 4 GB)"
+          description: >
+            The in-memory IP telemetry buffers are bounded, so the usual cause is
+            a large in-process aggregation (report export, 12 MB branding
+            uploads) rather than a leak.

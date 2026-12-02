@@ -64,15 +64,26 @@ export function authMiddleware(req: AuthRequest, res: Response, next: NextFuncti
 
 // Path prefixes an organization-less SUPER_ADMIN is allowed to reach. Both the
 // raw (/api) and versioned (/api/v1) mounts are covered, for the exact segment,
-// a nested path, or a query string.
-const ORG_LESS_ALLOWED_PREFIXES = ['/api/auth', '/api/platform', '/api/v1/auth', '/api/v1/platform'];
+// a nested path, or a query string. /api/slo and /api/security are platform
+// reliability + network-defense consoles (see routes/slo.ts, routes/security.ts)
+// whose data is scoped to PLATFORM, not to any one tenant.
+const ORG_LESS_ALLOWED_PREFIXES = [
+  '/api/auth',
+  '/api/platform',
+  '/api/slo',
+  '/api/security',
+  '/api/v1/auth',
+  '/api/v1/platform',
+  '/api/v1/slo',
+  '/api/v1/security',
+];
 function isOrgLessAllowed(req: AuthRequest): boolean {
   const url = req.originalUrl || req.url || '';
   return ORG_LESS_ALLOWED_PREFIXES.some((p) => url === p || url.startsWith(`${p}/`) || url.startsWith(`${p}?`));
 }
 
 export function requireRole(...roles: string[]) {
-  return (req: AuthRequest, res: Response, next: NextFunction): void => {
+  const guard = (req: AuthRequest, res: Response, next: NextFunction): void => {
     if (!req.user) {
       res.status(401).json({ success: false, error: 'Authentication required' });
       return;
@@ -85,6 +96,11 @@ export function requireRole(...roles: string[]) {
 
     next();
   };
+  // Marker so structural route tests can recognise a role guard in the compiled
+  // Express stack even though bundler transforms drop the closure's function
+  // name. Purely introspective; it changes no request behaviour.
+  (guard as { roleGuard?: string[] }).roleGuard = roles;
+  return guard;
 }
 
 /**
