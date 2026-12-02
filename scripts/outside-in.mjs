@@ -118,7 +118,15 @@ async function get(path, { headers = {}, redirect = 'manual' } = {}) {
 // dead server from the browser's point of view; resolving first separates them.
 async function checkDns() {
   if (process.env.CI && ['localhost', '127.0.0.1'].includes(HOSTNAME)) {
-    record('dns', false, 'refusing to probe localhost from CI — set PROBE_URL', { critical: true });
+    // The live-site (perimeter) probe must never mistake a localhost target for
+    // the public deployment, so it refuses by default. The image-validation job
+    // deliberately probes the just-built container on loopback; it opts in with
+    // PROBE_ALLOW_LOCALHOST=1, and every other check still runs against it.
+    if (String(process.env.PROBE_ALLOW_LOCALHOST) === '1') {
+      record('dns', true, `localhost probe explicitly allowed (${HOSTNAME})`);
+      return;
+    }
+    record('dns', false, 'refusing to probe localhost from CI — set PROBE_URL (or PROBE_ALLOW_LOCALHOST=1 for the image check)', { critical: true });
     return;
   }
   if (/^\d+\.\d+\.\d+\.\d+$/.test(HOSTNAME)) {

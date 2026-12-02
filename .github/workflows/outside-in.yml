@@ -190,6 +190,9 @@ jobs:
           PROBE_URL: http://localhost:3001
           PROBE_REGION: artifact
           PROBE_SOURCE: ci-image
+          # This job deliberately validates the just-built image on loopback, so
+          # the dns guard (which protects the live-site probe) is opted in here.
+          PROBE_ALLOW_LOCALHOST: '1'
 
       - name: Show server log on failure
         if: failure()
