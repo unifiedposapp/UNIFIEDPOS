@@ -21,6 +21,18 @@ const { prismaMock } = vi.hoisted(() => ({
 
 vi.mock('../src/db/client.js', () => ({ prisma: prismaMock }));
 
+// Pin the CPU-derived load signal to 0. `eventLoopDelayMs()` is a real perf_hooks
+// monitor, so on a contended runner (parallel workers on a shared CPU) its lag can
+// push `loadRatio` into the [0.5,1) band and apply a spurious 0.85 `loadFactor`
+// (dynamicMax 100->85, 75->64, 25->21). That is a scheduling artifact, not the
+// behaviour under test: every `dynamicMax` assertion below checks the VERDICT
+// multiplier with the process assumed idle, so we force the one non-deterministic
+// input to a neutral 0 and let concurrency/traffic (already 0 here) pass through.
+vi.mock('../src/services/observability.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/services/observability.js')>();
+  return { ...actual, eventLoopDelayMs: () => 0 };
+});
+
 import * as telemetry from '../src/services/ipTelemetry';
 import { getSecurityGauges } from '../src/services/observability';
 

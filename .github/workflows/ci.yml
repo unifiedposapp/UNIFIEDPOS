@@ -205,5 +205,7 @@ jobs:
 
       # moneyPath (service-level) + tenantIsolation (HTTP-level, supertest against
       # the express app) — both skipped unless RUN_DB_TESTS=1, which this job sets.
+      # No --reporter=pretty: that reporter was removed in vitest 5 and made the
+      # step crash at startup before running a single test.
       - name: Integration tests
-        run: npx vitest run integration --reporter=pretty
+        run: npx vitest run integration
