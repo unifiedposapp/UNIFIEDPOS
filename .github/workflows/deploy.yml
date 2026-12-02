@@ -54,7 +54,7 @@ permissions:
   id-token: write      # AWS OIDC (ecs)
 
 env:
-  NODE_VERSION: '20'
+  NODE_VERSION: '22'
 
 jobs:
   # Only proceed if CI passed (skip that gate for a manual dispatch).

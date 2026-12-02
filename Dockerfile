@@ -5,7 +5,9 @@
 # Docker host (Render, Railway, Fly.io, a VPS, AWS ECS, Cloud Run...).
 
 # ─── Base ────────────────────────────────────────────────────────────────
-FROM node:20-alpine AS base
+# Node 22 LTS: the toolchain this repo now pins (vitest 5, jsdom 31) requires
+# Node >= 22, and Node 20 is past end-of-life. Prisma 5.22 supports Node 22.
+FROM node:22-alpine AS base
 WORKDIR /app
 ENV NPM_CONFIG_UPDATE_NOTIFIER=false \
     NPM_CONFIG_FUND=false

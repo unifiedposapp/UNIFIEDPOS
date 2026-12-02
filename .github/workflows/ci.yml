@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 env:
-  NODE_VERSION: '20'
+  NODE_VERSION: '22'
   PRISMA_SCHEMA: packages/server/prisma/schema.prisma
 
 jobs:
@@ -100,20 +100,7 @@ jobs:
       # against (slo, sloPipeline, observability, ipTelemetry, ipRanges,
       # ipAnomaly, adaptiveRate, rateControl). Exits non-zero under threshold.
       - name: Test + coverage gate
-        run: |
-          set +e
-          npm run test:coverage > vitest.log 2>&1
-          ec=$?
-          { echo "== summary =="; grep -nE "Test Files|Tests +[0-9]|Duration|Failed Suites|Errors|Coverage|threshold" vitest.log;
-            echo "== errors =="; grep -nE "FAIL|Error|Cannot|ENOENT|Unable|Unhandled|out of memory|heap|FATAL|SyntaxError|ReferenceError|collect|not found" vitest.log | head -n 40;
-            echo "== tail =="; tail -n 45 vitest.log; } > diag.txt
-          n=0
-          while IFS= read -r line; do
-            n=$((n+1)); if [ "$n" -gt 70 ]; then break; fi
-            esc=$(printf '%s' "$line" | sed -e 's/%/%25/g')
-            echo "::error file=vitest.log::$esc"
-          done < diag.txt
-          exit "$ec"
+        run: npm run test:coverage
 
       - name: Upload coverage report
         if: always()
