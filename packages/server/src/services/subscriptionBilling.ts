@@ -176,9 +176,12 @@ export async function attemptCollection(invoiceId: string): Promise<{ paid: bool
   const mandateRows = method
     ? await prisma.paymentMandate.findMany({ where: { cardMethodId: method.id, status: 'ACTIVE' }, orderBy: { consentAt: 'desc' } })
     : [];
-  // Prefer the mandate whose interval matches the plan; fall back to any live one
-  // so an annual plan on a broadly-worded consent still bills.
-  const mandateRow = (plan ? mandateRows.find((row) => row.interval === plan.interval) : null) ?? mandateRows[0] ?? null;
+  // Consent is recorded per interval, with no broader scheduling policy.
+  // Check the stored invoice period too: the plan can change after invoicing.
+  const interval = BILLING_INTERVALS.find((value) => value === plan?.interval);
+  const mandateRow = interval && invoice.periodEnd >= intervalEnd(invoice.periodStart, interval)
+    ? mandateRows.find((row) => row.type === 'RECURRING' && row.interval === interval)
+    : null;
   const mandate: MandateLike | null = mandateRow
     ? { ...mandateRow, amountCap: mandateRow.amountCap == null ? null : Number(mandateRow.amountCap), firstAmount: mandateRow.firstAmount == null ? null : Number(mandateRow.firstAmount) }
     : null;
@@ -203,12 +206,15 @@ export async function attemptCollection(invoiceId: string): Promise<{ paid: bool
     // revoked consent stays exactly as broken on the next pass, so the ladder parks
     // the invoice (null window = the sweep skips it) until the customer acts.
     const blocked = isTerminalFailure(verdict.code);
+    const reason = verdict.code === 'NO_MANDATE'
+      ? 'A recurring mandate covering the subscription billing interval is required.'
+      : verdict.reason;
     await prisma.subscriptionInvoice.update({
       where: { id: invoice.id },
-      data: { status: 'DUNNING', attemptCount: attempts, nextRetryAt: blocked ? null : retryAt, failureCode: verdict.code ?? 'NO_METHOD', failureReason: verdict.reason ?? null },
+      data: { status: 'DUNNING', attemptCount: attempts, nextRetryAt: blocked ? null : retryAt, failureCode: verdict.code ?? 'NO_METHOD', failureReason: reason ?? null },
     });
     await prisma.subscription.update({ where: { id: sub.id }, data: { status: 'PAST_DUE' } });
-    return { paid: false, status: 'NEEDS_CONSENT', code: verdict.code, message: verdict.reason ?? 'No chargeable stored card' };
+    return { paid: false, status: 'NEEDS_CONSENT', code: verdict.code, message: reason ?? 'No chargeable stored card' };
   }
 
   const charge = await createCharge({

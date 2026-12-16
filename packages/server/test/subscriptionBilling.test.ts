@@ -1,11 +1,26 @@
-import { describe, it, expect } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
+import { createCharge } from '../src/services/paymentProvider.js';
 import {
+  attemptCollection,
   intervalEnd,
   monthsPerInterval,
   nextRetryAt,
   prorate,
   DUNNING_LADDER_DAYS,
 } from '../src/services/subscriptionBilling';
+
+const { prismaMock } = vi.hoisted(() => ({
+  prismaMock: {
+    subscriptionInvoice: { findFirst: vi.fn(), update: vi.fn() },
+    subscription: { findUnique: vi.fn(), update: vi.fn() },
+    subscriptionPlan: { findUnique: vi.fn() },
+    cardMethod: { findMany: vi.fn(), update: vi.fn() },
+    paymentMandate: { findMany: vi.fn() },
+  },
+}));
+
+vi.mock('../src/db/client.js', () => ({ prisma: prismaMock }));
+vi.mock('../src/services/paymentProvider.js', () => ({ createCharge: vi.fn() }));
 
 // ─── Subscription billing pure functions (no DB) ────────────────────────────
 // Everything that decides *when* a customer is charged and *how much* is pure
@@ -64,5 +79,57 @@ describe('prorate', () => {
     expect(prorate(10, 100, 900, 1000)).toBe(0); // downgrade floors at 0
     expect(prorate(10, 1, 5000, 1000)).toBe(9); // fraction caps at 1 → delta 9
     expect(prorate(10, 5, 0, 0)).toBe(10); // degenerate period → full charge
+  });
+});
+
+describe('attemptCollection cadence consent', () => {
+  const periodStart = new Date('2026-01-31T00:00:00Z');
+  const invoice = {
+    id: 'invoice', subscriptionId: 'sub', amount: 10, currency: 'USD', attemptCount: 0,
+    periodStart, periodEnd: intervalEnd(periodStart, 'MONTH'),
+  };
+  const monthlyMandate = {
+    id: 'monthly', cardMethodId: 'card', status: 'ACTIVE', type: 'RECURRING',
+    interval: 'MONTH', mandateReference: 'monthly-reference', amountCap: 20,
+  };
+  const annualMandate = { ...monthlyMandate, id: 'annual', interval: 'YEAR', mandateReference: 'annual-reference' };
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    prismaMock.subscriptionInvoice.findFirst.mockResolvedValue(invoice);
+    prismaMock.subscription.findUnique.mockResolvedValue({ id: 'sub', customerId: 'customer', organizationId: 'org', planId: 'plan' });
+    prismaMock.subscriptionPlan.findUnique.mockResolvedValue({ interval: 'MONTH', intervalCount: 1 });
+    prismaMock.cardMethod.findMany.mockResolvedValue([
+      { id: 'card', customerId: 'customer', status: 'ACTIVE', providerToken: 'token', providerCustomerId: 'provider-customer' },
+    ]);
+    prismaMock.cardMethod.update.mockResolvedValue({});
+    vi.mocked(createCharge).mockResolvedValue({ status: 'SUCCEEDED', provider: 'simulator', reference: 'payment' });
+  });
+
+  it.each([
+    { label: 'a different interval', interval: 'MONTH', mandate: annualMandate },
+    { label: 'no explicit interval', interval: 'MONTH', mandate: { ...monthlyMandate, interval: null } },
+    { label: 'a non-recurring mandate', interval: 'MONTH', mandate: { ...monthlyMandate, type: 'UNACCOUNTPROMISSORY' } },
+    { label: 'a missing plan', interval: null, mandate: monthlyMandate },
+    { label: 'an invoice for a shorter period than the current plan', interval: 'YEAR', mandate: annualMandate },
+  ])('parks the invoice before contacting the provider with $label', async ({ interval, mandate }) => {
+    prismaMock.subscriptionPlan.findUnique.mockResolvedValue(interval ? { interval, intervalCount: 1 } : null);
+    prismaMock.paymentMandate.findMany.mockResolvedValue([mandate]);
+
+    expect(await attemptCollection(invoice.id)).toMatchObject({ paid: false, status: 'NEEDS_CONSENT', code: 'NO_MANDATE' });
+    expect(createCharge).not.toHaveBeenCalled();
+    expect(prismaMock.subscriptionInvoice.update).toHaveBeenCalledWith({
+      where: { id: invoice.id },
+      data: expect.objectContaining({ status: 'DUNNING', nextRetryAt: null, failureCode: 'NO_MANDATE' }),
+    });
+  });
+
+  it('collects with the matching mandate even when a different interval is listed first', async () => {
+    prismaMock.paymentMandate.findMany.mockResolvedValue([annualMandate, monthlyMandate]);
+
+    expect(await attemptCollection(invoice.id)).toMatchObject({ paid: true, status: 'PAID' });
+    expect(createCharge).toHaveBeenCalledWith(expect.objectContaining({
+      offSession: true, mandateReference: monthlyMandate.mandateReference,
+    }));
   });
 });
