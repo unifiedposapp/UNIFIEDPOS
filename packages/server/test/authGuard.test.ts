@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import jwt from 'jsonwebtoken';
 import { authMiddleware, type AuthRequest } from '../src/middleware/auth';
+import { SESSION_COOKIE } from '../src/services/session';
 import { getJwtSecret } from '../src/services/crypto';
 
 // ─── Cross-tenant guard for platform operators ──────────────────────────────
@@ -37,6 +38,35 @@ function run(req: Partial<AuthRequest>) {
 
 const ORG_LESS_SUPER = { id: 'u1', email: 'root@platform.test', role: 'SUPER_ADMIN' };
 const BEARER = (t: string) => ({ authorization: `Bearer ${t}` });
+
+const TENANT = { ...ORG_LESS_SUPER, role: 'OWNER', organizationId: 'org_1' };
+
+describe('authMiddleware session claims', () => {
+  it.each([
+    { ...TENANT, scope: 'limited' },
+    { ...TENANT, id: '' },
+    { ...TENANT, email: undefined },
+    { ...TENANT, role: undefined },
+    { ...TENANT, organizationId: '  ' },
+    { ...TENANT, organizationId: 42 },
+  ])('rejects invalid session claims %# before dispatch', (claims) => {
+    const { res, next } = run({ headers: BEARER(token(claims)), originalUrl: '/api/auth/me' });
+    expect(res.statusCode).toBe(401);
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it('accepts a completed tenant session from the cookie', () => {
+    const { next } = run({ headers: {}, cookies: { [SESSION_COOKIE]: token(TENANT) }, originalUrl: '/api/media' });
+    expect(next).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['/api/media', '/api/v1/media/asset', '/api/fx/convert'])('requires a tenant for %s', (originalUrl) => {
+    const { res, next } = run({ headers: BEARER(token({ ...TENANT, organizationId: undefined })), originalUrl });
+    expect(res.statusCode).toBe(403);
+    expect(res.body.code).toBe('ORG_CONTEXT_REQUIRED');
+    expect(next).not.toHaveBeenCalled();
+  });
+});
 
 describe('authMiddleware cross-tenant guard', () => {
   it('403s an organization-less SUPER_ADMIN on a tenant endpoint', () => {
