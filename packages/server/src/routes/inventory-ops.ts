@@ -318,7 +318,15 @@ router.post('/counts', authMiddleware, validateRequest(stockCountSchema), async 
 router.post('/adjust', authMiddleware, validateRequest(adjustmentSchema), async (req: AuthRequest, res: Response) => {
   try {
     const { productId, locationId, quantity, type, notes } = req.body;
-    const orgId = req.user!.organizationId!;
+    const orgId = req.user!.organizationId;
+    if (!orgId) return res.status(403).json({ success: false, message: 'Organization context required' });
+
+    const [product, location] = await Promise.all([
+      prisma.product.findFirst({ where: { id: productId, organizationId: orgId }, select: { id: true } }),
+      prisma.location.findFirst({ where: { id: locationId, organizationId: orgId }, select: { id: true } }),
+    ]);
+    if (!product) return res.status(404).json({ success: false, message: 'Product not found' });
+    if (!location) return res.status(404).json({ success: false, message: 'Location not found' });
 
     let balance = await prisma.inventoryBalance.findUnique({
       where: { productId_locationId: { productId, locationId } },
