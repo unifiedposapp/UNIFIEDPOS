@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import crypto from 'node:crypto';
 import request from 'supertest';
+import { totpCode } from '../src/services/crypto';
 import { app } from '../src/index';
 import { prisma } from '../src/db/client';
 import { emitEvent } from '../src/services/eventBus';
@@ -217,6 +218,22 @@ suite('tenant isolation over HTTP (DB-gated integration)', () => {
     expect(await prisma.subscription.findUnique({ where: { id: b.renewal.id } })).toEqual(b.renewal);
     expect(await prisma.subscriptionInvoice.count({ where: { organizationId: orgB } })).toBe(2);
     expect(await prisma.subscriptionInvoice.findUnique({ where: { id: b.dueRetry.id } })).toEqual(b.dueRetry);
+  });
+
+  it('keeps enabled MFA private and requires the current factor before reenrollment', async () => {
+    const auth = bearer(tokenA);
+    const setup = await request(app).post('/api/auth/mfa/setup').set(auth).expect(200);
+    const code = () => totpCode(setup.body.data.secret);
+    await request(app).post('/api/auth/mfa/enable').set(auth).send({ code: code() }).expect(200);
+    await request(app).post('/api/auth/mfa/setup').set(auth).expect(409);
+
+    const { body: { data: profile } } = await request(app).get('/api/auth/me').set(auth).expect(200);
+    expect(profile.mfaEnabled).toBe(true);
+    expect(profile.organization.id).toBe(orgA);
+    for (const field of ['password', 'mfaSecret', 'resetToken', 'employee.registerPin']) {
+      expect(profile).not.toHaveProperty(field);
+    }
+    await request(app).post('/api/auth/mfa/disable').set(auth).send({ code: code() }).expect(200);
   });
 
   it('orders: A cannot list or fetch B order', async () => {

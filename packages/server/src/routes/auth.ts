@@ -290,13 +290,21 @@ router.get('/me', authMiddleware, async (req: AuthRequest, res: Response) => {
       return;
     }
 
-    const { password, mfaSecret, ...publicUser } = user;
+    // Never serialize a credential: the reset hash would let a holder take over the
+    // account, the TOTP secret defeats MFA, and the register PIN authorizes till
+    // actions without a password. Nothing in the SPA reads them from here (the
+    // register surface reports `pinConfigured` only).
+    const { password, mfaSecret, resetToken, resetTokenExpires, employee, ...publicUser } = user;
+    const safeEmployee = employee
+      ? (({ registerPin, ...rest }) => rest)(employee)
+      : employee;
 
     res.json({
       success: true,
       data: {
         ...publicUser,
-        organization: user.employee?.organization,
+        employee: safeEmployee,
+        organization: employee?.organization,
       },
     });
   } catch (error) {
