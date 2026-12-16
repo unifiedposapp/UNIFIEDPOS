@@ -19,6 +19,7 @@
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 import { prisma } from '../db/client.js';
+import { HttpError } from '../middleware/error.js';
 import { encryptText, decryptText, getJwtSecret } from './crypto.js';
 
 // ─── Connection management ───────────────────────────────────────────────────
@@ -303,37 +304,38 @@ export async function oidcExchangeCode(params: { tokenEndpoint: string; clientId
 }
 
 /**
- * JIT-provision or look up the local identity for a federated email, always
- * inside the connection's organization. Refuses OWNER takeover: an existing
- * owner-account may never be claimed by SSO.
+ * Provision new staff or reuse an identity already assigned to this tenant.
+ * An email asserted by a tenant is not authorization to link an existing account.
  */
 export async function resolveOrProvisionUser(organizationId: string, email: string, displayName?: string) {
-  const existing = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
-  const employee = existing ? await prisma.employee.findUnique({ where: { userId: existing.id } }) : null;
-  if (existing && employee && employee.organizationId !== organizationId) {
-    throw new Error('This account already belongs to another organization');
+  const normalizedEmail = email.toLowerCase();
+  const existing = await prisma.user.findUnique({
+    where: { email: normalizedEmail },
+    include: { employee: true },
+  });
+  if (existing) {
+    const { employee, ...user } = existing;
+    if (user.role === 'SUPER_ADMIN' || user.role === 'OWNER' || !employee || employee.organizationId !== organizationId) {
+      throw new HttpError(403, 'This account is not eligible for tenant provisioning');
+    }
+    return { user, employee };
   }
-  if (existing && employee) return { user: existing, employee };
-  const created = await prisma.$transaction(async (tx) => {
-    const user =
-      existing ||
-      (await tx.user.create({
-        data: { email: email.toLowerCase(), password: crypto.randomUUID(), name: displayName || email.split('@')[0], role: 'STAFF', isActive: true },
-      }));
-    const org = await tx.organization.findUnique({ where: { id: organizationId } });
+
+  return prisma.$transaction(async (tx) => {
+    const user = await tx.user.create({
+      data: { email: normalizedEmail, password: crypto.randomUUID(), name: displayName || email.split('@')[0], role: 'STAFF', isActive: true },
+    });
     const location = await tx.location.findFirst({ where: { organizationId }, select: { id: true } });
-    const emp =
-      (await tx.employee.findUnique({ where: { userId: user.id } })) ||
-      (await tx.employee.create({
-        data: {
-          organizationId,
-          userId: user.id,
-          employeeNumber: `SSO-${Date.now().toString(36).toUpperCase()}`,
-          department: 'Provisioned',
-          position: org ? 'STAFF' : 'STAFF',
-          isActive: true,
-        },
-      }));
+    const emp = await tx.employee.create({
+      data: {
+        organizationId,
+        userId: user.id,
+        employeeNumber: `SSO-${Date.now().toString(36).toUpperCase()}`,
+        department: 'Provisioned',
+        position: 'STAFF',
+        isActive: true,
+      },
+    });
     if (location) {
       await tx.employeeLocation.upsert({
         where: { employeeId_locationId: { employeeId: emp.id, locationId: location.id } },
@@ -343,5 +345,4 @@ export async function resolveOrProvisionUser(organizationId: string, email: stri
     }
     return { user, employee: emp };
   });
-  return created;
 }
