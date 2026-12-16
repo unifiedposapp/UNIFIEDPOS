@@ -23,6 +23,27 @@ export interface AuthRequest extends Request {
   user?: Omit<z.infer<typeof sessionClaims>, 'exp' | 'scope'>;
 }
 
+export type SessionClaims = z.infer<typeof sessionClaims>;
+
+/**
+ * Verifies the signature and the completed-session claim shape only. Safe for
+ * pre-auth middlewares (idempotency scoping) that must reject purpose-scoped
+ * tokens without paying for an account read. Never use this to authenticate.
+ */
+export function decodeSessionClaims(token: string): SessionClaims | null {
+  let decoded: unknown;
+  try {
+    decoded = jwt.verify(token, getJwtSecret());
+  } catch {
+    return null;
+  }
+  try {
+    return sessionClaims.parse(decoded);
+  } catch {
+    return null;
+  }
+}
+
 /**
  * The single definition of "a live staff session". A token qualifies only when it
  * (a) verifies against the signing secret, (b) has the completed-session claim
@@ -33,19 +54,8 @@ export interface AuthRequest extends Request {
  * deactivated-account findings at the one choke point every route already uses.
  */
 export async function verifySessionToken(token: string): Promise<NonNullable<AuthRequest['user']> | null> {
-  let decoded: unknown;
-  try {
-    decoded = jwt.verify(token, getJwtSecret());
-  } catch {
-    return null;
-  }
-
-  let claims: z.infer<typeof sessionClaims>;
-  try {
-    claims = sessionClaims.parse(decoded);
-  } catch {
-    return null;
-  }
+  const claims = decodeSessionClaims(token);
+  if (!claims) return null;
 
   const account = await prisma.user.findUnique({
     where: { id: claims.id },
@@ -99,13 +109,19 @@ export async function authMiddleware(req: AuthRequest, res: Response, next: Next
 // raw (/api) and versioned (/api/v1) mounts are covered, for the exact segment,
 // a nested path, or a query string. /api/slo and /api/security are platform
 // reliability + network-defense consoles (see routes/slo.ts, routes/security.ts)
-// whose data is scoped to PLATFORM, not to any one tenant.
+// whose data is scoped to PLATFORM, not to any one tenant. The auth surface is
+// listed per endpoint rather than by prefix because /api/auth/users is tenant
+// staff administration: an organization-less operator must not reach it.
 const ORG_LESS_ALLOWED_PREFIXES = [
-  '/api/auth',
+  '/api/auth/me',
+  '/api/auth/logout',
+  '/api/auth/mfa',
   '/api/platform',
   '/api/slo',
   '/api/security',
-  '/api/v1/auth',
+  '/api/v1/auth/me',
+  '/api/v1/auth/logout',
+  '/api/v1/auth/mfa',
   '/api/v1/platform',
   '/api/v1/slo',
   '/api/v1/security',

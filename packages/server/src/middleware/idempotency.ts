@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { prisma } from '../db/client.js';
-import { verifySessionToken } from './auth.js';
+import { decodeSessionClaims } from './auth.js';
 
 /**
  * Idempotency middleware (§36 Idempotency)
@@ -59,8 +59,10 @@ export function idempotencyMiddleware(options?: { ttlSeconds?: number }) {
       let scope: string | null = null;
       if (authHeader) {
         try {
-          const decoded = verifySessionToken(authHeader);
-          if (decoded.organizationId) {
+          // Derive the tenant scope from a validated session shape. Purpose-scoped
+          // tokens (MFA challenge, receipt share) must not define a dedupe scope.
+          const decoded = decodeSessionClaims(authHeader);
+          if (decoded?.organizationId) {
             scope = `${decoded.organizationId}:${decoded.id}`;
           }
         } catch {

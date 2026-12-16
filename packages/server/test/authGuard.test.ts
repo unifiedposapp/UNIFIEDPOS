@@ -132,3 +132,25 @@ describe('authMiddleware cross-tenant guard', () => {
     expect(next).not.toHaveBeenCalled();
   });
 });
+
+describe('session claims', () => {
+  const tenant = { ...ORG_LESS_SUPER, role: 'OWNER', organizationId: 'org_1' };
+
+  it.each([
+    { scope: 'mfa' }, { scope: 'receipt-share' },
+    { id: ' ' }, { email: null }, { organizationId: ' ' },
+    { organizationId: {} }, { employeeId: 42 },
+  ])('rejects invalid claims %j even with a valid signature', async (claims) => {
+    const { res, next } = await run({ headers: BEARER(token({ ...tenant, ...claims })), originalUrl: '/api/cards' });
+    expect(res.statusCode).toBe(401);
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it('denies tenant roles without an organization even under /auth', async () => {
+    const { res, next } = await run({
+      headers: BEARER(token({ ...ORG_LESS_SUPER, role: 'OWNER' })), originalUrl: '/api/auth/users',
+    });
+    expect(res.statusCode).toBe(403);
+    expect(next).not.toHaveBeenCalled();
+  });
+});
