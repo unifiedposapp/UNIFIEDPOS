@@ -32,6 +32,7 @@ import {
 const router = Router();
 
 const PAYMENT_TYPE = 'PAYMENT';
+const MAX_REFERENCE_LENGTH = 120;
 const SUCCESS_STATUSES = ['COMPLETED', 'CAPTURED', 'SETTLED', 'RECONCILED'];
 
 function publicConnection(row: any) {
@@ -167,7 +168,7 @@ const chargeSchema = z.object({
   currency: z.string().max(3).optional(),
   email: z.string().max(200).optional(),
   phoneNumber: z.string().max(24).optional(),
-  reference: z.string().max(120).optional(),
+  reference: z.string().max(MAX_REFERENCE_LENGTH).optional(),
   description: z.string().max(200).optional(),
 });
 
@@ -277,12 +278,14 @@ export async function regionalWebhookHandler(req: Request, res: Response): Promi
     // this provider and accept the first whose secret verifies the signature.
     const conns = await prisma.integrationConnection.findMany({ where: { provider: gateway.id, type: PAYMENT_TYPE } });
     const headers = req.headers as Record<string, string | string[] | undefined>;
-    let verified: { event: any; unsigned?: boolean } | null = null;
-    let matchedOrgId: string | null = null;
+    let verified: (NonNullable<ReturnType<typeof verifyRegionalWebhook>> & { organizationId: string }) | null = null;
     for (const conn of conns) {
       const creds = credsOf(conn);
       const v = verifyRegionalWebhook(gateway.id, (req as any).body, headers, creds);
-      if (v) { verified = { event: v.event, unsigned: v.unsigned }; matchedOrgId = conn.organizationId; break; }
+      if (v) {
+        verified = { ...v, organizationId: conn.organizationId };
+        break;
+      }
     }
     if (!verified) {
       res.status(400).json({ success: false, message: 'Invalid webhook signature' });
@@ -290,24 +293,26 @@ export async function regionalWebhookHandler(req: Request, res: Response): Promi
     }
     // M-Pesa callbacks are unsigned: treat the push as advisory and require a
     // verify query (via GET /verify) before we trust settlement.
-    const reference = regionalWebhookReference(gateway.id, verified.event);
-    if (verified.unsigned || !reference) {
+    const reference: unknown = verified.unsigned ? null : regionalWebhookReference(gateway.id, verified.event);
+    if (typeof reference !== 'string' || reference.length > MAX_REFERENCE_LENGTH || !reference.trim()) {
       res.json({ received: true, acknowledged: true, requiresVerification: Boolean(verified.unsigned) });
       return;
     }
 
     const paid = regionalWebhookPaid(gateway.id, verified.event);
-    const payment = await prisma.payment.findFirst({ where: { reference }, include: { order: true } });
+    const orgId = verified.organizationId;
+    const payment = await prisma.payment.findFirst({
+      where: { reference, provider: gateway.id, order: { organizationId: orgId } },
+    });
     if (payment) {
-      const orgId = matchedOrgId || payment.order?.organizationId || null;
       if (paid && !SUCCESS_STATUSES.includes(payment.status)) {
         await prisma.payment.update({ where: { id: payment.id }, data: { status: 'COMPLETED' } });
         await reconcileOrder(payment.orderId);
-        if (orgId) await emitEvent({ organizationId: orgId, event: 'payment.completed', data: { id: payment.id, orderId: payment.orderId, reference, gateway: gateway.id } });
+        await emitEvent({ organizationId: orgId, event: 'payment.completed', data: { id: payment.id, orderId: payment.orderId, reference, gateway: gateway.id } });
       } else if (!paid) {
         await prisma.payment.update({ where: { id: payment.id }, data: { status: 'DECLINED', metadata: { gateway: gateway.id, message: 'Webhook reported a failed payment' } } });
       }
-      await createAuditEvent({ organizationId: orgId || payment.order?.organizationId || '', action: 'REGIONAL_WEBHOOK_RECONCILED', resourceType: 'PAYMENT', resourceId: payment.id, newValue: { gateway: gateway.id, paid, reference } });
+      await createAuditEvent({ organizationId: orgId, action: 'REGIONAL_WEBHOOK_RECONCILED', resourceType: 'PAYMENT', resourceId: payment.id, newValue: { gateway: gateway.id, paid, reference } });
     }
     res.json({ received: true });
   } catch (err) {
