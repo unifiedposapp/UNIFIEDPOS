@@ -1,7 +1,8 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { getJwtSecret } from '../services/crypto.js';
-import { SESSION_COOKIE } from '../services/session.js';
+import { prisma } from '../db/client.js';
+import { hasCurrentAuthVersion, SESSION_COOKIE } from '../services/session.js';
 
 export interface AuthRequest extends Request {
   user?: {
@@ -13,7 +14,29 @@ export interface AuthRequest extends Request {
   };
 }
 
-export function authMiddleware(req: AuthRequest, res: Response, next: NextFunction): void {
+export async function verifySessionToken(token: string): Promise<NonNullable<AuthRequest['user']> | null> {
+  let decoded: string | jwt.JwtPayload;
+  try {
+    decoded = jwt.verify(token, getJwtSecret());
+  } catch {
+    return null;
+  }
+  // MFA challenges and other scoped tokens are not user sessions.
+  if (typeof decoded !== 'object' || decoded.scope !== undefined ||
+      typeof decoded.id !== 'string' || !decoded.id ||
+      typeof decoded.email !== 'string' || typeof decoded.role !== 'string') {
+    return null;
+  }
+  const user = await prisma.user.findUnique({
+    where: { id: decoded.id },
+    select: { isActive: true, authVersion: true },
+  });
+  return hasCurrentAuthVersion(user, decoded.authVersion)
+    ? decoded as NonNullable<AuthRequest['user']>
+    : null;
+}
+
+export async function authMiddleware(req: AuthRequest, res: Response, next: NextFunction): Promise<void> {
   // Dual-mode: accept an Authorization: Bearer header OR the httpOnly session
   // cookie. The header takes precedence when both are present.
   const bearer = req.headers.authorization?.startsWith('Bearer ')
@@ -28,13 +51,11 @@ export function authMiddleware(req: AuthRequest, res: Response, next: NextFuncti
   }
 
   try {
-    const decoded = jwt.verify(token, getJwtSecret()) as {
-      id: string;
-      email: string;
-      role: string;
-      organizationId?: string;
-      employeeId?: string;
-    };
+    const decoded = await verifySessionToken(token);
+    if (!decoded) {
+      res.status(401).json({ success: false, error: 'Invalid or expired token' });
+      return;
+    }
     req.user = decoded;
 
     // Cross-tenant guard for platform operators. Every tenant-data route in
@@ -57,8 +78,8 @@ export function authMiddleware(req: AuthRequest, res: Response, next: NextFuncti
     }
 
     next();
-  } catch {
-    res.status(401).json({ success: false, error: 'Invalid or expired token' });
+  } catch (error) {
+    next(error);
   }
 }
 
