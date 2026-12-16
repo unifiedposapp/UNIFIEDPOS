@@ -1,4 +1,5 @@
 import { Router, Response } from 'express';
+import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { prisma } from '../db/client.js';
 import { AuthRequest, authMiddleware, requireRole } from '../middleware/auth.js';
@@ -40,19 +41,21 @@ router.post('/', authMiddleware, requireRole('OWNER', 'ADMIN'), validateRequest(
 });
 
 // PUT /api/webhooks/:id - Update webhook
-router.put('/:id', authMiddleware, requireRole('OWNER', 'ADMIN'), validateRequest(webhookSchema.partial()), async (req: AuthRequest, res: Response) => {
+router.put('/:id', authMiddleware, requireRole('OWNER', 'ADMIN'), validateRequest(webhookSchema.partial(), { useParsedBody: true }), async (req: AuthRequest, res: Response) => {
+  const organizationId = req.user!.organizationId;
+  if (!organizationId) return res.status(403).json({ success: false, error: 'Organization context required' });
+
   try {
-    const owned = await prisma.webhook.findFirst({
-      where: { id: String(req.params.id), organizationId: req.user!.organizationId! },
-      select: { id: true },
-    });
-    if (!owned) return res.status(404).json({ success: false, error: 'Webhook not found' });
+    const { url, secret, events, description, isActive } = req.body;
     const webhook = await prisma.webhook.update({
-      where: { id: owned.id },
-      data: req.body,
+      where: { id: String(req.params.id), organizationId },
+      data: { url, secret, events, description, isActive },
     });
     res.json({ success: true, data: webhook });
   } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+      return res.status(404).json({ success: false, error: 'Webhook not found' });
+    }
     handleError(error, res);
   }
 });
