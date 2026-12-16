@@ -48,7 +48,9 @@ describe.skipIf(process.env.RUN_DB_TESTS !== '1')('payment reversal authorizatio
       { id: paymentId, orderId, amount: 10, method: 'CARD', provider: 'stripe', reference: 'test-charge' },
       { id: voidPaymentId, orderId, amount: 10, method: 'CARD', status: 'AUTHORIZED', reference: 'test-hold' },
     ] });
-    token = jwt.sign({ id: userId, employeeId, organizationId, role: 'MANAGER' }, getJwtSecret());
+    // A session claim has to look like one the login flow would mint: identity, the
+    // account email and a lifetime, since the verifier checks all three.
+    token = jwt.sign({ id: userId, email: `${userId}@test.invalid`, employeeId, organizationId, role: 'MANAGER' }, getJwtSecret(), { expiresIn: '5m' });
   });
 
   afterAll(async () => {
