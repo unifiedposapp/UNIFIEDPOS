@@ -1373,8 +1373,8 @@ export const api = {
     request<any>(`/subscriptions/${id}/cancel`, { method: 'POST', body: JSON.stringify(data || {}) }),
   reinstateSubscription: (id: string) =>
     request<any>(`/subscriptions/${id}/reinstate`, { method: 'POST' }),
-  generateSubscriptionInvoices: (data?: { now?: string }) =>
-    request<any>('/subscriptions/generate-invoices', { method: 'POST', body: JSON.stringify(data || {}) }),
+  generateSubscriptionInvoices: () =>
+    request<any>('/subscriptions/generate-invoices', { method: 'POST' }),
   getSubscriptionOverview: () => request<any>('/subscriptions/overview'),
 
   // ── Enterprise SSO (OIDC/SAML) + SCIM ──

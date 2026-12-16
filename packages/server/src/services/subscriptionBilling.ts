@@ -136,7 +136,7 @@ async function openInvoice(
   periodEnd: Date,
 ) {
   const existing = await prisma.subscriptionInvoice.findFirst({
-    where: { subscriptionId: sub.id, periodStart },
+    where: { organizationId: sub.organizationId, subscriptionId: sub.id, periodStart },
   });
   if (existing) return existing;
   return prisma.subscriptionInvoice.create({
@@ -156,14 +156,17 @@ async function openInvoice(
 }
 
 /** Attempt collection on one open/past-due invoice. Returns true when paid. */
-export async function attemptCollection(invoiceId: string): Promise<{ paid: boolean; status: string; reference?: string; message?: string; code?: string }> {
+export async function attemptCollection(
+  invoiceId: string,
+  scope: { organizationId?: string } = {},
+): Promise<{ paid: boolean; status: string; reference?: string; message?: string; code?: string }> {
   const invoice = await prisma.subscriptionInvoice.findFirst({
-    where: { id: invoiceId, status: { in: ['OPEN', 'UNPAID', 'DUNNING'] } },
+    where: { ...scope, id: invoiceId, status: { in: ['OPEN', 'UNPAID', 'DUNNING'] } },
   });
   if (!invoice) return { paid: false, status: 'NOT_FOUND' };
-  const sub = await prisma.subscription.findUnique({ where: { id: invoice.subscriptionId } });
+  const sub = await prisma.subscription.findUnique({ where: { id: invoice.subscriptionId, organizationId: invoice.organizationId } });
   if (!sub) return { paid: false, status: 'NO_SUBSCRIPTION' };
-  const plan = await prisma.subscriptionPlan.findUnique({ where: { id: sub.planId } });
+  const plan = await prisma.subscriptionPlan.findUnique({ where: { id: sub.planId, organizationId: sub.organizationId } });
 
   // A renewal is a merchant-initiated charge, so it needs the card *and* the
   // consent behind it. Checking that here — instead of firing a tokenless charge
@@ -298,19 +301,28 @@ export interface CycleResult {
  *     retry window says so),
  *  4. expire nothing — the ladder in attemptCollection handles final failure.
  */
-export async function runSubscriptionCycle(now = new Date()): Promise<CycleResult> {
+export function runSubscriptionCycle(now = new Date()): Promise<CycleResult> {
+  return runCycle(now, {});
+}
+
+/** Manual tenant runs always use server time and require an organization. */
+export function runOrganizationSubscriptionCycle(organizationId: string): Promise<CycleResult> {
+  return runCycle(new Date(), { organizationId });
+}
+
+async function runCycle(now: Date, scope: { organizationId?: string }): Promise<CycleResult> {
   const result: CycleResult = { trialsActivated: 0, periodsAdvanced: 0, invoicesCharged: 0, dunned: 0, needsConsent: 0, cancelled: 0 };
   // The models are relation-free by migration design, so plans are fetched
   // through a per-tick cache instead of `include`.
   const planCache = new Map<string, Awaited<ReturnType<typeof prisma.subscriptionPlan.findUnique>> | null>();
   const planOf = async (planId: string) => {
-    if (!planCache.has(planId)) planCache.set(planId, await prisma.subscriptionPlan.findUnique({ where: { id: planId } }));
+    if (!planCache.has(planId)) planCache.set(planId, await prisma.subscriptionPlan.findUnique({ where: { ...scope, id: planId } }));
     return planCache.get(planId);
   };
 
   // 1. Trial → active
   const trials = await prisma.subscription.findMany({
-    where: { status: 'TRIALING', trialEnd: { not: null, lte: now } },
+    where: { ...scope, status: 'TRIALING', trialEnd: { not: null, lte: now } },
     take: 500,
   });
   for (const sub of trials) {
@@ -328,7 +340,7 @@ export async function runSubscriptionCycle(now = new Date()): Promise<CycleResul
 
   // 2. Period elapsed → advance + new invoice (or cancel at period end)
   const due = await prisma.subscription.findMany({
-    where: { status: 'ACTIVE', currentPeriodEnd: { lte: now } },
+    where: { ...scope, status: 'ACTIVE', currentPeriodEnd: { lte: now } },
     take: 500,
   });
   for (const sub of due) {
@@ -350,18 +362,18 @@ export async function runSubscriptionCycle(now = new Date()): Promise<CycleResul
   // the retry window says so. Driven from the subscription side so only live
   // (ACTIVE/PAST_DUE) billing relationships are ever charged.
   const billable = await prisma.subscription.findMany({
-    where: { status: { in: ['ACTIVE', 'PAST_DUE'] } },
+    where: { ...scope, status: { in: ['ACTIVE', 'PAST_DUE'] } },
     take: 500,
   });
   for (const sub of billable) {
     const invoices = await prisma.subscriptionInvoice.findMany({
-      where: { subscriptionId: sub.id, status: { in: ['OPEN', 'DUNNING'] } },
+      where: { organizationId: sub.organizationId, subscriptionId: sub.id, status: { in: ['OPEN', 'DUNNING'] } },
       take: 12,
     });
     for (const invoice of invoices) {
       const windowStart = invoice.status === 'OPEN' ? invoice.dueDate : invoice.nextRetryAt;
       if (!windowStart || windowStart > now) continue;
-      const outcome = await attemptCollection(invoice.id);
+      const outcome = await attemptCollection(invoice.id, { organizationId: sub.organizationId });
       if (outcome.paid) result.invoicesCharged += 1;
       else if (outcome.status === 'NEEDS_CONSENT') result.needsConsent += 1;
       else if (outcome.status === 'PAST_DUE' || outcome.status === 'DUNNING_EXHAUSTED') {
