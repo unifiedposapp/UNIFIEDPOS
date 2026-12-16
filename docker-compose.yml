@@ -9,7 +9,10 @@
 # Compose reads the root .env for the ${VAR} substitutions below.
 services:
   db:
-    image: postgres:16-alpine
+    # Same Postgres 16 official image, fetched from AWS ECR Public's mirror of
+    # Docker Hub's library namespace: no anonymous-pull quota, so a throttled hub
+    # cannot stop the stack booting. Prefer the hub? image: postgres:16-alpine
+    image: public.ecr.aws/docker/library/postgres:16-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-pos}
@@ -216,7 +219,9 @@ services:
   #   docker compose run --rm backup
   # Restore: pg_restore -U <user> -d <db> --clean --if-exists /backups/<file>.dump
   backup:
-    image: postgres:16-alpine
+    # Matches the db service's registry choice so the pg_dump client version and
+    # wire format stay aligned with the server it backs up.
+    image: public.ecr.aws/docker/library/postgres:16-alpine
     profiles: ["backup"]
     depends_on:
       db:

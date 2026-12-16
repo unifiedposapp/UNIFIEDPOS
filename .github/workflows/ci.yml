@@ -29,6 +29,14 @@ jobs:
   verify:
     name: Build · test · package
     runs-on: ubuntu-latest
+    # Optional Docker Hub credentials. Nothing in this workflow *needs* them now
+    # that base images come from ECR Public, but an authenticated session raises
+    # the pull quota for anything still referenced by hub name. Define both
+    # repository secrets (DOCKERHUB_USERNAME + a read-only DOCKERHUB_TOKEN) to
+    # enable it; leave them unset and the login step is skipped.
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -123,6 +131,10 @@ jobs:
 
       # Prove the production image builds from a clean context (also validates the
       # .dockerignore + `npm ci` reproducibility inside the image).
+      - name: Authenticate Docker Hub
+        if: ${{ env.DOCKERHUB_USERNAME != '' }}
+        run: echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+
       - name: Build Docker image
         run: docker build -t unified-pos:ci .
 
@@ -131,7 +143,12 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:16-alpine
+        # ECR Public mirrors Docker Hub's official library namespace image-for-image
+        # and has no anonymous-pull quota. GitHub-hosted runners share egress IPs, so
+        # pulling `postgres:16-alpine` from the hub can fail 429 at "Initialize
+        # containers" - which kills the job before a single test step runs and looks
+        # exactly like a code regression. Keep the tag identical to the hub version.
+        image: public.ecr.aws/docker/library/postgres:16-alpine
         env:
           POSTGRES_USER: pos
           POSTGRES_PASSWORD: pos
@@ -177,7 +194,12 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:16-alpine
+        # ECR Public mirrors Docker Hub's official library namespace image-for-image
+        # and has no anonymous-pull quota. GitHub-hosted runners share egress IPs, so
+        # pulling `postgres:16-alpine` from the hub can fail 429 at "Initialize
+        # containers" - which kills the job before a single test step runs and looks
+        # exactly like a code regression. Keep the tag identical to the hub version.
+        image: public.ecr.aws/docker/library/postgres:16-alpine
         env:
           POSTGRES_USER: pos
           POSTGRES_PASSWORD: pos

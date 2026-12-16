@@ -142,7 +142,10 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:16-alpine
+        # Same reason as ci.yml: ECR Public mirrors Docker Hub's official library
+        # without an anonymous-pull quota, so a throttled hub cannot fail the job at
+        # "Initialize containers" and fake an outage that is really infrastructure.
+        image: public.ecr.aws/docker/library/postgres:16-alpine
         env:
           POSTGRES_USER: pos
           POSTGRES_PASSWORD: pos
