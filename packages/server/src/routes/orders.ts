@@ -2,7 +2,6 @@ import { Router, Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '../db/client.js';
 import { AuthRequest, authMiddleware } from '../middleware/auth.js';
-import { requirePaymentPermission } from '../middleware/paymentPermission.js';
 import { validateRequest, handleError, HttpError } from '../middleware/error.js';
 import { RegisterRequest, requireUnlockedRegister, requireOrderRegisterAccess, SUPERVISOR_ROLES } from '../middleware/registerAccess.js';
 import { requireRefundPermission } from '../middleware/refundPermission.js';

@@ -38,8 +38,8 @@ interface ReconcileOptions {
   organizationId?: string;
   /** Force recompute even when the org's auto-sync switch is off (admin sweeps). */
   force?: boolean;
+  /** Read balances and write the flag on a caller's transaction client. */
   db?: Prisma.TransactionClient;
-  organizationId?: string;
 }
 
 /* v8 ignore start */
