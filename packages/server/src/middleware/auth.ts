@@ -1,16 +1,23 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
+import { z } from 'zod';
 import { getJwtSecret } from '../services/crypto.js';
 import { SESSION_COOKIE } from '../services/session.js';
 
+// Completed sessions have an expiry and no purpose-specific scope.
+const claim = z.string().regex(/\S/);
+const sessionClaims = z.object({
+  id: claim,
+  email: claim,
+  role: claim,
+  organizationId: claim.optional(),
+  employeeId: claim.optional(),
+  exp: z.number(),
+  scope: z.never().optional(),
+});
+
 export interface AuthRequest extends Request {
-  user?: {
-    id: string;
-    email: string;
-    role: string;
-    organizationId?: string;
-    employeeId?: string;
-  };
+  user?: Omit<z.infer<typeof sessionClaims>, 'exp' | 'scope'>;
 }
 
 export function authMiddleware(req: AuthRequest, res: Response, next: NextFunction): void {
@@ -28,30 +35,14 @@ export function authMiddleware(req: AuthRequest, res: Response, next: NextFuncti
   }
 
   try {
-    const decoded = jwt.verify(token, getJwtSecret()) as {
-      id: string;
-      email: string;
-      role: string;
-      organizationId?: string;
-      employeeId?: string;
-    };
-    req.user = decoded;
+    req.user = sessionClaims.parse(jwt.verify(token, getJwtSecret()));
 
-    // Cross-tenant guard for platform operators. Every tenant-data route in
-    // this API reads req.user.organizationId (a JWT claim that only exists when
-    // the caller has an Employee row). A SUPER_ADMIN authenticates WITHOUT one,
-    // because the operator sits above every tenant. Letting such a token reach a
-    // tenant handler makes Prisma throw a null-FK error and surface as a 500.
-    // Rather than guard the ~400 call sites individually, we enforce the rule at
-    // this single choke point: an organization-less operator may only touch the
-    // auth surface and the /platform console; anything else is a clean 403.
-    // Tenant users (who always carry an organizationId) are unaffected, so this
-    // never changes existing behaviour for them.
-    if (req.user.role === 'SUPER_ADMIN' && !req.user.organizationId && !isOrgLessAllowed(req)) {
+    // Tenant handlers rely on this claim for every role, including operators.
+    if (!req.user.organizationId && !isOrgLessAllowed(req)) {
       res.status(403).json({
         success: false,
         code: 'ORG_CONTEXT_REQUIRED',
-        error: 'Platform operators have no organization context; only /auth and /platform APIs are available to this account.',
+        error: 'An organization context is required for this endpoint.',
       });
       return;
     }
@@ -62,7 +53,7 @@ export function authMiddleware(req: AuthRequest, res: Response, next: NextFuncti
   }
 }
 
-// Path prefixes an organization-less SUPER_ADMIN is allowed to reach. Both the
+// Path prefixes a session without an organization is allowed to reach. Both the
 // raw (/api) and versioned (/api/v1) mounts are covered, for the exact segment,
 // a nested path, or a query string. /api/slo and /api/security are platform
 // reliability + network-defense consoles (see routes/slo.ts, routes/security.ts)
