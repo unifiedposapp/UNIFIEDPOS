@@ -294,13 +294,33 @@ non-fatal conditions and warns loudly instead of failing:
   rows that violate a dumped foreign key, `pg_restore` exits non-zero when re-adding
   that constraint even though all data restored. The drill classifies
   `violates foreign key constraint` errors as a **source data-integrity finding** (to
-  investigate separately) and still validates the row counts.
+  fix with `npm run db:fix-orphans`, below) and still validates the row counts.
 - **Scheduler churn.** Telemetry tables appended every tick (`job_runs`,
   `rate_limit_counters`, `sli_samples`, `slo_snapshots`, `ip_verdicts`, `ip_windows`)
   grow between dump time and count time; a small delta there is churn, not loss.
 
 > An untested backup is a rumor. Run the drill on a schedule after each backup
 > (`--verify`) rather than trusting the dump alone.
+
+**Auditing & fixing referential integrity.** `scripts/fix-orphan-rows.mjs`
+(`npm run db:fix-orphans`) is data-driven: it discovers *every* foreign key in the
+public schema from `pg_constraint`, counts orphan child rows for each, and reports
+whether the constraint is validated. Bulk seed/wipe operations that delete parents
+with FK enforcement bypassed (`session_replication_role=replica`) can leave orphans
+that a *valid* constraint never re-scans, so they hide until a restore trips on them.
+
+```bash
+npm run db:fix-orphans                 # dry-run: report orphans + validity, no writes
+npm run backup                         # ALWAYS back up first
+npm run db:fix-orphans -- --apply      # delete orphans (iterative) + VALIDATE any NOT VALID FK
+npm run restore-drill                  # should now report "pg_restore completed cleanly"
+```
+
+The `--apply` run deletes orphans in iterative passes (removing a dangling parent can
+expose new orphans in its children) inside one transaction, then re-validates any
+constraint that was `NOT VALID`. The live database was cleaned this way: 24 dangling
+rows removed (`employee_locations`, `locations`, `payments`) and the restore drill now
+completes cleanly with zero FK tolerance.
 
 ### 9.4 Local prod supervision (auto-restart)
 

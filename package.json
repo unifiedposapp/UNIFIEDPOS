@@ -25,6 +25,7 @@
     "db:deploy": "npm run db:deploy --workspace=packages/server",
     "db:seed": "npm run db:seed --workspace=packages/server",
     "db:drift": "node scripts/db-drift.mjs",
+    "db:fix-orphans": "node scripts/fix-orphan-rows.mjs",
     "backup": "node scripts/backup.mjs",
     "backup:scheduled": "node scripts/scheduled-backup.mjs",
     "restore-drill": "node scripts/restore-drill.mjs",
