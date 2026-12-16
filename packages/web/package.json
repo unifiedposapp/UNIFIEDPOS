@@ -14,7 +14,7 @@
     "jsbarcode": "^3.11.6",
     "lucide-react": "^0.460.0",
     "qrcode-generator": "^2.0.4",
-    "react": "^18.3.1",
+    "react": "^19.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.18.3",
     "zustand": "^5.0.1"
@@ -25,7 +25,7 @@
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.13",
     "@types/qrcode-generator": "^0.0.16",
-    "@types/react": "^18.3.12",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
     "autoprefixer": "^10.4.20",
