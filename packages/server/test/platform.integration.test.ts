@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import request from 'supertest';
@@ -103,5 +103,43 @@ suite('platform console authorization (DB-gated)', () => {
       expect(res.status, path).toBe(200);
       expect(res.body.success, path).toBe(true);
     }
+  });
+
+  it('blocks existing staff sessions from tenant routes after deactivation', async () => {
+    const email = `plat-manager-${rand()}@platform.test`;
+    const password = 'Plat_Manager_2026';
+    const created = await request(app).post('/api/auth/users').set(bearer(ownerToken))
+      .send({ name: 'Tenant Manager', email, password, role: 'MANAGER' });
+    expect(created.status).toBe(201);
+
+    const login = await request(app).post('/api/auth/login').send({ email, password });
+    expect(login.status).toBe(200);
+    const manager = bearer(login.body.data.token);
+    const sessionCookie = (login.headers['set-cookie'] as unknown as string[])
+      .find((cookie) => cookie.startsWith('pos_session='))!.split(';')[0];
+    const key = rand();
+    const product = { name: 'Session Test Product', sku: `session-${rand()}`, price: 10, costPrice: 5 };
+
+    await request(app).get('/api/products').set(manager).expect(200);
+    await request(app).post('/api/products').set(manager).set('Idempotency-Key', key)
+      .send(product).expect(201);
+    await vi.waitFor(async () => {
+      const saved = await prisma.idempotencyKey.findFirst({
+        where: { scope: `${tenantOrg}:${created.body.data.id}`, idempotencyKey: key },
+      });
+      expect(saved?.status).toBe('COMPLETED');
+    });
+
+    await request(app).post(`/api/platform/users/${created.body.data.id}/deactivate`)
+      .set(bearer(superToken)).expect(200);
+
+    await request(app).get('/api/products').set(manager).expect(401);
+    await request(app).get('/api/v1/products').set('Cookie', sessionCookie).expect(401);
+    await request(app).post('/api/products').set(manager)
+      .send({ ...product, sku: `${product.sku}-new` }).expect(401);
+    await request(app).post('/api/products').set(manager).set('Idempotency-Key', key)
+      .send(product).expect(401);
+    await request(app).get('/api/realtime/status').set(manager).expect(401);
+    await request(app).get('/api/realtime/stream').set('Cookie', sessionCookie).expect(401);
   });
 });

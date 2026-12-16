@@ -14,7 +14,7 @@ import { createAuditEvent } from '../utils/audit.js';
 import { isValidCurrency, normalizeCurrency } from '../data/currencies.js';
 import {
   BILLING_INTERVALS,
-  runSubscriptionCycle,
+  runOrganizationSubscriptionCycle,
   startSubscription,
   subscriptionOverview,
   attemptCollection,
@@ -196,11 +196,11 @@ router.get('/overview', authMiddleware, async (req: AuthRequest, res: Response) 
 // POST /api/subscriptions/generate-invoices — run the billing cycle now
 router.post('/generate-invoices', authMiddleware, requireRole('OWNER', 'ADMIN'), async (req: AuthRequest, res: Response) => {
   try {
-    const organizationId = req.user!.organizationId!;
-    // The cycle is global by design (the scheduler runs it cross-tenant); a
-    // manual tenant run filters its own rows by re-checking each touched
-    // subscription's owner afterwards — so expose the whole-tick result.
-    const result = await runSubscriptionCycle(req.body?.now ? new Date(String(req.body.now)) : new Date());
+    const organizationId = req.user!.organizationId;
+    if (typeof organizationId !== 'string' || !organizationId) {
+      return res.status(403).json({ success: false, code: 'ORG_CONTEXT_REQUIRED', error: 'Organization context required' });
+    }
+    const result = await runOrganizationSubscriptionCycle(organizationId);
     await createAuditEvent({ organizationId, actorId: req.user!.employeeId, action: 'SUBSCRIPTION_CYCLE_RUN', resourceType: 'SUBSCRIPTION', newValue: result });
     res.json({ success: true, data: result });
   } catch (error) {

@@ -1,8 +1,11 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import crypto from 'node:crypto';
 import request from 'supertest';
+import { totpCode } from '../src/services/crypto';
 import { app } from '../src/index';
 import { prisma } from '../src/db/client';
+import { emitEvent } from '../src/services/eventBus';
+import { reconcileOrgAvailability } from '../src/services/inventoryAvailability';
 
 // ─── Tenant-isolation HTTP integration suite (DB-gated) ─────────────────────
 // The multi-tenant promise: two businesses on the same deployment must never
@@ -165,9 +168,124 @@ suite('tenant isolation over HTTP (DB-gated integration)', () => {
     expect([404, 403], `${label}: A got ${res.status} for B's row`).toContain(res.status);
   };
 
+  it('runs subscription billing only for the authenticated tenant and on server time', async () => {
+    const day = 86_400_000;
+    const now = Date.now();
+    const past = new Date(now - day);
+    const future = new Date(now + day);
+    const seedBilling = async (organizationId: string) => {
+      const plan = await prisma.subscriptionPlan.create({
+        data: { organizationId, name: 'Isolation billing', amount: 10 },
+      });
+      const customer = await prisma.customer.create({ data: { organizationId, name: 'Billing customer' } });
+      const common = { organizationId, planId: plan.id, customerId: customer.id, currentPeriodStart: past };
+      const trial = await prisma.subscription.create({
+        data: { ...common, status: 'TRIALING', trialEnd: past, currentPeriodEnd: future },
+      });
+      const renewal = await prisma.subscription.create({
+        data: { ...common, currentPeriodStart: new Date(now - 2 * day), currentPeriodEnd: past },
+      });
+      const retries = await prisma.subscription.create({
+        data: { ...common, status: 'PAST_DUE', currentPeriodEnd: future },
+      });
+      const makeRetry = (nextRetryAt: Date) => prisma.subscriptionInvoice.create({
+        data: {
+          organizationId, subscriptionId: retries.id, amount: 10,
+          periodStart: past, periodEnd: future, dueDate: past,
+          status: 'DUNNING', attemptCount: 1, nextRetryAt,
+        },
+      });
+      return { trial, renewal, dueRetry: await makeRetry(past), futureRetry: await makeRetry(future) };
+    };
+    const a = await seedBilling(orgA);
+    const b = await seedBilling(orgB);
+
+    const res = await request(app)
+      .post('/api/v1/subscriptions/generate-invoices')
+      .set(bearer(tokenA))
+      .send({ now: '1970-01-01T00:00:00.000Z' });
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({ trialsActivated: 1, periodsAdvanced: 1, needsConsent: 3 });
+    expect(await prisma.subscriptionInvoice.count({
+      where: { organizationId: orgA, subscriptionId: { in: [a.trial.id, a.renewal.id] } },
+    })).toBe(2);
+    expect(await prisma.subscriptionInvoice.findUnique({ where: { id: a.dueRetry.id } }))
+      .toMatchObject({ attemptCount: 2 });
+    expect(await prisma.subscriptionInvoice.findUnique({ where: { id: a.futureRetry.id } }))
+      .toMatchObject({ attemptCount: 1, nextRetryAt: future });
+
+    expect(await prisma.subscription.findUnique({ where: { id: b.trial.id } })).toEqual(b.trial);
+    expect(await prisma.subscription.findUnique({ where: { id: b.renewal.id } })).toEqual(b.renewal);
+    expect(await prisma.subscriptionInvoice.count({ where: { organizationId: orgB } })).toBe(2);
+    expect(await prisma.subscriptionInvoice.findUnique({ where: { id: b.dueRetry.id } })).toEqual(b.dueRetry);
+  });
+
+  it('keeps enabled MFA private and requires the current factor before reenrollment', async () => {
+    const auth = bearer(tokenA);
+    const setup = await request(app).post('/api/auth/mfa/setup').set(auth).expect(200);
+    const code = () => totpCode(setup.body.data.secret);
+    await request(app).post('/api/auth/mfa/enable').set(auth).send({ code: code() }).expect(200);
+    await request(app).post('/api/auth/mfa/setup').set(auth).expect(409);
+
+    const { body: { data: profile } } = await request(app).get('/api/auth/me').set(auth).expect(200);
+    expect(profile.mfaEnabled).toBe(true);
+    expect(profile.organization.id).toBe(orgA);
+    for (const field of ['password', 'mfaSecret', 'resetToken', 'employee.registerPin']) {
+      expect(profile).not.toHaveProperty(field);
+    }
+    await request(app).post('/api/auth/mfa/disable').set(auth).send({ code: code() }).expect(200);
+  });
+
   it('orders: A cannot list or fetch B order', async () => {
     await listHides('/api/orders?limit=100', secret.order, 'orders list');
     await byIdRefuses(`/api/orders/${secret.order}`, 'orders by id');
+  });
+
+  it('manual adjustments only change balances and sellability within the caller’s tenant', async () => {
+    const locationA = (await prisma.location.findFirstOrThrow({ where: { organizationId: orgA } })).id;
+    const productA = await prisma.product.create({
+      data: { organizationId: orgA, name: 'A stock', sku: rand(), price: 10, costPrice: 5, availableForSale: false },
+    });
+    const productB = await prisma.product.create({
+      data: { organizationId: orgB, name: 'B stock', sku: rand(), price: 10, costPrice: 5, availableForSale: false },
+    });
+    const productIds = [productA.id, productB.id];
+    const adjust = (productId: string, locationId: string, quantity = 5) =>
+      request(app).post('/api/inventory-ops/adjust').set(bearer(tokenA))
+        .send({ productId, locationId, quantity, type: 'ADJUSTMENT' });
+    const sellable = async (productId: string) =>
+      (await prisma.product.findUniqueOrThrow({ where: { id: productId } })).availableForSale;
+
+    try {
+      const foreignBalance = await prisma.inventoryBalance.create({
+        data: { productId: productB.id, locationId: locationB, quantity: 10 },
+      });
+      expect((await adjust(productB.id, locationB)).status).toBe(404);
+      expect((await adjust(productB.id, locationA)).status).toBe(404);
+      expect((await adjust(productA.id, locationB)).status).toBe(404);
+      expect((await adjust(productA.id, crypto.randomUUID())).status).toBe(404);
+      expect(await prisma.inventoryBalance.findMany({ where: { productId: { in: productIds } } }))
+        .toEqual([foreignBalance]);
+      expect(await prisma.inventoryMovement.count({ where: { balanceId: foreignBalance.id } })).toBe(0);
+
+      await emitEvent({ organizationId: orgA, event: 'inventory.changed', data: { productId: productB.id } });
+      expect(await sellable(productB.id)).toBe(false);
+
+      // A legacy mixed-tenant balance must not keep A's product on sale.
+      await prisma.inventoryBalance.create({
+        data: { productId: productA.id, locationId: locationB, quantity: 20 },
+      });
+      expect((await adjust(productA.id, locationA)).status).toBe(200);
+      expect(await sellable(productA.id)).toBe(true);
+      expect((await adjust(productA.id, locationA, -5)).status).toBe(200);
+      expect(await sellable(productA.id)).toBe(false);
+      await reconcileOrgAvailability(orgA);
+      expect(await sellable(productA.id)).toBe(false);
+    } finally {
+      await prisma.inventoryMovement.deleteMany({ where: { balance: { productId: { in: productIds } } } });
+      await prisma.inventoryBalance.deleteMany({ where: { productId: { in: productIds } } });
+      await prisma.product.deleteMany({ where: { id: { in: productIds } } });
+    }
   });
 
   it('payments: A cannot fetch B payment by id', async () => {
@@ -192,6 +310,58 @@ suite('tenant isolation over HTTP (DB-gated integration)', () => {
     await byIdRefuses(`/api/mesh/locations/${secret.locationB}`, 'mesh location');
   });
 
+  it('sync: inventory adjustments require both targets to belong to the caller', async () => {
+    const locationA = await prisma.location.findFirstOrThrow({ where: { organizationId: orgA } });
+    const [productA, productB] = await prisma.$transaction([orgA, orgB].map((organizationId) =>
+      prisma.product.create({
+        data: { organizationId, name: 'Sync test product', sku: rand(), price: 2, costPrice: 1 },
+      }),
+    ));
+    const balances = { productId: { in: [productA.id, productB.id] } };
+
+    try {
+      const foreignBalance = await prisma.inventoryBalance.create({
+        data: { productId: productB.id, locationId: locationB, quantity: 20 },
+      });
+      const transactions = [
+        [productB.id, locationB],
+        [productA.id, locationB],
+        [productB.id, locationA.id],
+        [`missing-${rand()}`, locationA.id],
+        [productA.id, locationA.id],
+      ].map(([productId, locationId], sequenceNo) => ({
+        transactionId: rand(), deviceId: 'isolation-sync', sequenceNo,
+        type: 'INVENTORY_ADJUSTMENT', deviceTimestamp: new Date().toISOString(),
+        payload: { productId, locationId, quantity: 2.5 },
+      }));
+
+      const sync = (batch: typeof transactions) =>
+        request(app).post('/api/sync/transactions').set(bearer(tokenA)).send({ transactions: batch });
+      const response = await sync(transactions);
+      expect(response.status).toBe(200);
+      expect(response.body.data).toEqual({
+        accepted: 1, duplicates: 0, failed: 4,
+        results: transactions.map(({ transactionId }, index) => index < 4
+          ? { transactionId, status: 'CONFLICT', error: 'Inventory adjustment target is invalid or unavailable' }
+          : { transactionId, status: 'SYNCED', result: { applied: true, newQuantity: 2.5 } }),
+      });
+
+      const retry = await sync(transactions.slice(-1));
+      expect(retry.body.data).toMatchObject({ accepted: 0, duplicates: 1, failed: 0 });
+
+      const rows = await prisma.inventoryBalance.findMany({ where: balances, include: { movements: true } });
+      expect(rows).toHaveLength(2);
+      expect(rows.find(({ id }) => id === foreignBalance.id)).toMatchObject({ quantity: 20, movements: [] });
+      const owned = rows.find(({ productId, locationId }) => productId === productA.id && locationId === locationA.id);
+      expect(owned?.quantity).toBe(2.5);
+      expect(owned?.movements).toHaveLength(1);
+      expect(owned?.movements[0]).toMatchObject({ quantity: 2.5, reference: transactions[4].transactionId });
+    } finally {
+      await prisma.inventoryMovement.deleteMany({ where: { balance: balances } });
+      await prisma.inventoryBalance.deleteMany({ where: balances });
+    }
+  });
+
   it('apps: A cannot see B installation or custom field', async () => {
     await listHides('/api/apps/installs', secret.install, 'app installs');
     await listHides('/api/apps/fields', secret.field, 'custom fields');
@@ -208,6 +378,54 @@ suite('tenant isolation over HTTP (DB-gated integration)', () => {
 
   it('benchmark: A cannot see B snapshot', async () => {
     await listHides('/api/benchmark/snapshots', secret.benchmark, 'benchmark snapshots');
+  });
+
+  it('stock counts require ownership of the location and every product before writing', async () => {
+    const locationA = await prisma.location.findFirstOrThrow({ where: { organizationId: orgA } });
+    const createProduct = (organizationId: string) => prisma.product.create({
+      data: { organizationId, name: 'Count fixture', sku: rand(), price: 1, costPrice: 0 },
+    });
+    const productA = await createProduct(orgA);
+    const productB = await createProduct(orgB);
+    const balance = await prisma.inventoryBalance.create({
+      data: { productId: productA.id, locationId: locationA.id, quantity: 3 },
+    });
+    const notes = `Stock count isolation ${rand()}`;
+    const ownedItem = { productId: productA.id, expected: 3, counted: 0 };
+    const submit = (locationId: string, items: Array<typeof ownedItem>) =>
+      request(app).post('/api/inventory-ops/counts').set(bearer(tokenA)).send({ locationId, items, notes });
+
+    try {
+      const foreignLocation = await submit(locationB, [ownedItem]);
+      expect(foreignLocation.status).toBe(404);
+
+      // A zero variance still needs authorization: it can trigger availability reconciliation.
+      const mixedProducts = await submit(locationA.id, [
+        ownedItem,
+        { productId: productB.id, expected: 0, counted: 0 },
+      ]);
+      expect(mixedProducts.status).toBe(404);
+
+      expect(await prisma.stockCount.count({ where: { organizationId: orgA, notes } })).toBe(0);
+      expect(await prisma.inventoryMovement.count({ where: { balanceId: balance.id } })).toBe(0);
+      expect((await prisma.inventoryBalance.findUniqueOrThrow({ where: { id: balance.id } })).quantity).toBe(3);
+      expect((await prisma.product.findUniqueOrThrow({ where: { id: productB.id } })).availableForSale)
+        .toBe(productB.availableForSale);
+
+      const ownCount = await submit(locationA.id, [ownedItem, { ...ownedItem, expected: 0 }]);
+      expect(ownCount.status).toBe(201);
+      expect(ownCount.body.data).toMatchObject({ organizationId: orgA, status: 'COMPLETED' });
+      expect(ownCount.body.data.items).toHaveLength(2);
+      expect(await prisma.inventoryMovement.findMany({ where: { balanceId: balance.id } })).toMatchObject([
+        { type: 'COUNT', quantity: -3, reference: ownCount.body.data.id },
+      ]);
+      expect((await prisma.inventoryBalance.findUniqueOrThrow({ where: { id: balance.id } })).quantity).toBe(0);
+      expect((await prisma.product.findUniqueOrThrow({ where: { id: productA.id } })).availableForSale).toBe(false);
+    } finally {
+      await prisma.stockCount.deleteMany({ where: { organizationId: orgA, notes } });
+      await prisma.inventoryMovement.deleteMany({ where: { balanceId: balance.id } });
+      await prisma.inventoryBalance.delete({ where: { id: balance.id } });
+    }
   });
 
   it('positive control: B still sees its own rows with its own token', async () => {

@@ -263,8 +263,11 @@ export function authorizeCharge(input: {
 
   const type = String(mandate.type || 'RECURRING').toUpperCase();
   const origin = String(input.chargeOrigin || 'RECURRING_SUBSCRIPTION').toUpperCase();
-  if (type === 'RECURRING' && origin === 'NO_SHOW') {
-    return { ok: false, code: 'MANDATE_MISMATCH', display, reason: 'A no-show penalty needs an UNACCOUNTPROMISSORY mandate.' };
+  if (origin === 'NO_SHOW') {
+    const requiredType = mandateTypeFor(origin);
+    if (type !== requiredType) {
+      return { ok: false, code: 'MANDATE_MISMATCH', display, reason: `A no-show penalty needs an ${requiredType} mandate.` };
+    }
   }
   if (type === 'UNSPECIFIED' && origin === 'RECURRING_SUBSCRIPTION') {
     return { ok: false, code: 'MANDATE_MISMATCH', display, reason: 'A scheduled subscription needs a RECURRING mandate, not an unspecific one.' };

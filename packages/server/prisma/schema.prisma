@@ -238,6 +238,7 @@ model User {
   name                String
   role                String    @default("CASHIER") // OWNER, ADMIN, MANAGER, CASHIER
   isActive            Boolean   @default(true)
+  authVersion         Int       @default(0) // incremented on deactivation to revoke sessions and MFA challenges
   resetToken          String? // hashed password-reset token (§37 secrets never stored in plain text)
   resetTokenExpires   DateTime?
   mfaSecret           String? // base32 TOTP secret (§37 MFA); never returned once enabled

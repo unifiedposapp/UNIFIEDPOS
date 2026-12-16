@@ -136,7 +136,7 @@ async function openInvoice(
   periodEnd: Date,
 ) {
   const existing = await prisma.subscriptionInvoice.findFirst({
-    where: { subscriptionId: sub.id, periodStart },
+    where: { organizationId: sub.organizationId, subscriptionId: sub.id, periodStart },
   });
   if (existing) return existing;
   return prisma.subscriptionInvoice.create({
@@ -156,14 +156,17 @@ async function openInvoice(
 }
 
 /** Attempt collection on one open/past-due invoice. Returns true when paid. */
-export async function attemptCollection(invoiceId: string): Promise<{ paid: boolean; status: string; reference?: string; message?: string; code?: string }> {
+export async function attemptCollection(
+  invoiceId: string,
+  scope: { organizationId?: string } = {},
+): Promise<{ paid: boolean; status: string; reference?: string; message?: string; code?: string }> {
   const invoice = await prisma.subscriptionInvoice.findFirst({
-    where: { id: invoiceId, status: { in: ['OPEN', 'UNPAID', 'DUNNING'] } },
+    where: { ...scope, id: invoiceId, status: { in: ['OPEN', 'UNPAID', 'DUNNING'] } },
   });
   if (!invoice) return { paid: false, status: 'NOT_FOUND' };
-  const sub = await prisma.subscription.findUnique({ where: { id: invoice.subscriptionId } });
+  const sub = await prisma.subscription.findUnique({ where: { id: invoice.subscriptionId, organizationId: invoice.organizationId } });
   if (!sub) return { paid: false, status: 'NO_SUBSCRIPTION' };
-  const plan = await prisma.subscriptionPlan.findUnique({ where: { id: sub.planId } });
+  const plan = await prisma.subscriptionPlan.findUnique({ where: { id: sub.planId, organizationId: sub.organizationId } });
 
   // A renewal is a merchant-initiated charge, so it needs the card *and* the
   // consent behind it. Checking that here — instead of firing a tokenless charge
@@ -174,11 +177,17 @@ export async function attemptCollection(invoiceId: string): Promise<{ paid: bool
   })) as StoredMethodLike[];
   const method = selectDefaultMethod(methods, { at: new Date(), preferNetworkToken: true });
   const mandateRows = method
-    ? await prisma.paymentMandate.findMany({ where: { cardMethodId: method.id, status: 'ACTIVE' }, orderBy: { consentAt: 'desc' } })
+    ? await prisma.paymentMandate.findMany({
+      where: { cardMethodId: method.id, organizationId: sub.organizationId, customerId: sub.customerId, status: 'ACTIVE' },
+      orderBy: { consentAt: 'desc' },
+    })
     : [];
-  // Prefer the mandate whose interval matches the plan; fall back to any live one
-  // so an annual plan on a broadly-worded consent still bills.
-  const mandateRow = (plan ? mandateRows.find((row) => row.interval === plan.interval) : null) ?? mandateRows[0] ?? null;
+  // Consent is recorded per interval, with no broader scheduling policy.
+  // Check the stored invoice period too: the plan can change after invoicing.
+  const interval = BILLING_INTERVALS.find((value) => value === plan?.interval);
+  const mandateRow = interval && invoice.periodEnd >= intervalEnd(invoice.periodStart, interval)
+    ? mandateRows.find((row) => row.type === 'RECURRING' && row.interval === interval)
+    : null;
   const mandate: MandateLike | null = mandateRow
     ? { ...mandateRow, amountCap: mandateRow.amountCap == null ? null : Number(mandateRow.amountCap), firstAmount: mandateRow.firstAmount == null ? null : Number(mandateRow.firstAmount) }
     : null;
@@ -203,12 +212,15 @@ export async function attemptCollection(invoiceId: string): Promise<{ paid: bool
     // revoked consent stays exactly as broken on the next pass, so the ladder parks
     // the invoice (null window = the sweep skips it) until the customer acts.
     const blocked = isTerminalFailure(verdict.code);
+    const reason = verdict.code === 'NO_MANDATE'
+      ? 'A recurring mandate covering the subscription billing interval is required.'
+      : verdict.reason;
     await prisma.subscriptionInvoice.update({
       where: { id: invoice.id },
-      data: { status: 'DUNNING', attemptCount: attempts, nextRetryAt: blocked ? null : retryAt, failureCode: verdict.code ?? 'NO_METHOD', failureReason: verdict.reason ?? null },
+      data: { status: 'DUNNING', attemptCount: attempts, nextRetryAt: blocked ? null : retryAt, failureCode: verdict.code ?? 'NO_METHOD', failureReason: reason ?? null },
     });
     await prisma.subscription.update({ where: { id: sub.id }, data: { status: 'PAST_DUE' } });
-    return { paid: false, status: 'NEEDS_CONSENT', code: verdict.code, message: verdict.reason ?? 'No chargeable stored card' };
+    return { paid: false, status: 'NEEDS_CONSENT', code: verdict.code, message: reason ?? 'No chargeable stored card' };
   }
 
   const charge = await createCharge({
@@ -292,19 +304,28 @@ export interface CycleResult {
  *     retry window says so),
  *  4. expire nothing — the ladder in attemptCollection handles final failure.
  */
-export async function runSubscriptionCycle(now = new Date()): Promise<CycleResult> {
+export function runSubscriptionCycle(now = new Date()): Promise<CycleResult> {
+  return runCycle(now, {});
+}
+
+/** Manual tenant runs always use server time and require an organization. */
+export function runOrganizationSubscriptionCycle(organizationId: string): Promise<CycleResult> {
+  return runCycle(new Date(), { organizationId });
+}
+
+async function runCycle(now: Date, scope: { organizationId?: string }): Promise<CycleResult> {
   const result: CycleResult = { trialsActivated: 0, periodsAdvanced: 0, invoicesCharged: 0, dunned: 0, needsConsent: 0, cancelled: 0 };
   // The models are relation-free by migration design, so plans are fetched
   // through a per-tick cache instead of `include`.
   const planCache = new Map<string, Awaited<ReturnType<typeof prisma.subscriptionPlan.findUnique>> | null>();
   const planOf = async (planId: string) => {
-    if (!planCache.has(planId)) planCache.set(planId, await prisma.subscriptionPlan.findUnique({ where: { id: planId } }));
+    if (!planCache.has(planId)) planCache.set(planId, await prisma.subscriptionPlan.findUnique({ where: { ...scope, id: planId } }));
     return planCache.get(planId);
   };
 
   // 1. Trial → active
   const trials = await prisma.subscription.findMany({
-    where: { status: 'TRIALING', trialEnd: { not: null, lte: now } },
+    where: { ...scope, status: 'TRIALING', trialEnd: { not: null, lte: now } },
     take: 500,
   });
   for (const sub of trials) {
@@ -322,7 +343,7 @@ export async function runSubscriptionCycle(now = new Date()): Promise<CycleResul
 
   // 2. Period elapsed → advance + new invoice (or cancel at period end)
   const due = await prisma.subscription.findMany({
-    where: { status: 'ACTIVE', currentPeriodEnd: { lte: now } },
+    where: { ...scope, status: 'ACTIVE', currentPeriodEnd: { lte: now } },
     take: 500,
   });
   for (const sub of due) {
@@ -344,18 +365,18 @@ export async function runSubscriptionCycle(now = new Date()): Promise<CycleResul
   // the retry window says so. Driven from the subscription side so only live
   // (ACTIVE/PAST_DUE) billing relationships are ever charged.
   const billable = await prisma.subscription.findMany({
-    where: { status: { in: ['ACTIVE', 'PAST_DUE'] } },
+    where: { ...scope, status: { in: ['ACTIVE', 'PAST_DUE'] } },
     take: 500,
   });
   for (const sub of billable) {
     const invoices = await prisma.subscriptionInvoice.findMany({
-      where: { subscriptionId: sub.id, status: { in: ['OPEN', 'DUNNING'] } },
+      where: { organizationId: sub.organizationId, subscriptionId: sub.id, status: { in: ['OPEN', 'DUNNING'] } },
       take: 12,
     });
     for (const invoice of invoices) {
       const windowStart = invoice.status === 'OPEN' ? invoice.dueDate : invoice.nextRetryAt;
       if (!windowStart || windowStart > now) continue;
-      const outcome = await attemptCollection(invoice.id);
+      const outcome = await attemptCollection(invoice.id, { organizationId: sub.organizationId });
       if (outcome.paid) result.invoicesCharged += 1;
       else if (outcome.status === 'NEEDS_CONSENT') result.needsConsent += 1;
       else if (outcome.status === 'PAST_DUE' || outcome.status === 'DUNNING_EXHAUSTED') {

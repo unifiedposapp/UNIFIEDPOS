@@ -1,19 +1,73 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
+import { z } from 'zod';
 import { getJwtSecret } from '../services/crypto.js';
-import { SESSION_COOKIE } from '../services/session.js';
+import { prisma } from '../db/client.js';
+import { hasCurrentAuthVersion, SESSION_COOKIE } from '../services/session.js';
+
+// Completed sessions have an expiry and no purpose-specific scope. authVersion is
+// carried so a token minted before a deactivation can be refused after it.
+const claim = z.string().regex(/\S/);
+const sessionClaims = z.object({
+  id: claim,
+  email: claim,
+  role: claim,
+  organizationId: claim.optional(),
+  employeeId: claim.optional(),
+  authVersion: z.number().int().nonnegative().optional(),
+  exp: z.number(),
+  scope: z.never().optional(),
+});
 
 export interface AuthRequest extends Request {
-  user?: {
-    id: string;
-    email: string;
-    role: string;
-    organizationId?: string;
-    employeeId?: string;
-  };
+  user?: Omit<z.infer<typeof sessionClaims>, 'exp' | 'scope'>;
 }
 
-export function authMiddleware(req: AuthRequest, res: Response, next: NextFunction): void {
+export type SessionClaims = z.infer<typeof sessionClaims>;
+
+/**
+ * Verifies the signature and the completed-session claim shape only. Safe for
+ * pre-auth middlewares (idempotency scoping) that must reject purpose-scoped
+ * tokens without paying for an account read. Never use this to authenticate.
+ */
+export function decodeSessionClaims(token: string): SessionClaims | null {
+  let decoded: unknown;
+  try {
+    decoded = jwt.verify(token, getJwtSecret());
+  } catch {
+    return null;
+  }
+  try {
+    return sessionClaims.parse(decoded);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The single definition of "a live staff session". A token qualifies only when it
+ * (a) verifies against the signing secret, (b) has the completed-session claim
+ * shape with NO purpose scope — MFA challenges, device and portal tokens all set
+ * `scope` and must never be replayable as a session, and (c) still maps to an
+ * active account whose authVersion has not been bumped (or deleted outright) since
+ * the token was signed. Steps (b) and (c) close the cross-tenant and
+ * deactivated-account findings at the one choke point every route already uses.
+ */
+export async function verifySessionToken(token: string): Promise<NonNullable<AuthRequest['user']> | null> {
+  const claims = decodeSessionClaims(token);
+  if (!claims) return null;
+
+  const account = await prisma.user.findUnique({
+    where: { id: claims.id },
+    select: { isActive: true, authVersion: true },
+  });
+  if (!hasCurrentAuthVersion(account, claims.authVersion)) return null;
+
+  const { exp: _exp, scope: _scope, ...session } = claims;
+  return session;
+}
+
+export async function authMiddleware(req: AuthRequest, res: Response, next: NextFunction): Promise<void> {
   // Dual-mode: accept an Authorization: Bearer header OR the httpOnly session
   // cookie. The header takes precedence when both are present.
   const bearer = req.headers.authorization?.startsWith('Bearer ')
@@ -28,51 +82,46 @@ export function authMiddleware(req: AuthRequest, res: Response, next: NextFuncti
   }
 
   try {
-    const decoded = jwt.verify(token, getJwtSecret()) as {
-      id: string;
-      email: string;
-      role: string;
-      organizationId?: string;
-      employeeId?: string;
-    };
-    req.user = decoded;
+    const session = await verifySessionToken(token);
+    if (!session) {
+      res.status(401).json({ success: false, error: 'Invalid or expired token' });
+      return;
+    }
+    req.user = session;
 
-    // Cross-tenant guard for platform operators. Every tenant-data route in
-    // this API reads req.user.organizationId (a JWT claim that only exists when
-    // the caller has an Employee row). A SUPER_ADMIN authenticates WITHOUT one,
-    // because the operator sits above every tenant. Letting such a token reach a
-    // tenant handler makes Prisma throw a null-FK error and surface as a 500.
-    // Rather than guard the ~400 call sites individually, we enforce the rule at
-    // this single choke point: an organization-less operator may only touch the
-    // auth surface and the /platform console; anything else is a clean 403.
-    // Tenant users (who always carry an organizationId) are unaffected, so this
-    // never changes existing behaviour for them.
-    if (req.user.role === 'SUPER_ADMIN' && !req.user.organizationId && !isOrgLessAllowed(req)) {
+    // Tenant handlers rely on this claim for every role, including operators.
+    if (!req.user.organizationId && !isOrgLessAllowed(req)) {
       res.status(403).json({
         success: false,
         code: 'ORG_CONTEXT_REQUIRED',
-        error: 'Platform operators have no organization context; only /auth and /platform APIs are available to this account.',
+        error: 'An organization context is required for this endpoint.',
       });
       return;
     }
 
     next();
-  } catch {
-    res.status(401).json({ success: false, error: 'Invalid or expired token' });
+  } catch (error) {
+    next(error);
   }
 }
 
-// Path prefixes an organization-less SUPER_ADMIN is allowed to reach. Both the
+// Path prefixes a session without an organization is allowed to reach. Both the
 // raw (/api) and versioned (/api/v1) mounts are covered, for the exact segment,
 // a nested path, or a query string. /api/slo and /api/security are platform
 // reliability + network-defense consoles (see routes/slo.ts, routes/security.ts)
-// whose data is scoped to PLATFORM, not to any one tenant.
+// whose data is scoped to PLATFORM, not to any one tenant. The auth surface is
+// listed per endpoint rather than by prefix because /api/auth/users is tenant
+// staff administration: an organization-less operator must not reach it.
 const ORG_LESS_ALLOWED_PREFIXES = [
-  '/api/auth',
+  '/api/auth/me',
+  '/api/auth/logout',
+  '/api/auth/mfa',
   '/api/platform',
   '/api/slo',
   '/api/security',
-  '/api/v1/auth',
+  '/api/v1/auth/me',
+  '/api/v1/auth/logout',
+  '/api/v1/auth/mfa',
   '/api/v1/platform',
   '/api/v1/slo',
   '/api/v1/security',

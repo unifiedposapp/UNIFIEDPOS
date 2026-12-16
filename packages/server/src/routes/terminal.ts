@@ -16,6 +16,7 @@ import { Router, Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '../db/client.js';
 import { AuthRequest, authMiddleware, requireRole } from '../middleware/auth.js';
+import { requirePaymentPermission } from '../middleware/paymentPermission.js';
 import { handleError } from '../middleware/error.js';
 import { createAuditEvent } from '../utils/audit.js';
 import {
@@ -39,6 +40,20 @@ const router = Router();
 const MANAGERS = requireRole('OWNER', 'ADMIN', 'MANAGER');
 
 const money = (n: number) => Math.round((Number(n) || 0) * 100) / 100;
+
+const SETTLED_STATUSES = ['COMPLETED', 'CAPTURED', 'SETTLED', 'RECONCILED'];
+
+/**
+ * What a payment actually left with the merchant. A refund takes money back out of
+ * the order (the row keeps its captured amount and records refundedAmount), so a
+ * refunded charge must stop counting towards the balance it no longer covers.
+ */
+function retainedTotal(payment: { status: string; amount: unknown; metadata?: unknown }): number {
+  const partiallyRefunded = payment.status === 'PARTIALLY_REFUNDED';
+  if (!SETTLED_STATUSES.includes(payment.status) && !partiallyRefunded) return 0;
+  const refunded = Number((payment.metadata as Record<string, unknown> | null)?.refundedAmount ?? 0);
+  return money(Math.max(Number(payment.amount) - refunded, 0));
+}
 
 // ─── Provider status ───────────────────────────────────────────────────────
 
@@ -258,9 +273,7 @@ router.post('/charge', authMiddleware, async (req: AuthRequest, res: Response) =
       return res.status(409).json({ success: false, message: `Order is already ${order.status}` });
     }
 
-    const paid = order.payments
-      .filter((p) => ['COMPLETED', 'CAPTURED', 'SETTLED', 'RECONCILED'].includes(p.status))
-      .reduce((s, p) => s + Number(p.amount), 0);
+    const paid = money(order.payments.reduce((s, p) => s + retainedTotal(p), 0));
 
     const due = money(Number(order.totalAmount) - paid);
     const amount = body.amount ?? due;
@@ -435,8 +448,9 @@ router.post('/payments/:paymentId/capture', authMiddleware, async (req: AuthRequ
     }
 
     const adjustedTip = money(total - authorised);
-    const [updated] = await prisma.$transaction([
-      prisma.payment.update({
+    const adjustedTotal = money(Number(payment.order.totalAmount) + adjustedTip);
+    const { payment: updated, covered, settled } = await prisma.$transaction(async (tx) => {
+      const paymentRow = await tx.payment.update({
         where: { id: payment.id },
         data: {
           amount: total,
@@ -444,17 +458,31 @@ router.post('/payments/:paymentId/capture', authMiddleware, async (req: AuthRequ
           status: 'COMPLETED',
           metadata: { ...(payment.metadata as Record<string, unknown> | null ?? {}), capturedAt: new Date().toISOString() },
         },
-      }),
-      prisma.order.update({
+      });
+      // The tip belongs to both sides of the ledger: the guest owes it and has now
+      // paid it. Raise the total first, then settle against the adjusted figure.
+      const orderRow = await tx.order.update({
         where: { id: payment.order.id },
         data: {
           tipAmount: money(Number(payment.order.tipAmount) + adjustedTip),
-          totalAmount: money(Number(payment.order.totalAmount) + adjustedTip),
-          status: 'PAID',
-          completedAt: new Date(),
+          totalAmount: adjustedTotal,
         },
-      }),
-    ]);
+      });
+      // Recount every payment on the order, read back inside this transaction so a
+      // concurrent second capture cannot be missed. One authorisation covering only
+      // part of the bill leaves the order unpaid: marking it PAID here would write
+      // the remaining balance off instead of leaving it collectable.
+      const payments = await tx.payment.findMany({
+        where: { orderId: payment.order.id },
+        select: { status: true, amount: true, metadata: true },
+      });
+      const coveredTotal = money(payments.reduce((sum, p) => sum + retainedTotal(p), 0));
+      const settled = coveredTotal >= money(adjustedTotal) - 0.001;
+      if (settled && orderRow.status !== 'PAID') {
+        await tx.order.update({ where: { id: orderRow.id }, data: { status: 'PAID', completedAt: new Date() } });
+      }
+      return { payment: paymentRow, covered: coveredTotal, settled };
+    });
 
     await createAuditEvent({
       organizationId,
@@ -463,7 +491,7 @@ router.post('/payments/:paymentId/capture', authMiddleware, async (req: AuthRequ
       resourceType: 'PAYMENT',
       resourceId: payment.id,
       previousValue: { authorised, tip: Number(payment.tipAmount ?? 0) },
-      newValue: { captured: total, tip: adjustedTip },
+      newValue: { captured: total, tip: adjustedTip, orderTotal: adjustedTotal, covered, settled },
     });
 
     // The captured total differs from the authorisation by the tip, and the cost
@@ -478,14 +506,25 @@ router.post('/payments/:paymentId/capture', authMiddleware, async (req: AuthRequ
       capturedAt: new Date(),
     }).catch(() => null);
 
-    res.json({ success: true, data: { payment: updated, captured: captured.data, tip: adjustedTip } });
+    res.json({
+      success: true,
+      data: {
+        payment: updated,
+        captured: captured.data,
+        tip: adjustedTip,
+        orderTotal: adjustedTotal,
+        covered,
+        // The terminal needs to know the table is not finished with yet.
+        balanceDue: money(Math.max(adjustedTotal - covered, 0)),
+      },
+    });
   } catch (error) {
     handleError(error, res);
   }
 });
 
 // POST /api/terminal/payments/:paymentId/cancel - release the hold
-router.post('/payments/:paymentId/cancel', authMiddleware, async (req: AuthRequest, res: Response) => {
+router.post('/payments/:paymentId/cancel', authMiddleware, requirePaymentPermission('VOID'), async (req: AuthRequest, res: Response) => {
   try {
     const organizationId = req.user!.organizationId!;
     const payment = await loadPayment(organizationId, String(req.params.paymentId));
@@ -519,7 +558,7 @@ router.post('/payments/:paymentId/cancel', authMiddleware, async (req: AuthReque
 });
 
 // POST /api/terminal/payments/:paymentId/refund
-router.post('/payments/:paymentId/refund', authMiddleware, MANAGERS, async (req: AuthRequest, res: Response) => {
+router.post('/payments/:paymentId/refund', authMiddleware, MANAGERS, requirePaymentPermission('REFUND'), async (req: AuthRequest, res: Response) => {
   try {
     const organizationId = req.user!.organizationId!;
     const body = z.object({ amount: z.number().positive().optional(), reason: z.string().max(500).optional() }).parse(req.body ?? {});

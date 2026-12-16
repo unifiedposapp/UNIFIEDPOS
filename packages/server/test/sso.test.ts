@@ -1,9 +1,6 @@
-// ─── SSO service unit tests (pure — no DB, no network) ──────────────────────
-// Covers the fail-closed contract of the SAML assertion reader, the AuthnRequest
-// builder/deflater round-trip, domain-whitelist matching and the signed state
-// token. These are the security-critical primitives; the route layer around
-// them is thin glue.
-import { describe, it, expect } from 'vitest';
+// ─── SSO service unit tests (no DB, no network) ──────────────────────────────
+import { afterEach, describe, it, expect, vi } from 'vitest';
+import { prisma } from '../src/db/client.js';
 import zlib from 'node:zlib';
 import {
   samlAuthnRequestXml,
@@ -13,6 +10,7 @@ import {
   signOidcState,
   verifyOidcState,
   publicConnection,
+  resolveOrProvisionUser,
 } from '../src/services/sso.js';
 
 const ENTITY = 'https://idp.example.com/entity';
@@ -112,5 +110,56 @@ describe('publicConnection', () => {
     const pub = publicConnection({ id: '1', providerType: 'OIDC', label: '', clientId: 'cid', issuer: null, metadataUrl: null, domainWhitelist: null, enabled: true, clientSecret: 'encrypted-blob' });
     expect(pub.hasSecret).toBe(true);
     expect(JSON.stringify(pub)).not.toContain('encrypted-blob');
+  });
+});
+
+describe('resolveOrProvisionUser', () => {
+  const tenantId = 'tenant-a';
+  const email = 'person@example.com';
+  const user = { id: 'user-1', email, role: 'STAFF' };
+  const member = { id: 'employee-1', organizationId: tenantId };
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it.each([
+    { role: 'STAFF', employee: null },
+    { role: 'STAFF', employee: { ...member, organizationId: 'tenant-b' } },
+    { role: 'SUPER_ADMIN', employee: null },
+    { role: 'SUPER_ADMIN', employee: member },
+    { role: 'OWNER', employee: member },
+  ])('rejects ineligible accounts without writing membership (%j)', async ({ role, employee }) => {
+    vi.spyOn(prisma.user, 'findUnique').mockResolvedValue({ ...user, role, employee } as never);
+    const transaction = vi.spyOn(prisma, '$transaction');
+
+    await expect(resolveOrProvisionUser(tenantId, email)).rejects.toMatchObject({ status: 403 });
+    expect(transaction).not.toHaveBeenCalled();
+  });
+
+  it('reuses existing staff only inside their own tenant', async () => {
+    const findUser = vi.spyOn(prisma.user, 'findUnique').mockResolvedValue({ ...user, employee: member } as never);
+    const transaction = vi.spyOn(prisma, '$transaction');
+
+    await expect(resolveOrProvisionUser(tenantId, email.toUpperCase())).resolves.toEqual({ user, employee: member });
+    expect(findUser).toHaveBeenCalledWith(expect.objectContaining({ where: { email } }));
+    expect(transaction).not.toHaveBeenCalled();
+  });
+
+  it('provisions a new account as staff with tenant membership and location access', async () => {
+    vi.spyOn(prisma.user, 'findUnique').mockResolvedValue(null);
+    const tx = {
+      user: { create: vi.fn().mockResolvedValue(user) },
+      employee: { create: vi.fn().mockResolvedValue(member) },
+      location: { findFirst: vi.fn().mockResolvedValue({ id: 'location-1' }) },
+      employeeLocation: { upsert: vi.fn() },
+    };
+    vi.spyOn(prisma, '$transaction').mockImplementation(async (callback) => callback(tx as never));
+
+    await expect(resolveOrProvisionUser(tenantId, email.toUpperCase(), 'Person')).resolves.toEqual({ user, employee: member });
+    expect(tx.user.create).toHaveBeenCalledWith({ data: expect.objectContaining({ email, role: 'STAFF', name: 'Person' }) });
+    expect(tx.employee.create).toHaveBeenCalledWith({ data: expect.objectContaining({ userId: user.id, organizationId: tenantId }) });
+    expect(tx.location.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { organizationId: tenantId } }));
+    expect(tx.employeeLocation.upsert).toHaveBeenCalledWith(expect.objectContaining({
+      create: { employeeId: member.id, locationId: 'location-1' },
+    }));
   });
 });

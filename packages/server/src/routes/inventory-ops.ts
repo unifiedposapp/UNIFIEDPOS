@@ -2,7 +2,7 @@ import { Router, Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '../db/client.js';
 import { AuthRequest, authMiddleware } from '../middleware/auth.js';
-import { validateRequest, handleError } from '../middleware/error.js';
+import { validateRequest, handleError, HttpError } from '../middleware/error.js';
 import { createAuditEvent } from '../utils/audit.js';
 import { emitEvent } from '../services/eventBus.js';
 import { reconcileProductAvailability } from '../services/inventoryAvailability.js';
@@ -244,58 +244,79 @@ router.get('/counts', authMiddleware, async (req: AuthRequest, res: Response) =>
 // POST /api/inventory-ops/counts - Create and complete stock count
 router.post('/counts', authMiddleware, validateRequest(stockCountSchema), async (req: AuthRequest, res: Response) => {
   try {
-    const { locationId, notes, items } = req.body;
-    const orgId = req.user!.organizationId!;
+    const { locationId, notes, items } = req.body as z.infer<typeof stockCountSchema>;
+    const orgId = req.user!.organizationId;
+    const employeeId = req.user!.employeeId;
+    if (!orgId) {
+      return res.status(403).json({ success: false, message: 'Organization context required' });
+    }
+    const productIds = [...new Set(items.map(item => item.productId))];
 
-    const count = await prisma.stockCount.create({
-      data: {
-        organizationId: orgId,
-        locationId,
-        notes,
-        countedBy: req.user!.employeeId,
-        status: 'COMPLETED',
-        countedAt: new Date(),
-        items: {
-          create: items.map((item: any) => ({
-            productId: item.productId,
-            expected: item.expected,
-            counted: item.counted,
-            variance: item.counted - item.expected,
-          })),
+    const count = await prisma.$transaction(async (tx) => {
+      const location = await tx.location.findUnique({
+        where: { id: locationId, organizationId: orgId },
+        select: { id: true },
+      });
+      if (!location) throw new HttpError(404, 'Location not found');
+
+      const ownedProducts = await tx.product.count({
+        where: { id: { in: productIds }, organizationId: orgId },
+      });
+      if (ownedProducts !== productIds.length) throw new HttpError(404, 'Product not found');
+
+      const count = await tx.stockCount.create({
+        data: {
+          organizationId: orgId,
+          locationId,
+          notes,
+          countedBy: employeeId,
+          status: 'COMPLETED',
+          countedAt: new Date(),
+          items: {
+            create: items.map(item => ({
+              productId: item.productId,
+              expected: item.expected,
+              counted: item.counted,
+              variance: item.counted - item.expected,
+            })),
+          },
         },
-      },
-      include: { items: true },
-    });
+        include: { items: true },
+      });
 
-    // Apply adjustments for variances
-    for (const item of items) {
-      const variance = item.counted - item.expected;
-      if (variance !== 0) {
-        const balance = await prisma.inventoryBalance.findUnique({
-          where: { productId_locationId: { productId: item.productId, locationId } },
+      for (const item of items) {
+        const variance = item.counted - item.expected;
+        if (variance === 0) continue;
+
+        const where = {
+          productId_locationId: { productId: item.productId, locationId },
+          product: { organizationId: orgId },
+          location: { organizationId: orgId },
+        };
+        const balance = await tx.inventoryBalance.findUnique({ where, select: { id: true } });
+        if (!balance) continue;
+
+        await tx.inventoryBalance.update({
+          where,
+          data: { quantity: { increment: variance } },
         });
-
-        if (balance) {
-          await prisma.inventoryBalance.update({
-            where: { id: balance.id },
-            data: { quantity: variance > 0 ? { increment: variance } : { decrement: Math.abs(variance) } },
-          });
-          await prisma.inventoryMovement.create({
-            data: {
-              balanceId: balance.id,
-              type: 'COUNT',
-              quantity: variance,
-              reference: count.id,
-              notes: `Cycle count adjustment: expected ${item.expected}, counted ${item.counted}`,
-              performedBy: req.user!.employeeId,
-            },
-          });
-        }
+        await tx.inventoryMovement.create({
+          data: {
+            balanceId: balance.id,
+            type: 'COUNT',
+            quantity: variance,
+            reference: count.id,
+            notes: `Cycle count adjustment: expected ${item.expected}, counted ${item.counted}`,
+            performedBy: employeeId,
+          },
+        });
       }
 
-      // A count is the physical truth: resync sellability for this product.
-      await reconcileProductAvailability(item.productId);
-    }
+      for (const productId of productIds) {
+        await reconcileProductAvailability(productId, { db: tx, organizationId: orgId });
+      }
+      return count;
+    });
 
     await createAuditEvent({
       organizationId: orgId,
@@ -318,7 +339,15 @@ router.post('/counts', authMiddleware, validateRequest(stockCountSchema), async 
 router.post('/adjust', authMiddleware, validateRequest(adjustmentSchema), async (req: AuthRequest, res: Response) => {
   try {
     const { productId, locationId, quantity, type, notes } = req.body;
-    const orgId = req.user!.organizationId!;
+    const orgId = req.user!.organizationId;
+    if (!orgId) return res.status(403).json({ success: false, message: 'Organization context required' });
+
+    const [product, location] = await Promise.all([
+      prisma.product.findFirst({ where: { id: productId, organizationId: orgId }, select: { id: true } }),
+      prisma.location.findFirst({ where: { id: locationId, organizationId: orgId }, select: { id: true } }),
+    ]);
+    if (!product) return res.status(404).json({ success: false, message: 'Product not found' });
+    if (!location) return res.status(404).json({ success: false, message: 'Location not found' });
 
     let balance = await prisma.inventoryBalance.findUnique({
       where: { productId_locationId: { productId, locationId } },

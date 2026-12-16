@@ -15,10 +15,11 @@ export class HttpError extends Error {
   }
 }
 
-export function validateRequest(schema: z.ZodSchema) {
+export function validateRequest(schema: z.ZodSchema, { useParsedBody = false } = {}) {
   return (req: any, res: Response, next: (err?: any) => void): void => {
     try {
-      schema.parse(req.body);
+      const parsedBody = schema.parse(req.body);
+      if (useParsedBody) req.body = parsedBody;
       next();
     } catch (error) {
       if (error instanceof ZodError) {

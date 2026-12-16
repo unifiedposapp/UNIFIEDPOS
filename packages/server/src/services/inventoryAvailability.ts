@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client';
 import { prisma } from '../db/client.js';
 
 // ─── Automatic inventory-availability sync ──────────────────────────────────
@@ -33,8 +34,12 @@ export function computeAvailability(balances: Array<{ quantity: number; reserved
 }
 
 interface ReconcileOptions {
+  /** Restrict reconciliation to the originating tenant for tenant events. */
+  organizationId?: string;
   /** Force recompute even when the org's auto-sync switch is off (admin sweeps). */
   force?: boolean;
+  /** Read balances and write the flag on a caller's transaction client. */
+  db?: Prisma.TransactionClient;
 }
 
 /* v8 ignore start */
@@ -48,14 +53,15 @@ interface ReconcileOptions {
  * `autoAvailabilitySync` switch unless `force` is set.
  */
 export async function reconcileProductAvailability(productId: string, opts: ReconcileOptions = {}): Promise<boolean> {
-  const product = await prisma.product.findUnique({
-    where: { id: productId },
+  const db = opts.db ?? prisma;
+  const product = await db.product.findFirst({
+    where: { id: productId, organizationId: opts.organizationId },
     select: { id: true, organizationId: true, type: true, trackInventory: true, availableForSale: true },
   });
   if (!product) return false;
 
   if (!opts.force) {
-    const settings = await prisma.storeSettings.findUnique({
+    const settings = await db.storeSettings.findUnique({
       where: { organizationId: product.organizationId },
       select: { autoAvailabilitySync: true },
     });
@@ -66,15 +72,18 @@ export async function reconcileProductAvailability(productId: string, opts: Reco
   const tracked = isStockTracked(product.type, product.trackInventory);
   let available = true;
   if (tracked) {
-    const balances = await prisma.inventoryBalance.findMany({
-      where: { productId },
+    const balances = await db.inventoryBalance.findMany({
+      where: { productId: product.id, location: { organizationId: product.organizationId } },
       select: { quantity: true, reserved: true },
     });
     available = computeAvailability(balances);
   }
 
   if (available === product.availableForSale) return false;
-  await prisma.product.update({ where: { id: productId }, data: { availableForSale: available } });
+  await db.product.update({
+    where: { id: product.id, organizationId: product.organizationId },
+    data: { availableForSale: available },
+  });
   return true;
 }
 
@@ -99,14 +108,15 @@ export async function reconcileOrgAvailability(orgId?: string): Promise<OrgSweep
   const result: OrgSweepResult = { checked: 0, hidden: 0, revealed: 0 };
 
   // Pre-aggregate balances for tracked products in one query per org slice.
-  const trackedIds = products.filter((p) => isStockTracked(p.type, p.trackInventory)).map((p) => p.id);
+  const trackedOrgs = new Map(products.filter((p) => isStockTracked(p.type, p.trackInventory)).map((p) => [p.id, p.organizationId]));
   const netByProduct = new Map<string, number>();
-  if (trackedIds.length) {
+  if (trackedOrgs.size) {
     const balances = await prisma.inventoryBalance.findMany({
-      where: { productId: { in: trackedIds } },
-      select: { productId: true, quantity: true, reserved: true },
+      where: { productId: { in: [...trackedOrgs.keys()] } },
+      select: { productId: true, quantity: true, reserved: true, location: { select: { organizationId: true } } },
     });
     for (const b of balances) {
+      if (b.location.organizationId !== trackedOrgs.get(b.productId)) continue;
       netByProduct.set(b.productId, (netByProduct.get(b.productId) || 0) + (Number(b.quantity) || 0) - (Number(b.reserved) || 0));
     }
   }
