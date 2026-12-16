@@ -1,7 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
-import jwt from 'jsonwebtoken';
 import { prisma } from '../db/client.js';
-import { getJwtSecret } from '../services/crypto.js';
+import { verifySessionToken } from './auth.js';
 
 /**
  * Idempotency middleware (§36 Idempotency)
@@ -47,6 +46,10 @@ export function idempotencyMiddleware(options?: { ttlSeconds?: number }) {
     // store inside the res.json interceptor would otherwise use a different
     // path than this lookup — breaking replay dedupe (§36 Idempotency).
     const requestPath = req.path;
+    // Enrollment responses contain a TOTP secret. Never cache or replay them.
+    if (/^\/api(?:\/v1)?\/auth\/mfa\/setup\/?$/i.test(requestPath)) {
+      return next();
+    }
 
     try {
       // This middleware runs globally, BEFORE the per-route authMiddleware, so
@@ -56,12 +59,9 @@ export function idempotencyMiddleware(options?: { ttlSeconds?: number }) {
       let scope: string | null = null;
       if (authHeader) {
         try {
-          // Same secret the auth middleware verifies with. A literal fallback here
-          // would not match the dev secret, so every token would fail to decode and
-          // the dedupe would silently switch itself off outside production.
-          const decoded = jwt.verify(authHeader, getJwtSecret()) as any;
-          if (decoded?.organizationId) {
-            scope = `${decoded.organizationId}:${decoded.id || 'anon'}`;
+          const decoded = verifySessionToken(authHeader);
+          if (decoded.organizationId) {
+            scope = `${decoded.organizationId}:${decoded.id}`;
           }
         } catch {
           // Invalid/expired token — let authMiddleware reject it downstream.
