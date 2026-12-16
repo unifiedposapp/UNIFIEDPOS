@@ -431,7 +431,7 @@ async function setUserActive(req: AuthRequest, res: Response, isActive: boolean,
     }
     const updated = await prisma.user.update({
       where: { id: user.id },
-      data: { isActive },
+      data: isActive ? { isActive } : { isActive, sessionVersion: { increment: 1 } },
       select: { id: true, email: true, name: true, role: true, isActive: true },
     });
     if (user.employee?.organizationId) {

@@ -1,9 +1,12 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import { app } from '../src/index';
 import { prisma } from '../src/db/client';
+import { getJwtSecret } from '../src/services/crypto';
+import { SESSION_COOKIE } from '../src/services/session';
 
 // ─── Platform console authorization (DB-gated) ──────────────────────────────
 // The whole /api/platform surface is cross-tenant, so it MUST be unreachable to
@@ -66,6 +69,7 @@ suite('platform console authorization (DB-gated)', () => {
       if (superUserId) await prisma.user.delete({ where: { id: superUserId } }).catch(() => undefined);
       if (tenantOrg) {
         const userIds = (await prisma.user.findMany({ where: { employee: { organizationId: tenantOrg } }, select: { id: true } })).map((u) => u.id);
+        await prisma.auditEvent.deleteMany({ where: { organizationId: tenantOrg } });
         await prisma.$executeRawUnsafe(`SET session_replication_role = 'replica'`).catch(() => undefined);
         await prisma.employee.deleteMany({ where: { organizationId: tenantOrg } }).catch(() => undefined);
         if (userIds.length) await prisma.user.deleteMany({ where: { id: { in: userIds } } }).catch(() => undefined);
@@ -104,4 +108,71 @@ suite('platform console authorization (DB-gated)', () => {
       expect(res.body.success, path).toBe(true);
     }
   });
+
+  it.each(['platform', 'SCIM delete', 'SCIM patch', 'SCIM put', 'SCIM create inactive'])(
+    'revokes payment access across reactivation after %s deactivation',
+    async (source) => {
+      const email = `revocation-${rand()}@platform.test`;
+      const password = 'Plat_Staff_2026';
+      const created = await request(app).post('/api/auth/users')
+        .set(bearer(ownerToken)).send({ email, password, name: 'Staff', role: 'CASHIER' });
+      expect(created.status).toBe(201);
+      const id = created.body.data.id;
+      const scim = `/api/sso/scim/Users/${id}`;
+      const login = () => request(app).post('/api/auth/login').send({ email, password });
+      const list = (token: string) => request(app).get('/api/payments').set(bearer(token));
+
+      const signedIn = await login();
+      expect(signedIn.status).toBe(200);
+      const token = signedIn.body.data.token;
+      // A session already in circulation before the migration has no version.
+      const employee = await prisma.employee.findUniqueOrThrow({ where: { userId: id } });
+      const legacy = jwt.sign({ id, email, role: 'CASHIER', organizationId: tenantOrg, employeeId: employee.id },
+        getJwtSecret(), { expiresIn: '5m' });
+      expect((await list(token)).status).toBe(200);
+      expect((await list(legacy)).status).toBe(200);
+
+      const key = rand();
+      const replay = () => request(app).post('/api/payments/refund').set(bearer(token)).set('Idempotency-Key', key);
+      await prisma.idempotencyKey.create({
+        data: {
+          scope: `${tenantOrg}:${id}`, idempotencyKey: key, method: 'POST', path: '/api/payments/refund',
+          status: 'COMPLETED', responseStatus: 201, responseBody: '{"success":true}',
+          expiresAt: new Date(Date.now() + 60_000),
+        },
+      });
+
+      try {
+        expect((await replay()).status).toBe(201);
+        if (source === 'platform') {
+          expect((await request(app).post(`/api/platform/users/${id}/deactivate`).set(bearer(superToken))).status).toBe(200);
+        } else if (source === 'SCIM delete') {
+          expect((await request(app).delete(scim).set(bearer(ownerToken))).status).toBe(204);
+        } else if (source === 'SCIM create inactive') {
+          expect((await request(app).post('/api/sso/scim/Users').set(bearer(ownerToken)).send({ userName: email, active: false })).status).toBe(201);
+        } else {
+          const update = source === 'SCIM put' ? request(app).put(scim) : request(app).patch(scim);
+          expect((await update.set(bearer(ownerToken)).send({ active: false })).status).toBe(200);
+        }
+
+        expect((await list(token)).status).toBe(401);
+        expect((await request(app).get('/api/realtime/status').query({ token })).status).toBe(401);
+        expect((await request(app).get('/api/payments').set('Cookie', `${SESSION_COOKIE}=${token}`)).status).toBe(401);
+        for (const path of ['/api/payments/process', '/api/payments/refund']) {
+          expect((await request(app).post(path).set(bearer(token)).send({})).status).toBe(401);
+        }
+        expect((await replay()).status).toBe(401);
+
+        expect((await request(app).patch(scim).set(bearer(ownerToken)).send({ active: true })).status).toBe(200);
+        expect((await list(token)).status).toBe(401);
+        expect((await list(legacy)).status).toBe(401);
+        expect((await replay()).status).toBe(401);
+        const fresh = await login();
+        expect(fresh.status).toBe(200);
+        expect((await list(fresh.body.data.token)).status).toBe(200);
+      } finally {
+        await prisma.idempotencyKey.deleteMany({ where: { idempotencyKey: key, scope: `${tenantOrg}:${id}` } });
+      }
+    },
+  );
 });

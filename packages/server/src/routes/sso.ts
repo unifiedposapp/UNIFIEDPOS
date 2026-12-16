@@ -17,14 +17,13 @@
 // deployments enforcing SAML should point metadataUrl at a vetted IdP and serve
 // the ACS over TLS only.
 import { Router, Response } from 'express';
-import jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '../db/client.js';
 import { AuthRequest, authMiddleware, requireRole } from '../middleware/auth.js';
 import { validateRequest, handleError } from '../middleware/error.js';
 import { createAuditEvent } from '../services/audit.js';
-import { getJwtSecret } from '../services/crypto.js';
+import { signSessionToken } from '../services/sessionTokens.js';
 import { setSessionCookies, issueCsrfToken } from '../services/session.js';
 import {
   publicConnection,
@@ -48,14 +47,13 @@ const router = Router();
 const baseUri = (req: AuthRequest) => `${process.env.PUBLIC_APP_URL || `${req.protocol}://${req.get('host')}`}`.replace(/\/+$/, '');
 
 // Issue the same session a password login would (dual-mode: cookies + token).
-function issueSsoSession(res: Response, user: { id: string; email: string; name: string; role: string }, employeeId: string, organizationId: string) {
-  const token = jwt.sign(
-    { id: user.id, email: user.email, role: user.role, organizationId, employeeId },
-    getJwtSecret(),
-    { expiresIn: process.env.JWT_EXPIRES_IN || '8h' } as any
-  );
-  setSessionCookies(res, token, issueCsrfToken());
-  return token;
+function issueSsoSession(res: Response, user: { id: string; email: string; role: string; isActive: boolean; sessionVersion: number }, employeeId: string, organizationId: string) {
+  if (!user.isActive) {
+    res.status(401).json({ success: false, error: 'Account is inactive' });
+    return false;
+  }
+  setSessionCookies(res, signSessionToken(user, organizationId, employeeId), issueCsrfToken());
+  return true;
 }
 
 // ─── Connection management (Settings panel) ──────────────────────────────────
@@ -209,7 +207,7 @@ router.get('/callback', async (req: AuthRequest, res: Response) => {
       return;
     }
     const { user, employee } = await resolveOrProvisionUser(connection.organizationId, email, claims.name);
-    issueSsoSession(res, user, employee.id, employee.organizationId);
+    if (!issueSsoSession(res, user, employee.id, employee.organizationId)) return;
     await createAuditEvent({ organizationId: connection.organizationId, actorId: user.id, action: 'SSO_LOGIN', resourceType: 'SSO_CONNECTION', resourceId: connection.id, metadata: { provider: 'OIDC', email } });
     res.redirect(302, `${process.env.WEB_APP_URL || '/'}/?sso=ok`);
   } catch (error) {
@@ -237,7 +235,7 @@ router.post('/callback', async (req: AuthRequest, res: Response) => {
     });
     const email = assertion.nameId.toLowerCase();
     const { user, employee } = await resolveOrProvisionUser(connection.organizationId, email);
-    issueSsoSession(res, user, employee.id, employee.organizationId);
+    if (!issueSsoSession(res, user, employee.id, employee.organizationId)) return;
     await createAuditEvent({ organizationId: connection.organizationId, actorId: user.id, action: 'SSO_LOGIN', resourceType: 'SSO_CONNECTION', resourceId: connection.id, metadata: { provider: 'SAML', email } });
     // A browser POSTing the SAML response expects a redirect back into the SPA.
     res.redirect(302, `${process.env.WEB_APP_URL || '/'}/?sso=ok`);
@@ -311,9 +309,9 @@ router.post('/scim/Users', authMiddleware, requireRole('OWNER', 'ADMIN'), valida
     const displayName = req.body.name?.formatted || req.body.name?.givenName || req.body.userName.split('@')[0];
     const { user, employee } = await resolveOrProvisionUser(organizationId, req.body.userName, displayName);
     if (req.body.active === false) {
-      await prisma.user.update({ where: { id: user.id }, data: { isActive: false } });
+      await prisma.user.update({ where: { id: user.id }, data: { isActive: false, sessionVersion: { increment: 1 } } });
     }
-    await createAuditEvent({ organizationId, actorId: req.user!.id, action: 'SCIM_USER_CREATED', resourceType: 'USER', resourceId: user.id });
+    await createAuditEvent({ organizationId, actorId: req.user!.employeeId, action: 'SCIM_USER_CREATED', resourceType: 'USER', resourceId: user.id });
     res.status(201).json(toScimUser({ ...user, isActive: req.body.active !== false }, employee));
   } catch (error) {
     handleError(error, res);
@@ -350,11 +348,14 @@ async function scimUpdate(req: AuthRequest, res: Response) {
       res.status(404).json({ schemas: ['urn:ietf:params:scim:api:messages:2.0:Error'], detail: 'User not found', status: 404 });
       return;
     }
-    const data: Record<string, unknown> = {};
+    const data: { isActive?: boolean; name?: string } = {};
     if (typeof req.body.active === 'boolean') data.isActive = req.body.active;
     if (req.body.name?.formatted) data.name = req.body.name.formatted;
-    const user = Object.keys(data).length ? await prisma.user.update({ where: { id: found.user.id }, data: data as never }) : found.user;
-    await createAuditEvent({ organizationId: req.user!.organizationId!, actorId: req.user!.id, action: 'SCIM_USER_UPDATED', resourceType: 'USER', resourceId: user.id, newValue: data });
+    const user = Object.keys(data).length ? await prisma.user.update({
+      where: { id: found.user.id },
+      data: { ...data, ...(data.isActive === false ? { sessionVersion: { increment: 1 } } : {}) },
+    }) : found.user;
+    await createAuditEvent({ organizationId: req.user!.organizationId!, actorId: req.user!.employeeId, action: 'SCIM_USER_UPDATED', resourceType: 'USER', resourceId: user.id, newValue: data });
     res.json(toScimUser(user, found.employee));
   } catch (error) {
     handleError(error, res);
@@ -379,8 +380,8 @@ router.delete('/scim/Users/:id', authMiddleware, requireRole('OWNER', 'ADMIN'), 
         return;
       }
     }
-    await prisma.user.update({ where: { id: found.user.id }, data: { isActive: false } });
-    await createAuditEvent({ organizationId: req.user!.organizationId!, actorId: req.user!.id, action: 'SCIM_USER_DEACTIVATED', resourceType: 'USER', resourceId: found.user.id });
+    await prisma.user.update({ where: { id: found.user.id }, data: { isActive: false, sessionVersion: { increment: 1 } } });
+    await createAuditEvent({ organizationId: req.user!.organizationId!, actorId: req.user!.employeeId, action: 'SCIM_USER_DEACTIVATED', resourceType: 'USER', resourceId: found.user.id });
     res.status(204).end();
   } catch (error) {
     handleError(error, res);

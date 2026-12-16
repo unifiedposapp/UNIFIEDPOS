@@ -1,7 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
-import jwt from 'jsonwebtoken';
 import { prisma } from '../db/client.js';
-import { getJwtSecret } from '../services/crypto.js';
+import { isCurrentSession, verifySessionToken } from '../services/sessionTokens.js';
 
 /**
  * Idempotency middleware (§36 Idempotency)
@@ -49,28 +48,15 @@ export function idempotencyMiddleware(options?: { ttlSeconds?: number }) {
     const requestPath = req.path;
 
     try {
-      // This middleware runs globally, BEFORE the per-route authMiddleware, so
-      // req.user is not populated yet. Decode the JWT here to derive the
-      // idempotency scope (organization + user) — §36 Idempotency.
-      const authHeader = req.headers.authorization?.replace('Bearer ', '');
-      let scope: string | null = null;
-      if (authHeader) {
-        try {
-          // Same secret the auth middleware verifies with. A literal fallback here
-          // would not match the dev secret, so every token would fail to decode and
-          // the dedupe would silently switch itself off outside production.
-          const decoded = jwt.verify(authHeader, getJwtSecret()) as any;
-          if (decoded?.organizationId) {
-            scope = `${decoded.organizationId}:${decoded.id || 'anon'}`;
-          }
-        } catch {
-          // Invalid/expired token — let authMiddleware reject it downstream.
-        }
+      // Idempotency runs before per-route authentication and can return a
+      // stored response. Check the account and session before using its scope.
+      const authHeader = req.headers.authorization;
+      const claims = authHeader?.startsWith('Bearer ') ? verifySessionToken(authHeader.slice(7)) : null;
+      if (!claims?.organizationId) return next();
+      if (!await isCurrentSession(claims)) {
+        return res.status(401).json({ success: false, error: 'Invalid or expired token' });
       }
-      // No authenticated subject (e.g. public endpoints) → nothing to dedupe.
-      if (!scope) {
-        return next();
-      }
+      const scope = `${claims.organizationId}:${claims.id}`;
 
       const keyWhere = { scope, idempotencyKey, method: req.method, path: requestPath };
       const now = Date.now();
