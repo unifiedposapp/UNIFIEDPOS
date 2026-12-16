@@ -17,15 +17,13 @@
 // deployments enforcing SAML should point metadataUrl at a vetted IdP and serve
 // the ACS over TLS only.
 import { Router, Response } from 'express';
-import jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '../db/client.js';
 import { AuthRequest, authMiddleware, requireRole } from '../middleware/auth.js';
 import { validateRequest, handleError } from '../middleware/error.js';
 import { createAuditEvent } from '../services/audit.js';
-import { getJwtSecret } from '../services/crypto.js';
-import { setSessionCookies, issueCsrfToken } from '../services/session.js';
+import { signSessionToken, setSessionCookies, issueCsrfToken } from '../services/session.js';
 import {
   publicConnection,
   upsertConnection,
@@ -49,11 +47,7 @@ const baseUri = (req: AuthRequest) => `${process.env.PUBLIC_APP_URL || `${req.pr
 
 // Issue the same session a password login would (dual-mode: cookies + token).
 function issueSsoSession(res: Response, user: { id: string; email: string; name: string; role: string }, employeeId: string, organizationId: string) {
-  const token = jwt.sign(
-    { id: user.id, email: user.email, role: user.role, organizationId, employeeId },
-    getJwtSecret(),
-    { expiresIn: process.env.JWT_EXPIRES_IN || '8h' } as any
-  );
+  const token = signSessionToken(user, organizationId, employeeId);
   setSessionCookies(res, token, issueCsrfToken());
   return token;
 }

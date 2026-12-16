@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import jwt from 'jsonwebtoken';
 import { authMiddleware, type AuthRequest } from '../src/middleware/auth';
+import { SESSION_COOKIE, signSessionToken } from '../src/services/session';
 import { getJwtSecret } from '../src/services/crypto';
 
 // ─── Cross-tenant guard for platform operators ──────────────────────────────
@@ -35,7 +36,7 @@ function run(req: Partial<AuthRequest>) {
   return { res, next };
 }
 
-const ORG_LESS_SUPER = { id: 'u1', email: 'root@platform.test', role: 'SUPER_ADMIN' };
+const ORG_LESS_SUPER = { scope: 'session', id: 'u1', email: 'root@platform.test', role: 'SUPER_ADMIN' };
 const BEARER = (t: string) => ({ authorization: `Bearer ${t}` });
 
 describe('authMiddleware cross-tenant guard', () => {
@@ -91,6 +92,47 @@ describe('authMiddleware cross-tenant guard', () => {
 
   it('still 401s with no bearer token at all', () => {
     const { res, next } = run({ headers: {} as any, originalUrl: '/api/notifications' });
+    expect(res.statusCode).toBe(401);
+    expect(next).not.toHaveBeenCalled();
+  });
+});
+
+const tenant = { ...ORG_LESS_SUPER, role: 'STAFF', organizationId: 'org_1' };
+
+describe('session claims', () => {
+  it('accepts a session cookie issued for an SSO employee', () => {
+    const req = {
+      headers: {}, originalUrl: '/api/customers',
+      cookies: { [SESSION_COOKIE]: signSessionToken(tenant, tenant.organizationId, 'emp_1') },
+    };
+    expect(run(req).next).toHaveBeenCalledOnce();
+    expect(req).toMatchObject({ user: { ...tenant, employeeId: 'emp_1' } });
+  });
+
+  it.each([
+    { scope: 'receipt-share', oid: 'order', org: 'org_1' },
+    { scope: 'mfa', id: 'u1' },
+    { connectionId: 'connection', nonce: 'nonce', redirectUri: 'callback' },
+    { ...tenant, scope: 'mfa' },
+    { ...tenant, scope: undefined },
+    { ...tenant, id: '' },
+    { ...tenant, email: undefined },
+    { ...tenant, role: 'UNKNOWN' },
+    { ...tenant, organizationId: undefined },
+    { ...tenant, organizationId: '  ' },
+    { ...tenant, organizationId: {} },
+    { ...tenant, employeeId: 42 },
+  ])('rejects invalid claims before attaching a user: %j', (claims) => {
+    const req = { headers: BEARER(token(claims)), originalUrl: '/api/customers' };
+    const { res, next } = run(req);
+    expect(res.statusCode).toBe(401);
+    expect(next).not.toHaveBeenCalled();
+    expect(req).not.toHaveProperty('user');
+  });
+
+  it('requires expiration even for a signed session cookie', () => {
+    const cookies = { [SESSION_COOKIE]: jwt.sign(tenant, getJwtSecret()) };
+    const { res, next } = run({ headers: {}, cookies, originalUrl: '/api/customers' });
     expect(res.statusCode).toBe(401);
     expect(next).not.toHaveBeenCalled();
   });
