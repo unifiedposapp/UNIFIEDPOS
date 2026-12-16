@@ -5,8 +5,13 @@ import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import webhookRoutes from '../src/routes/webhooks.js';
 
-const { update } = vi.hoisted(() => ({ update: vi.fn() }));
-vi.mock('../src/db/client.js', () => ({ prisma: { webhook: { update } } }));
+const { prisma, update } = vi.hoisted(() => {
+  // A session is only live while its account row is active, so the suite needs the
+  // account read that authMiddleware performs to be stubbed alongside the write.
+  const update = vi.fn();
+  return { prisma: { webhook: { update }, user: { findUnique: vi.fn() } }, update };
+});
+vi.mock('../src/db/client.js', () => ({ prisma }));
 
 const app = express();
 app.use(express.json());
@@ -16,12 +21,13 @@ const jwtSecret = 'test-only-webhook-signing-key';
 const path = '/api/webhooks/webhook-1';
 
 function updateWebhook(organizationId?: string) {
-  const token = jwt.sign({ id: 'user-1', role: 'ADMIN', organizationId }, jwtSecret);
+  const token = jwt.sign({ id: 'user-1', email: 'admin@acme.test', role: 'ADMIN', organizationId }, jwtSecret, { expiresIn: '5m' });
   return request(app).put(path).set('Authorization', `Bearer ${token}`);
 }
 
 beforeEach(() => {
   update.mockReset();
+  prisma.user.findUnique.mockResolvedValue({ isActive: true, authVersion: 0 });
   vi.stubEnv('JWT_SECRET', jwtSecret);
 });
 

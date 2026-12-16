@@ -12,6 +12,8 @@ vi.mock('../src/db/client.js', () => ({
     order: { findFirst: vi.fn() },
     payment: { findFirst: vi.fn() },
     registerSession: { findFirst: vi.fn(), findUnique: vi.fn() },
+    user: { findUnique: vi.fn() },
+    employee: { findFirst: vi.fn() },
     $transaction: vi.fn(),
   },
 }));
@@ -30,13 +32,17 @@ const order = { id: 'order-1', organizationId: 'org-1', sessionId: 'drawer-1', e
 const testSecret = 'refund-authorization-test-only';
 
 function refund(path: string, role = 'CASHIER', employeeId = 'cashier-2') {
-  const token = jwt.sign({ id: 'user-1', role, employeeId, organizationId: order.organizationId }, testSecret);
+  const token = jwt.sign({ id: 'user-1', email: 'staff@acme.test', role, employeeId, organizationId: order.organizationId }, testSecret, { expiresIn: '5m' });
   return request(app).post(path).set('Authorization', `Bearer ${token}`).send({ paymentId, amount: 10 });
 }
 
 beforeEach(() => {
   vi.resetAllMocks();
   vi.stubEnv('JWT_SECRET', testSecret);
+  vi.mocked(prisma.user.findUnique).mockResolvedValue({ isActive: true, authVersion: 0 } as Awaited<ReturnType<typeof prisma.user.findUnique>>);
+  // The refund permission guard resolves dynamic role grants ahead of the handler.
+  // This suite is about drawer ownership, so the caller is entitled throughout.
+  vi.mocked(prisma.employee.findFirst).mockResolvedValue({ id: 'cashier-2' } as Awaited<ReturnType<typeof prisma.employee.findFirst>>);
   vi.mocked(prisma.order.findFirst).mockResolvedValue(order as Awaited<ReturnType<typeof prisma.order.findFirst>>);
   vi.mocked(prisma.payment.findFirst).mockResolvedValue({
     order, amount: 20, method: 'CARD', reference: 'test-payment', currency: 'USD', refunds: [],
