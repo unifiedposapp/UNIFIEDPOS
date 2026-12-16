@@ -14,6 +14,7 @@ import {
   ghostButton,
   primaryButton,
 } from '../components/GlobalUi';
+import { stripeCheckoutLink, stripePlanCode } from '../data/stripeCheckoutLinks';
 
 /**
  * Plans & Billing — the account's OWN plan picker and trial funnel.
@@ -122,6 +123,46 @@ export default function PricingPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  // After returning from Stripe checkout (?checkout=success|cancelled), surface a
+  // note. A paid session flips the tenant via the platform webhook; the note also
+  // prompts a reload so the banner refreshes.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const st = q.get('checkout');
+    if (st === 'success') {
+      setNote('Stripe checkout complete — your plan activates as soon as Stripe confirms the payment. Reload this page to see the update.');
+      load();
+    } else if (st === 'cancelled') {
+      setNote('Checkout was cancelled — no charge was made. You can pick a plan again any time.');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Primary subscribe action: ask the server for a checkout URL. It returns a live
+  // Stripe Checkout Session when STRIPE_SECRET_KEY is set, otherwise a keyless
+  // Payment Link. If the endpoint is unreachable, fall back to the static link.
+  const subscribeViaStripe = async (nameOrCode: string, interval: Cadence) => {
+    const code = stripePlanCode(nameOrCode);
+    if (!code) return;
+    setBusy(code + ':' + interval);
+    setNote(null);
+    try {
+      const res: any = await api.billingCheckout(code, { interval });
+      const url = res?.data?.url;
+      if (url) {
+        window.location.href = url;
+        return;
+      }
+      throw new Error('no url');
+    } catch {
+      const fallback = stripeCheckoutLink(code);
+      if (fallback) window.location.href = fallback;
+      else setError('Could not start checkout. Please try again or contact support.');
+    } finally {
+      setBusy(null);
+    }
+  };
 
   const activePlans = plans.filter((x) => x.active !== false);
   const hasPlans = activePlans.length > 0;
@@ -336,14 +377,34 @@ export default function PricingPage() {
                       </li>
                     ))}
                   </ul>
-                  <button
-                    className={primaryButton + ' mt-4 justify-center'}
-                    onClick={canSeed ? loadRecommended : undefined}
-                    disabled={!canSeed || busy === 'seed'}
-                    title={canSeed ? 'Create these plans to enable a trial' : 'An owner/admin must load plans first'}
-                  >
-                    {canSeed ? 'Load & start trial' : 'Coming soon'}
-                  </button>
+                  {(() => {
+                    const code = stripePlanCode(tier.name);
+                    return code ? (
+                      <div className="mt-4 flex flex-col gap-2">
+                        <button
+                          className={primaryButton + ' justify-center'}
+                          onClick={() => subscribeViaStripe(tier.name, cadence)}
+                          disabled={busy === code + ':' + cadence}
+                        >
+                          {busy === code + ':' + cadence ? 'Opening…' : 'Subscribe on Stripe'} <ArrowRight size={14} />
+                        </button>
+                        {canSeed && (
+                          <button className={ghostButton + ' justify-center'} onClick={loadRecommended} disabled={busy === 'seed'}>
+                            {busy === 'seed' ? 'Loading…' : 'or start a free trial in-app'}
+                          </button>
+                        )}
+                      </div>
+                    ) : (
+                      <button
+                        className={primaryButton + ' mt-4 justify-center'}
+                        onClick={canSeed ? loadRecommended : undefined}
+                        disabled={!canSeed || busy === 'seed'}
+                        title={canSeed ? 'Create these plans to enable a trial' : 'An owner/admin must load plans first'}
+                      >
+                        {canSeed ? 'Load & start trial' : 'Coming soon'}
+                      </button>
+                    );
+                  })()}
                 </div>
               );
             })}
@@ -384,13 +445,34 @@ export default function PricingPage() {
                     ))}
                   </ul>
                 )}
-                <button
-                  className={primaryButton + ' mt-4 justify-center'}
-                  onClick={() => startTrial(plan)}
-                  disabled={!canSubscribe || busy === plan.id || isCurrent}
-                >
-                  {busy === plan.id ? 'Starting…' : plan.trialDays > 0 ? `Start ${plan.trialDays}-day trial` : 'Choose plan'}
-                </button>
+                {(() => {
+                  const code = stripePlanCode(plan.name);
+                  const interval: Cadence = (plan.interval || '').toLowerCase() === 'year' ? 'YEAR' : 'MONTH';
+                  return code ? (
+                    <div className="mt-4 flex flex-col gap-2">
+                      <button
+                        className={primaryButton + ' justify-center'}
+                        onClick={() => subscribeViaStripe(plan.name, interval)}
+                        disabled={busy === code + ':' + interval}
+                      >
+                        {busy === code + ':' + interval ? 'Opening…' : 'Subscribe on Stripe'} <ArrowRight size={14} />
+                      </button>
+                      {canSubscribe && !isCurrent && (
+                        <button className={ghostButton + ' justify-center'} onClick={() => startTrial(plan)} disabled={busy === plan.id}>
+                          {plan.trialDays ? `or start ${plan.trialDays}-day trial` : 'or start in-app'}
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <button
+                      className={primaryButton + ' mt-4 justify-center'}
+                      onClick={() => startTrial(plan)}
+                      disabled={!canSubscribe || busy === plan.id || isCurrent}
+                    >
+                      {busy === plan.id ? 'Starting…' : plan.trialDays > 0 ? `Start ${plan.trialDays}-day trial` : 'Choose plan'}
+                    </button>
+                  );
+                })()}
                 {!canSubscribe && <p className="text-[11px] text-gray-400 mt-2 text-center">Only an owner/admin/manager can change the plan.</p>}
               </div>
             );
@@ -400,6 +482,10 @@ export default function PricingPage() {
 
       <p className="text-xs text-gray-400 text-center">
         Trials are managed by the recurring-billing engine and convert to paid automatically at the trial end date unless cancelled.
+      </p>
+      <p className="text-xs text-gray-400 text-center max-w-2xl mx-auto">
+        Subscribing opens Stripe's hosted checkout in a new tab &mdash; card details are never handled by Unified POS. To have completed
+        subscriptions sync back into the account automatically, enable the Stripe webhook (<code>STRIPE_WEBHOOK_SECRET</code>).
       </p>
       <p className="text-xs text-gray-400 text-center max-w-2xl mx-auto">
         The Enterprise uptime commitment quoted above is measured, not assumed &mdash; see the{' '}

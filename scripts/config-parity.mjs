@@ -28,7 +28,7 @@ const read = (rel) => readFileSync(resolve(root, rel), 'utf8');
 // the reliability/abuse-defense family plus the payments-operations family
 // (acquirer routing, disputes, pre-dispute alerts, partners, fleet, KYB gating).
 const NAMES =
-  'SLO_[A-Z0-9_]+|SLA_[A-Z0-9_]+|IP_[A-Z0-9_]+|ADAPTIVE_[A-Z0-9_]+|ANOMALY_[A-Z0-9_]+|ALERT_[A-Z0-9_]+|PROBE_[A-Z0-9_]+|RATE_LIMIT_[A-Z0-9_]+|RELIABILITY_[A-Z0-9_]+|METRICS_TOKEN|FRAUD_[A-Z0-9_]+|ACQUIRER_[A-Z0-9_]+|DISPUTE_[A-Z0-9_]+|PREDISPUTE_[A-Z0-9_]+|PARTNER_[A-Z0-9_]+|ISV_SHARE_PERCENT|FLEET_[A-Z0-9_]+|KYB_[A-Z0-9_]+|PROCESSING_BACKFILL_MARKUP_BPS|ADDON_[A-Z0-9_]+|USAGE_[A-Z0-9_]+|RENEWAL_[A-Z0-9_]+';
+  'SLO_[A-Z0-9_]+|SLA_[A-Z0-9_]+|IP_[A-Z0-9_]+|ADAPTIVE_[A-Z0-9_]+|ANOMALY_[A-Z0-9_]+|ALERT_[A-Z0-9_]+|PROBE_[A-Z0-9_]+|FISCAL_[A-Z0-9_]+|RATE_LIMIT_[A-Z0-9_]+|RELIABILITY_[A-Z0-9_]+|METRICS_TOKEN|FRAUD_[A-Z0-9_]+|ACQUIRER_[A-Z0-9_]+|DISPUTE_[A-Z0-9_]+|PREDISPUTE_[A-Z0-9_]+|PARTNER_[A-Z0-9_]+|ISV_SHARE_PERCENT|FLEET_[A-Z0-9_]+|KYB_[A-Z0-9_]+|PROCESSING_BACKFILL_MARKUP_BPS|ADDON_[A-Z0-9_]+|USAGE_[A-Z0-9_]+|RENEWAL_[A-Z0-9_]+';
 
 const MODULES = [
   'packages/server/src/services/slo.ts',
@@ -58,6 +58,9 @@ const MODULES = [
   // service and the catalog trial-days default.
   'packages/server/src/data/appCatalog.ts',
   'packages/server/src/services/addonBilling.ts',
+  // Fiscalisation: the legal receipt-sealing / e-invoice knobs (FISCAL_*) were
+  // previously outside the gate, so compose/.env.example drift went unnoticed.
+  'packages/server/src/services/fiscalization.ts',
 ];
 
 // The probe script's own knobs are read on the host that runs it, never inside

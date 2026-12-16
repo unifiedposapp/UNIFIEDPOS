@@ -176,6 +176,16 @@ services:
       ANOMALY_WEIGHT_BURST: ${ANOMALY_WEIGHT_BURST:-}
       ANOMALY_WEIGHT_NEW_COUNTRY: ${ANOMALY_WEIGHT_NEW_COUNTRY:-}
       ANOMALY_WEIGHT_CEILING_STRESS: ${ANOMALY_WEIGHT_CEILING_STRESS:-}
+      # ─── Fiscalisation / e-invoicing (legal, Step 3) ─────────────────────
+      # Same blank-as-unset contract; descriptions in .env.example. The receipt
+      # hash-chain is always on; FISCAL_SEAL_SALT defaults to the JWT secret when
+      # blank, and FISCAL_BRIDGE_* enable real government transmission (without
+      # them sealed documents stay local and report a simulated acceptance).
+      FISCAL_SEAL_SALT: ${FISCAL_SEAL_SALT:-}
+      FISCAL_BRIDGE_URL: ${FISCAL_BRIDGE_URL:-}
+      FISCAL_BRIDGE_TOKEN: ${FISCAL_BRIDGE_TOKEN:-}
+      FISCAL_RETRY_BASE_MS: ${FISCAL_RETRY_BASE_MS:-}
+      FISCAL_RETRY_CAP_MS: ${FISCAL_RETRY_CAP_MS:-}
     ports:
       - "${APP_PORT:-3001}:3001"
 

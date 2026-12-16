@@ -34,11 +34,13 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "test:authz": "vitest run packages/server/test/authorizationSurface.test.ts",
     "smoke": "node scripts/smoke-test.mjs",
     "smoke:global": "node scripts/smoke-global.mjs",
     "config:parity": "node scripts/config-parity.mjs",
     "i18n:parity": "node scripts/i18n-parity.mjs",
     "metrics:contract": "node scripts/metrics-contract.mjs",
+    "live:readiness": "node scripts/live-readiness.mjs",
     "outside-in": "node scripts/outside-in.mjs"
   },
   "devDependencies": {

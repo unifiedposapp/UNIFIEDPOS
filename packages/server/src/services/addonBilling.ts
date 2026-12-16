@@ -264,7 +264,9 @@ function formEncode(obj: Record<string, any>, prefix = ''): [string, string][] {
   return pairs;
 }
 
-async function platformStripeForm(path: string, params: Record<string, any>, idempotencyKey?: string): Promise<any> {
+// Exported so the platform-subscription checkout (services/platformSubscription.ts)
+// can reuse the SAME platform Stripe account (STRIPE_SECRET_KEY) + form encoding.
+export async function platformStripeForm(path: string, params: Record<string, any>, idempotencyKey?: string): Promise<any> {
   const body = new URLSearchParams(formEncode(params)).toString();
   const res = await fetch(`${STRIPE_API}${path}`, {
     method: 'POST',

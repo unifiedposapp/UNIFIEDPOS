@@ -1,6 +1,6 @@
 # Unified POS - Comprehensive Manual of Use
 
-Edition 1.1 - A Division of Glorified Technology Solution (GTS)
+Edition 1.2 - A Division of Glorified Technology Solution (GTS)
 
 > This manual explains every part of Unified POS: signing in, selling at the register, managing products and stock, serving customers, running marketing and commerce, handling money and accounting, staffing, hardware, offline sync, reporting, artificial intelligence, compliance, multi-region enterprise, the developer platform, system health, settings, and platform administration. Read the section that matches the task in front of you, or work top to bottom for full onboarding.
 
@@ -238,6 +238,15 @@ Inventory keeps stock counts accurate across every location.
 - Run a cycle count or a full physical inventory.
 - Enter counted quantities; the system posts the variance as an adjustment.
 
+### Automatic availability sync
+
+A product's "in stock" switch is kept honest automatically, so the shop never advertises what is not on the shelf.
+
+- Sellability is derived from live stock across every location: net sellable (on-hand minus what is already reserved) above zero means available, zero or below means hidden. Only the `availableForSale` flag moves - nothing is ever deleted - so history and re-listing stay intact.
+- The register, barcode scans and the online storefront all read that flag, so an out-of-stock line drops out of every selling surface on its own and reappears the moment a receipt, transfer or count replenishes it. Services, digital goods, gift cards and non-stock items are never auto-hidden, and any product you have told not to track inventory keeps its manual setting.
+- Control it in **Settings > Alerts** with **Auto-sync availability with stock** (on by default); turn it off to list and delist purely by hand.
+- To realign everything at once - after a migration or a messy count - use **Reconcile** on the Inventory page. It recomputes every product across all locations and reports how many came back in stock and how many went out; owners, admins and managers can run it.
+
 ## 8. Purchasing and Suppliers
 
 Purchasing replenishes stock efficiently and keeps supplier records complete.
@@ -295,7 +304,7 @@ The Commerce Hub unifies online and in-person selling.
 - Manage sales channels and connected marketplaces.
 - Accept online orders into the same inventory and fulfillment flows as in-store sales.
 - Offer pickup, delivery and shipping options with live availability.
-- Keep omnichannel inventory in sync so you never oversell.
+- Keep omnichannel inventory in sync so you never oversell (see Automatic availability sync, section 7).
 - Publish products to connected channels and map categories and pricing.
 
 ## 13. Restaurant Operations
@@ -436,7 +445,7 @@ Artificial intelligence is built in to help you act, not just observe.
 - The bell in the top bar shows unread notifications with a badge.
 - Receive alerts for low stock, system events, marketing triggers and order activity.
 - Manage notification preferences per channel and per event type.
-- Where enabled, push notifications reach supported browsers and devices.
+- Where the platform has Web Push keys configured, supported browsers and devices can be subscribed to receive alerts even when the tab is closed; without them the in-app bell and email channels still work.
 
 ## 22. Compliance Center
 
@@ -483,7 +492,7 @@ Settings configure how the system looks and behaves for your business.
 
 - Business profile: name, industry, address, phone, email and website.
 - Branding: logo, favicon, cover graphics, brand colors and tagline, uploaded as media.
-- Localization: country, language, time zone, currency and tax rate.
+- Localization: country, language, time zone, currency and tax rate. The currency picker is the full searchable ISO 4217 catalog (see 32.11), so any legal tender, unit of account or metal can be selected.
 - Receipts: footer message, paper width and printer behavior.
 - Alerts: low-stock thresholds and notification preferences.
 - Security: change passwords and review active sessions.
@@ -700,9 +709,11 @@ Ten metrics - average basket, gross margin, labour cost, shrink, discounting, at
 
 A group that trades in more than one currency needs one honest number at the end of the month.
 
-- Store rates per pair and effective date - imported in bulk, or fetched from a configured provider - each tagged with its source and timestamp.
-- The built-in converter answers any pair directly, by inverse, or by triangulating through a common base, and it always shows which method and which stored rate it used, with a staleness warning when the rate is older than your tolerance.
-- Franchise consolidation (32.8), subscription revenue and any cross-currency report draw on this single rate table, so the same rate is never quietly different in two places.
+- **One complete currency list.** Every currency picker on the platform - the converter here plus Settings, Registers and Payment Links - is the same searchable **ISO 4217 catalog of 179 codes** (all active legal tenders plus supranational, unit-of-account and precious-metal codes), with a filter box so any of them is reachable however long the list. The converter never offers a narrower set than the rest of the store.
+- **A provenance-tagged rate table.** Store a rate per pair and effective date - imported in bulk (paste a template, or pull live) - each row tagged with its source and timestamp, and read the full history back.
+- **A live provider, when you have one.** Point `FX_RATES_URL` at a rates feed and the **Live provider** card shows whether it is wired up (a custom feed or the built-in default), how many stored rows you hold, and when the last pull landed. With no provider configured the layer still works - it falls back to your stored rates, then to a built-in static table - and says so plainly instead of failing.
+- **The converter, with the basis it used.** Enter an amount and any two currencies and choose **Convert**. It answers directly, by inverse, or by triangulating through a common base, and always tells you *which* basis priced it - **LIVE** (a fresh quote pulled from the provider on the spot), **STORED** (your newest imported rate) or **STATIC** (the built-in table) - which rate it used, and a staleness warning when that rate is older than your tolerance. Flip the **Live** switch off to price strictly from your own stored table.
+- **One rate, everywhere.** Franchise consolidation (32.8), subscription revenue and any cross-currency report all draw on this single table, so the same pair is never quietly priced two different ways. A provider outage degrades to the freshest stored or static rate rather than dropping the number.
 
 ### 32.12 Subscriptions and recurring billing
 

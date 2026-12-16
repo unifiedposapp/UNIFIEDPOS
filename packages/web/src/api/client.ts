@@ -1458,6 +1458,10 @@ export const api = {
     request<any>('/platform/users', { method: 'POST', body: JSON.stringify(data) }),
   deactivatePlatformUser: (id: string) => request<any>(`/platform/users/${id}/deactivate`, { method: 'POST' }),
   reactivatePlatformUser: (id: string) => request<any>(`/platform/users/${id}/reactivate`, { method: 'POST' }),
+  // Tenant self-serve SaaS-tier checkout. Returns { url, mode } where mode is
+  // 'session' (live Stripe Checkout Session) or 'payment_link' (keyless fallback).
+  billingCheckout: (planCode: string, data?: { interval?: 'MONTH' | 'YEAR'; startTrial?: boolean }) =>
+    request<any>('/billing/checkout', { method: 'POST', body: JSON.stringify({ planCode, ...data }) }),
   getPlatformPlans: () => request<any>('/platform/plans'),
   createPlatformPlan: (data: any) => request<any>('/platform/plans', { method: 'POST', body: JSON.stringify(data) }),
   updatePlatformPlan: (id: string, data: any) =>

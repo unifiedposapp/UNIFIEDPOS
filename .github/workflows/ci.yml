@@ -89,6 +89,17 @@ jobs:
       - name: Generate Prisma client
         run: npx prisma generate --schema=${{ env.PRISMA_SCHEMA }}
 
+      # Business-logic authorization (BLA) gate: statically walks the Express
+      # stack of every router in the src/index.ts routeTable (~85 routers, 200+
+      # routes) with no database or HTTP, and fails if any route is neither
+      # authenticated (authMiddleware / deviceOrOperator, or router.use) nor on
+      # the documented PUBLIC_ALLOWLIST. A route shipped open is an IDOR /
+      # broken-access-control defect, so it must never reach the image build.
+      # Placed after `prisma generate` because the routers import the Prisma
+      # client at module load; before Build so an open route fails fast.
+      - name: Authorization surface (BLA) gate
+        run: npm run test:authz
+
       # shared (tsc) → server (tsc) → web (tsc -b + vite build): the authoritative
       # compile gate for all three packages.
       - name: Build

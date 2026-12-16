@@ -11,6 +11,7 @@ import { Request, Response } from 'express';
 import { prisma } from '../db/client.js';
 import { verifyStripeWebhook, verifyAdyenWebhook } from '../services/paymentProvider.js';
 import { reconcilePlatformStripeEvent } from '../services/addonBilling.js';
+import { reconcilePlatformSubscription } from '../services/platformSubscription.js';
 import { emitEvent } from '../services/eventBus.js';
 import { createAuditEvent } from '../utils/audit.js';
 
@@ -118,7 +119,11 @@ export async function stripePlatformWebhookHandler(req: Request, res: Response):
     return;
   }
   try {
-    const outcome = await reconcilePlatformStripeEvent(event);
+    // Platform SaaS-tier subscriptions take priority; anything that is not one of
+    // ours (metadata.purpose !== 'platform_subscription') falls through to the
+    // paid add-on reconciliation.
+    const subOutcome = await reconcilePlatformSubscription(event);
+    const outcome = subOutcome ?? (await reconcilePlatformStripeEvent(event));
     res.json({ received: true, ...outcome });
   } catch (err) {
     console.error('[stripe-platform-webhook] handler error:', err);

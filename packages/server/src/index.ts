@@ -60,6 +60,7 @@ import appsRoutes from './routes/apps.js';
 import benchmarkRoutes from './routes/benchmark.js';
 import fxRoutes from './routes/fx.js';
 import subscriptionRoutes from './routes/subscriptions.js';
+import billingRoutes from './routes/billing.js';
 import platformRoutes from './routes/platform.js';
 import ssoRoutes from './routes/sso.js';
 import wellKnownRoutes from './routes/wellKnown.js';
@@ -164,9 +165,13 @@ app.use(
               // js.stripe.com is allowed so Stripe Elements can load for card
               // checkout when the PSP is enabled (harmless when it is not).
               scriptSrc: ["'self'", 'https://js.stripe.com'],
-              styleSrc: ["'self'", "'unsafe-inline'"],
+              // fonts.googleapis.com serves the Plus Jakarta Sans / Marcellus
+              // stylesheet referenced by packages/web/index.html; fonts.gstatic.com
+              // serves the actual font files. Without these the SPA logs a CSP
+              // violation and falls back to system fonts.
+              styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
               imgSrc: ["'self'", 'data:', 'blob:'],
-              fontSrc: ["'self'", 'data:'],
+              fontSrc: ["'self'", 'data:', 'https://fonts.gstatic.com'],
               connectSrc: ["'self'", 'https://api.stripe.com'],
               frameSrc: ["'self'", 'https://js.stripe.com', 'https://hooks.stripe.com'],
               objectSrc: ["'none'"],
@@ -335,6 +340,7 @@ const routeTable: { path: string; stack: any[] }[] = [
   { path: '/benchmark', stack: [benchmarkRoutes] }, // Peer benchmarking (k-anonymous, noised)
   { path: '/fx', stack: [fxRoutes] }, // FX / exchange-rate layer (multi-currency consolidation)
   { path: '/subscriptions', stack: [subscriptionRoutes] }, // Recurring subscription billing engine
+  { path: '/billing', stack: [billingRoutes] }, // Tenant self-serve SaaS-tier checkout (Stripe Session or Payment-Link fallback)
   { path: '/platform', stack: [platformRoutes] }, // SaaS-operator admin console (SUPER_ADMIN only, cross-tenant)
   { path: '/sso', stack: [ssoRoutes] }, // Enterprise SSO (OIDC/SAML) + SCIM provisioning
   // ── Competitor-parity subsystems ──
