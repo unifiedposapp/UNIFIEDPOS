@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { prisma } from '../db/client.js';
 import { AuthRequest, authMiddleware } from '../middleware/auth.js';
 import { validateRequest, handleError, HttpError } from '../middleware/error.js';
-import { RegisterRequest, requireUnlockedRegister } from '../middleware/registerAccess.js';
+import { RegisterRequest, requireUnlockedRegister, requireOrderRegisterAccess, SUPERVISOR_ROLES } from '../middleware/registerAccess.js';
 import { createAuditEvent } from '../utils/audit.js';
 import { normalizePaymentMethod, isGatewayMethod } from '../data/paymentMethods.js';
 import { refundCharge } from '../services/paymentProvider.js';
@@ -54,18 +54,7 @@ const createOrderSchema = z.object({
   ageVerificationId: z.string().optional(),
 });
 
-// Roles that may see (and pull back) tickets held on somebody else's drawer.
-const SUPERVISOR_ROLES = ['OWNER', 'ADMIN', 'MANAGER'];
-
-/**
- * Load an order that the caller is entitled to change, answering 404/403 for them
- * when they are not. Two rules, both part of "each cashier's register is their
- * own": the ticket must live in the caller's business (a guessed uuid can never
- * reach another tenant's order), and a sale sitting on a drawer another cashier
- * still has OPEN belongs to that drawer — a colleague cannot cancel, hold, refund
- * or re-status it out from under them. Once the shift is closed, normal
- * reconciliation work is possible again, and supervisors are never blocked.
- */
+/** Load an order in the caller’s organization and check its drawer ownership. */
 async function loadMutableOrder(req: RegisterRequest, res: Response): Promise<any | null> {
   const order = await prisma.order.findFirst({
     where: { id: String(req.params.id), organizationId: req.user!.organizationId! },
@@ -74,21 +63,7 @@ async function loadMutableOrder(req: RegisterRequest, res: Response): Promise<an
     res.status(404).json({ success: false, message: 'Order not found' });
     return null;
   }
-  const isSupervisor = SUPERVISOR_ROLES.includes(String(req.user!.role));
-  if (!isSupervisor && order.sessionId && order.employeeId !== req.user!.employeeId) {
-    const session = await prisma.registerSession.findUnique({
-      where: { id: order.sessionId },
-      select: { status: true },
-    });
-    if (session?.status === 'OPEN') {
-      res.status(403).json({
-        success: false,
-        code: 'FOREIGN_REGISTER',
-        message: 'This order belongs to another cashier\'s open register',
-      });
-      return null;
-    }
-  }
+  if (!(await requireOrderRegisterAccess(req, res, order))) return null;
   return order;
 }
 

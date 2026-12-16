@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { prisma } from '../db/client.js';
 import { AuthRequest, authMiddleware } from '../middleware/auth.js';
 import { validateRequest, handleError } from '../middleware/error.js';
-import { requireUnlockedRegister } from '../middleware/registerAccess.js';
+import { requireUnlockedRegister, requireOrderRegisterAccess } from '../middleware/registerAccess.js';
 import { createAuditEvent } from '../utils/audit.js';
 import { emitEvent } from '../services/eventBus.js';
 import { isValidCurrency, normalizeCurrency } from '../data/currencies.js';
@@ -815,6 +815,8 @@ router.post('/refund', authMiddleware, requireUnlockedRegister, validateRequest(
     });
 
     if (!payment) return res.status(404).json({ success: false, message: 'Payment not found' });
+
+    if (!(await requireOrderRegisterAccess(req, res, payment.order))) return;
 
     const totalRefunded = payment.refunds.reduce((sum, r) => sum + Number(r.amount), 0);
     if (totalRefunded + amount > Number(payment.amount)) {
