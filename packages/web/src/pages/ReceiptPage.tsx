@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
-import { Printer, ArrowLeft, CheckCircle, Usb } from 'lucide-react';
+import { Printer, ArrowLeft, CheckCircle, Usb, Mail, MessageSquare, QrCode, Ban, Copy } from 'lucide-react';
 import { hardware } from '../services/hardware';
 import { currencySymbol as symbolForCurrency } from '../data/currencies';
 import type { ReceiptData as EscposReceipt } from '../services/escpos';
+import qrcode from 'qrcode-generator';
 
 interface ReceiptData {
   storeName: string;
@@ -75,6 +76,10 @@ export default function ReceiptPage() {
   const [loading, setLoading] = useState(true);
   const [escposBusy, setEscposBusy] = useState(false);
   const [escposMsg, setEscposMsg] = useState('');
+  const [deliverBusy, setDeliverBusy] = useState('');
+  const [deliverMsg, setDeliverMsg] = useState('');
+  const [shareUrl, setShareUrl] = useState('');
+  const [qrSvg, setQrSvg] = useState('');
 
   useEffect(() => {
     loadReceipt();
@@ -165,6 +170,61 @@ export default function ReceiptPage() {
     }
   };
 
+  // ── Receipt delivery: email / text / QR digital link / no receipt ──────────
+  const handleEmailReceipt = async () => {
+    if (!orderId) return;
+    const to = window.prompt('Email the receipt to:', receipt?.customerEmail || '');
+    if (to === null) return;
+    setDeliverBusy('email'); setDeliverMsg('');
+    try {
+      const res = await api.emailReceipt(orderId, to.trim() || undefined);
+      const d = res?.data;
+      setDeliverMsg(d?.delivered
+        ? `Receipt emailed to ${d.to || to.trim()}.`
+        : `Email not sent — ${d?.reason === 'no-provider' ? 'no email provider is configured' : (d?.reason || 'delivery failed')}.`);
+    } catch (e: any) { setDeliverMsg(e?.message || 'Email failed.'); }
+    finally { setDeliverBusy(''); }
+  };
+
+  const handleTextReceipt = async () => {
+    if (!orderId) return;
+    const to = window.prompt('Text the receipt to (mobile number):', receipt?.customerPhone || '');
+    if (to === null) return;
+    setDeliverBusy('sms'); setDeliverMsg('');
+    try {
+      const res = await api.textReceipt(orderId, to.trim() || undefined);
+      const d = res?.data;
+      setDeliverMsg(d?.delivered
+        ? `Receipt texted to ${d.to || to.trim()}.`
+        : `Text not sent — ${d?.reason === 'no-provider' ? 'no SMS provider is configured' : (d?.reason || 'delivery failed')}.`);
+    } catch (e: any) { setDeliverMsg(e?.message || 'Text failed.'); }
+    finally { setDeliverBusy(''); }
+  };
+
+  const handleShareLink = async () => {
+    if (!orderId) return;
+    setDeliverBusy('qr'); setDeliverMsg('');
+    try {
+      const res = await api.createReceiptShare(orderId);
+      const url = res?.data?.url || '';
+      setShareUrl(url);
+      if (url) {
+        const qr = qrcode(0, 'L');
+        qr.addData(url);
+        qr.make();
+        setQrSvg(qr.createSvgTag(5, 2));
+        setDeliverMsg('Digital receipt link ready — customer scans the QR or opens the link (valid 30 days, no login).');
+      }
+    } catch (e: any) { setDeliverMsg(e?.message || 'Could not create the link.'); }
+    finally { setDeliverBusy(''); }
+  };
+
+  const copyShareLink = async () => {
+    try { await navigator.clipboard.writeText(shareUrl); setDeliverMsg('Link copied to clipboard.'); } catch { /* noop */ }
+  };
+
+  const handleNoReceipt = () => navigate(-1);
+
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -236,6 +296,45 @@ export default function ReceiptPage() {
       {escposMsg && (
         <div className="mb-4 text-sm text-gray-600 print:hidden">{escposMsg}</div>
       )}
+
+      {/* Delivery options: Print lives in the action bar above; Email / Text /
+          QR-digital / No-receipt are offered here (Square/Shopify/Toast parity). */}
+      <div className="mb-6 rounded-lg border border-gray-200 bg-white p-4 print:hidden">
+        <h2 className="text-sm font-semibold text-gray-700 mb-3">Deliver receipt</h2>
+        <div className="flex flex-wrap gap-2">
+          <button onClick={handleEmailReceipt} disabled={deliverBusy === 'email'}
+            className="flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:opacity-50">
+            <Mail size={16} /> {deliverBusy === 'email' ? 'Sending…' : 'Email'}
+          </button>
+          <button onClick={handleTextReceipt} disabled={deliverBusy === 'sms'}
+            className="flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:opacity-50">
+            <MessageSquare size={16} /> {deliverBusy === 'sms' ? 'Sending…' : 'Text (SMS)'}
+          </button>
+          <button onClick={handleShareLink} disabled={deliverBusy === 'qr'}
+            className="flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:opacity-50">
+            <QrCode size={16} /> {deliverBusy === 'qr' ? 'Creating…' : 'QR / digital link'}
+          </button>
+          <button onClick={handleNoReceipt}
+            className="flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-300 text-gray-500 hover:bg-gray-50">
+            <Ban size={16} /> No receipt
+          </button>
+        </div>
+        {deliverMsg && <p className="mt-3 text-sm text-gray-600">{deliverMsg}</p>}
+        {shareUrl && (
+          <div className="mt-4 flex flex-col sm:flex-row items-start sm:items-center gap-4 border-t border-gray-100 pt-4">
+            <div className="shrink-0 [&>svg]:h-40 [&>svg]:w-40" dangerouslySetInnerHTML={{ __html: qrSvg }} />
+            <div className="min-w-0 flex-1">
+              <p className="text-xs text-gray-500 mb-1">Customer scans or opens this link (no login, valid 30 days):</p>
+              <div className="flex items-center gap-2">
+                <code className="truncate text-xs bg-gray-50 border border-gray-200 rounded px-2 py-1 flex-1">{shareUrl}</code>
+                <button onClick={copyShareLink} className="flex items-center gap-1 text-xs px-2 py-1 rounded border border-gray-300 text-gray-600 hover:bg-gray-50">
+                  <Copy size={13} /> Copy
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
 
       {/* Receipt Content */}
       <div className="bg-white rounded-lg shadow-lg p-8 print:shadow-none print:p-0">

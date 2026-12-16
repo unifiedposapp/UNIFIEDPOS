@@ -1005,6 +1005,16 @@ export const api = {
   payPublicPaymentLink: (token: string, data: { paymentMethodId?: string; method?: string }) =>
     request<any>(`/payment-links/public/${token}/pay`, { method: 'POST', body: JSON.stringify(data) }),
 
+  // ── Receipt delivery (§ checkout): email / text / public digital e-receipt ──
+  emailReceipt: (orderId: string, to?: string) =>
+    request<any>(`/receipts/${orderId}/email`, { method: 'POST', body: JSON.stringify({ to }) }),
+  textReceipt: (orderId: string, to?: string) =>
+    request<any>(`/receipts/${orderId}/sms`, { method: 'POST', body: JSON.stringify({ to }) }),
+  createReceiptShare: (orderId: string) =>
+    request<any>(`/receipts/${orderId}/share`, { method: 'POST' }),
+  // Public (unauthenticated) digital e-receipt — used by the /r/:token page.
+  getPublicReceipt: (token: string) => request<any>(`/receipts/public/${token}`),
+
   // ── Fraud Detection (§37) ──────────────────────────────────
   getFraudAlerts: (params?: Record<string, string>) => {
     const query = params ? '?' + new URLSearchParams(params).toString() : '';

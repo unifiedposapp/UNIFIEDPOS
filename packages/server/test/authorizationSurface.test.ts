@@ -218,6 +218,7 @@ const PUBLIC_ALLOWLIST: Array<{ re: RegExp; because: string }> = [
   { re: /^\/public\//, because: 'guest QR ordering — public by design, org resolved from the QR token' },
   { re: /^\/storefront\/public(\/|$)/, because: 'public storefront shop resolved by :slug' },
   { re: /^\/payment-links\/public(\/|$)/, because: 'public hosted-checkout landing resolved by link id' },
+  { re: /^\/receipts\/public\//, because: 'public digital e-receipt resolved by a signed share JWT; customer copy only (no merchant cost/verification)' },
   { re: /^\/agents\/(public|\.well-known|manifest|machine)(\/|$)/, because: 'buying-agent machine discovery surface (RFC 8615)' },
   { re: /^\/sso\/(discover|authorize|acs|metadata|callback|login|logout|saml|oidc)/, because: 'pre-auth OIDC/SAML discovery + assertion-consumer endpoints' },
   { re: /^\/developer\/oauth\/(authorize|token)$/, because: 'OAuth authorize is an informational consent stub issuing nothing; token requires client_id+client_secret (timing-safe) and 401s otherwise' },

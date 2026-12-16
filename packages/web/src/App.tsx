@@ -24,6 +24,7 @@ const RegistersPage = lazy(() => import('./pages/RegistersPage'));
 const ReportsPage = lazy(() => import('./pages/ReportsPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const ReceiptPage = lazy(() => import('./pages/ReceiptPage'));
+const PublicReceiptPage = lazy(() => import('./pages/PublicReceiptPage'));
 const AuditLogPage = lazy(() => import('./pages/AuditLogPage'));
 // Verticals & back office
 const RestaurantPage = lazy(() => import('./pages/RestaurantPage'));
@@ -177,6 +178,7 @@ function App() {
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/pay/:token" element={<PayLinkPage />} />
+          <Route path="/r/:token" element={<PublicReceiptPage />} />
           <Route path="/order/:token" element={<GuestOrderPage />} />
           <Route path="/shop/:slug" element={<ShopPage />} />
           <Route path="/shop/:slug/status/:token" element={<ShopPage />} />

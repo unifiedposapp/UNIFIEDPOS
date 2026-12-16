@@ -101,8 +101,16 @@ The Register is the heart of the system, built for speed and accuracy.
 
 ### Receipts
 
-- Print to a paired thermal printer, or use Register Printer on the receipt screen.
-- Email or send the receipt by SMS where configured.
+After a sale the receipt screen offers a **Deliver receipt** panel with five ways to hand the customer their receipt, matching the modern POS standard:
+
+- **Print** — send to a paired thermal printer (ESC/POS), or use Register Printer / Print Receipt for a browser or PDF copy.
+- **Email** — enter the customer's email (or use the one on file) and the receipt is emailed as a formatted HTML copy. Requires a transactional email provider (Resend, SendGrid or SMTP) to be configured; if none is set the screen tells you nothing was sent.
+- **Text (SMS)** — enter the customer's mobile number and they receive a short summary with a link to view the full receipt. Requires Twilio credentials (TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM_NUMBER); if unset the screen reports that no SMS provider is configured.
+- **QR / digital e-receipt** — generate a signed, login-free link and QR code the customer can scan to view and print their own receipt online (valid 30 days). The digital copy shows customer details only — never merchant cost or verification lines.
+- **No receipt** — decline a receipt and return to the register.
+
+You can also:
+
 - Reprint any receipt later from the Orders module.
 - Customize the receipt footer message, logo and currency in Settings.
 
