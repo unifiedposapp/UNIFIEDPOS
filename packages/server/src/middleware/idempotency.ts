@@ -1,7 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
-import jwt from 'jsonwebtoken';
 import { prisma } from '../db/client.js';
-import { getJwtSecret } from '../services/crypto.js';
+import { resolveActiveSession } from './auth.js';
 
 /**
  * Idempotency middleware (§36 Idempotency)
@@ -49,28 +48,16 @@ export function idempotencyMiddleware(options?: { ttlSeconds?: number }) {
     const requestPath = req.path;
 
     try {
-      // This middleware runs globally, BEFORE the per-route authMiddleware, so
-      // req.user is not populated yet. Decode the JWT here to derive the
-      // idempotency scope (organization + user) — §36 Idempotency.
-      const authHeader = req.headers.authorization?.replace('Bearer ', '');
-      let scope: string | null = null;
-      if (authHeader) {
-        try {
-          // Same secret the auth middleware verifies with. A literal fallback here
-          // would not match the dev secret, so every token would fail to decode and
-          // the dedupe would silently switch itself off outside production.
-          const decoded = jwt.verify(authHeader, getJwtSecret()) as any;
-          if (decoded?.organizationId) {
-            scope = `${decoded.organizationId}:${decoded.id || 'anon'}`;
-          }
-        } catch {
-          // Invalid/expired token — let authMiddleware reject it downstream.
-        }
-      }
-      // No authenticated subject (e.g. public endpoints) → nothing to dedupe.
-      if (!scope) {
+      // A replay can return before route authentication, so verify that the
+      // bearer session is still active before reading or claiming its key.
+      const authHeader = req.headers.authorization;
+      const user = authHeader?.startsWith('Bearer ')
+        ? await resolveActiveSession(authHeader.slice(7))
+        : undefined;
+      if (!user?.organizationId) {
         return next();
       }
+      const scope = `${user.organizationId}:${user.id}`;
 
       const keyWhere = { scope, idempotencyKey, method: req.method, path: requestPath };
       const now = Date.now();
