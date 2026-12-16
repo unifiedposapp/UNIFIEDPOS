@@ -13,6 +13,33 @@ export interface AuthRequest extends Request {
   };
 }
 
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+export function verifySessionToken(token: string): NonNullable<AuthRequest['user']> {
+  const decoded = jwt.verify(token, getJwtSecret());
+  // Existing session issuers mint unscoped tokens. Scoped tokens belong only
+  // to their dedicated endpoints and must never establish a session.
+  if (
+    typeof decoded !== 'object' || decoded === null || decoded.scope !== undefined ||
+    !isNonEmptyString(decoded.id) || !isNonEmptyString(decoded.email) || !isNonEmptyString(decoded.role) ||
+    !Number.isFinite(decoded.exp) ||
+    (decoded.organizationId !== undefined && !isNonEmptyString(decoded.organizationId)) ||
+    (decoded.employeeId !== undefined && !isNonEmptyString(decoded.employeeId))
+  ) {
+    throw new Error('Invalid session claims');
+  }
+
+  return {
+    id: decoded.id,
+    email: decoded.email,
+    role: decoded.role,
+    organizationId: decoded.organizationId,
+    employeeId: decoded.employeeId,
+  };
+}
+
 export function authMiddleware(req: AuthRequest, res: Response, next: NextFunction): void {
   // Dual-mode: accept an Authorization: Bearer header OR the httpOnly session
   // cookie. The header takes precedence when both are present.
@@ -28,14 +55,7 @@ export function authMiddleware(req: AuthRequest, res: Response, next: NextFuncti
   }
 
   try {
-    const decoded = jwt.verify(token, getJwtSecret()) as {
-      id: string;
-      email: string;
-      role: string;
-      organizationId?: string;
-      employeeId?: string;
-    };
-    req.user = decoded;
+    req.user = verifySessionToken(token);
 
     // Cross-tenant guard for platform operators. Every tenant-data route in
     // this API reads req.user.organizationId (a JWT claim that only exists when

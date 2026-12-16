@@ -6,31 +6,21 @@
 // org is streamed to the client (see services/realtime.ts + eventBus bridge).
 
 import { Router, Response } from 'express';
-import jwt from 'jsonwebtoken';
-import { getJwtSecret } from '../services/crypto.js';
 import { SESSION_COOKIE } from '../services/session.js';
-import { AuthRequest } from '../middleware/auth.js';
+import { AuthRequest, verifySessionToken } from '../middleware/auth.js';
 import { addClient, realtimeClientCount, realtimeChannelStats } from '../services/realtime.js';
 
 const router = Router();
 
-interface TokenPayload {
-  id: string;
-  email: string;
-  role: string;
-  organizationId?: string;
-  employeeId?: string;
-}
-
 /** Resolve + verify the caller's JWT from query token, session cookie, or header. */
-function resolveUser(req: AuthRequest): TokenPayload | null {
+function resolveUser(req: AuthRequest): AuthRequest['user'] | null {
   const queryToken = typeof req.query.token === 'string' ? req.query.token : undefined;
   const bearer = req.headers.authorization?.startsWith('Bearer ') ? req.headers.authorization.slice(7) : undefined;
   const cookieToken = (req as any).cookies?.[SESSION_COOKIE] as string | undefined;
   const token = queryToken || bearer || cookieToken;
   if (!token) return null;
   try {
-    return jwt.verify(token, getJwtSecret()) as TokenPayload;
+    return verifySessionToken(token);
   } catch {
     return null;
   }

@@ -301,12 +301,12 @@ router.get('/me', authMiddleware, async (req: AuthRequest, res: Response) => {
       return;
     }
 
-    const { password, ...userWithoutPassword } = user;
+    const { password, mfaSecret, ...publicUser } = user;
 
     res.json({
       success: true,
       data: {
-        ...userWithoutPassword,
+        ...publicUser,
         organization: user.employee?.organization,
       },
     });
@@ -392,7 +392,15 @@ router.get('/mfa/status', authMiddleware, async (req: AuthRequest, res: Response
 router.post('/mfa/setup', authMiddleware, async (req: AuthRequest, res: Response) => {
   try {
     const secret = generateBase32Secret();
-    await prisma.user.update({ where: { id: req.user!.id }, data: { mfaSecret: secret, mfaEnabled: false } });
+    const { count } = await prisma.user.updateMany({
+      where: { id: req.user!.id, mfaEnabled: false },
+      data: { mfaSecret: secret },
+    });
+    if (count === 0) {
+      res.status(409).json({ success: false, error: 'Disable MFA with your current code before setting it up again' });
+      return;
+    }
+    res.set('Cache-Control', 'no-store');
     res.json({ success: true, data: { secret, otpauthUrl: otpauthUrl(secret, req.user!.email) } });
   } catch (error) {
     handleError(error, res);
@@ -411,7 +419,14 @@ router.post('/mfa/enable', loginRateLimiter, authMiddleware, validateRequest(mfa
       res.status(400).json({ success: false, error: 'Invalid code' });
       return;
     }
-    await prisma.user.update({ where: { id: user.id }, data: { mfaEnabled: true } });
+    const { count } = await prisma.user.updateMany({
+      where: { id: user.id, mfaEnabled: false, mfaSecret: user.mfaSecret },
+      data: { mfaEnabled: true },
+    });
+    if (count === 0 && !user.mfaEnabled) {
+      res.status(409).json({ success: false, error: 'MFA setup changed; verify the current setup code' });
+      return;
+    }
     res.json({ success: true, data: { mfaEnabled: true } });
   } catch (error) {
     handleError(error, res);
@@ -430,7 +445,14 @@ router.post('/mfa/disable', loginRateLimiter, authMiddleware, validateRequest(mf
       res.status(400).json({ success: false, error: 'Invalid code' });
       return;
     }
-    await prisma.user.update({ where: { id: user.id }, data: { mfaEnabled: false, mfaSecret: null } });
+    const { count } = await prisma.user.updateMany({
+      where: { id: user.id, mfaEnabled: true, mfaSecret: user.mfaSecret },
+      data: { mfaEnabled: false, mfaSecret: null },
+    });
+    if (count === 0) {
+      res.status(409).json({ success: false, error: 'MFA enrollment changed; try again with the current code' });
+      return;
+    }
     res.json({ success: true, data: { mfaEnabled: false } });
   } catch (error) {
     handleError(error, res);
@@ -440,14 +462,17 @@ router.post('/mfa/disable', loginRateLimiter, authMiddleware, validateRequest(mf
 // POST /api/auth/mfa/verify — exchange an MFA challenge token for a session.
 router.post('/mfa/verify', loginRateLimiter, validateRequest(mfaVerifySchema), async (req: AuthRequest, res: Response) => {
   try {
-    let payload: any;
+    let payload: string | jwt.JwtPayload;
     try {
       payload = jwt.verify(req.body.mfaToken, getJwtSecret());
     } catch {
       res.status(401).json({ success: false, error: 'Invalid or expired MFA challenge' });
       return;
     }
-    if (payload?.scope !== 'mfa') {
+    if (
+      typeof payload !== 'object' || payload === null || payload.scope !== 'mfa' ||
+      typeof payload.id !== 'string' || !payload.id.trim() || !Number.isFinite(payload.exp)
+    ) {
       res.status(401).json({ success: false, error: 'Invalid MFA challenge' });
       return;
     }
