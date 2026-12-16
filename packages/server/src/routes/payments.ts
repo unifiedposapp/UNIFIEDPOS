@@ -4,6 +4,7 @@ import { prisma } from '../db/client.js';
 import { AuthRequest, authMiddleware } from '../middleware/auth.js';
 import { validateRequest, handleError } from '../middleware/error.js';
 import { requireUnlockedRegister } from '../middleware/registerAccess.js';
+import { requireRefundPermission } from '../middleware/refundPermission.js';
 import { createAuditEvent } from '../utils/audit.js';
 import { emitEvent } from '../services/eventBus.js';
 import { isValidCurrency, normalizeCurrency } from '../data/currencies.js';
@@ -804,7 +805,7 @@ router.post('/:id/void', authMiddleware, requireUnlockedRegister, async (req: Au
 });
 
 // POST /api/payments/refund - Process a refund
-router.post('/refund', authMiddleware, requireUnlockedRegister, validateRequest(refundPaymentSchema), async (req: AuthRequest, res: Response) => {
+router.post('/refund', authMiddleware, requireUnlockedRegister, requireRefundPermission('PAYMENT'), validateRequest(refundPaymentSchema), async (req: AuthRequest, res: Response) => {
   try {
     const { paymentId, amount, reason, method } = req.body;
     const orgId = req.user!.organizationId!;
