@@ -5,6 +5,7 @@ import { AuthRequest, authMiddleware } from '../middleware/auth.js';
 import { requirePaymentPermission } from '../middleware/paymentPermission.js';
 import { validateRequest, handleError, HttpError } from '../middleware/error.js';
 import { RegisterRequest, requireUnlockedRegister, requireOrderRegisterAccess, SUPERVISOR_ROLES } from '../middleware/registerAccess.js';
+import { requireRefundPermission } from '../middleware/refundPermission.js';
 import { createAuditEvent } from '../utils/audit.js';
 import { normalizePaymentMethod, isGatewayMethod } from '../data/paymentMethods.js';
 import { refundCharge } from '../services/paymentProvider.js';
@@ -740,7 +741,7 @@ router.post('/:id/cancel', authMiddleware, requireUnlockedRegister, async (req: 
 });
 
 // POST /api/orders/:id/refund
-router.post('/:id/refund', authMiddleware, requireUnlockedRegister, requirePaymentPermission('REFUND'), async (req: RegisterRequest, res: Response) => {
+router.post('/:id/refund', authMiddleware, requireUnlockedRegister, requireRefundPermission('ORDER'), async (req: RegisterRequest, res: Response) => {
   try {
     const loaded = await loadMutableOrder(req, res);
     if (!loaded) return;

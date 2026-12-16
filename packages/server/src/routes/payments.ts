@@ -5,6 +5,7 @@ import { AuthRequest, authMiddleware } from '../middleware/auth.js';
 import { requirePaymentPermission } from '../middleware/paymentPermission.js';
 import { validateRequest, handleError } from '../middleware/error.js';
 import { requireUnlockedRegister, requireOrderRegisterAccess } from '../middleware/registerAccess.js';
+import { requireRefundPermission } from '../middleware/refundPermission.js';
 import { createAuditEvent } from '../utils/audit.js';
 import { emitEvent } from '../services/eventBus.js';
 import { isValidCurrency, normalizeCurrency } from '../data/currencies.js';
@@ -862,7 +863,7 @@ router.post('/:id/void', authMiddleware, requireUnlockedRegister, requirePayment
 });
 
 // POST /api/payments/refund - Process a refund
-router.post('/refund', authMiddleware, requireUnlockedRegister, requirePaymentPermission('REFUND'), validateRequest(refundPaymentSchema), async (req: AuthRequest, res: Response) => {
+router.post('/refund', authMiddleware, requireUnlockedRegister, requireRefundPermission('PAYMENT'), validateRequest(refundPaymentSchema), async (req: AuthRequest, res: Response) => {
   try {
     const { paymentId, amount, reason, method } = req.body;
     const orgId = req.user!.organizationId!;
