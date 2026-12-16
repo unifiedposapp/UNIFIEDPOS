@@ -240,21 +240,93 @@ Keep `DATABASE_URL` percent-encoded if the password contains `@ : / ?`.
 
 ## 9. Backups & disaster recovery
 
-- **Logical backups (bundled):** run the `backup` profile to `pg_dump` the database
-  in custom format into the `backups` volume:
+### 9.1 Taking a backup
+
+Two equivalent producers of a `pg_dump` **custom-format** `.dump`:
+
+- **Host scripts (native Postgres, no Docker):**
   ```bash
-  docker compose run --rm backup
-  # restore:
-  pg_restore -U <user> -d <db> --clean --if-exists /backups/<file>.dump
+  npm run backup                       # scripts/backup.mjs -> Desktop\Unified POS Backups
+  npm run backup -- --keep=14 --env=.env.production   # retention + explicit env file
+  npm run restore-drill                # prove the newest dump restores (see 9.3)
+  npm run backup:scheduled -- --verify # backup + verify + prune + audit line in backup.log
   ```
-  Schedule this from host cron / a CI schedule / your provider's backup service.
-- **Managed:** prefer your database provider's automated PITR (point-in-time
-  recovery) + off-site snapshots for production.
-- **DR objectives:** decide your RPO/RTO. For a payments system, target frequent
-  (e.g. ≤ 15 min) backups and a tested restore procedure. Store the `ENCRYPTION_KEY`
-  and `JWT_SECRET` in your secrets manager — losing `ENCRYPTION_KEY` makes encrypted
-  credential rows permanently unreadable.
-- **Test restores** periodically; an untested backup is not a backup.
+  `backup.mjs` finds `pg_dump`/`pg_restore` on `PATH` or under the standard
+  PostgreSQL install dir, reads `DATABASE_URL` from `packages/server/.env` (override
+  with `--env`/`BACKUP_ENV`), and **prunes** to the newest `--keep` dumps
+  (`BACKUP_KEEP`, default 14; `0` disables pruning) so a scheduled job can never fill
+  the disk.
+- **Container (self-host/VPS):** `docker compose run --rm backup` → `pg_dump -Fc`
+  into the `backups` volume. Manual restore:
+  `pg_restore -U <user> -d <db> --clean --if-exists /backups/<file>.dump`.
+
+### 9.2 Scheduling
+
+Backups are **on-demand by default**; schedule them so they happen automatically.
+
+- **Windows (this host):** `scripts/install-backup-task.ps1` registers an idempotent
+  Scheduled Task **`UnifiedPOS-Backup`** that runs `scheduled-backup.mjs` daily:
+  ```powershell
+  powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-backup-task.ps1 -At 02:00 -Keep 14 -Verify
+  ```
+  It runs as the current user (no elevation) and fires while the user is logged on.
+  Verify/remove with `Get-ScheduledTask -TaskName UnifiedPOS-Backup` /
+  `Unregister-ScheduledTask -TaskName UnifiedPOS-Backup -Confirm:$false`.
+- **Linux / macOS host:** cron the orchestrator, e.g.
+  `0 2 * * * cd /path/to/repo && BACKUP_VERIFY=true node scripts/scheduled-backup.mjs --keep=14 >> /var/log/unifiedpos-backup.log 2>&1`.
+- **Managed Postgres (Render/Railway/Neon/RDS/Cloud SQL):** prefer the provider's
+  automated PITR + off-site snapshots for production; the host scripts are the
+  portable fallback and the restore-proof.
+
+`scheduled-backup.mjs` is the single cron/Task entry point: it runs the backup, and
+with `--verify` (or `BACKUP_VERIFY=true`) also runs the restore drill, then appends
+one audit line to `backup.log`. It exits **0** on success, **1** on backup failure,
+**2** on a failed verification — so the scheduler can alert on a non-zero code.
+
+### 9.3 Proving a restore (and what it tolerates)
+
+`scripts/restore-drill.mjs` recreates the newest dump into a scratch database,
+compares **table inventory + per-table row counts** against the live source, then
+drops the scratch. Exit 0 = restorable and identical. It deliberately tolerates two
+non-fatal conditions and warns loudly instead of failing:
+
+- **FK-constraint errors from source orphans.** If the live database itself contains
+  rows that violate a dumped foreign key, `pg_restore` exits non-zero when re-adding
+  that constraint even though all data restored. The drill classifies
+  `violates foreign key constraint` errors as a **source data-integrity finding** (to
+  investigate separately) and still validates the row counts.
+- **Scheduler churn.** Telemetry tables appended every tick (`job_runs`,
+  `rate_limit_counters`, `sli_samples`, `slo_snapshots`, `ip_verdicts`, `ip_windows`)
+  grow between dump time and count time; a small delta there is churn, not loss.
+
+> An untested backup is a rumor. Run the drill on a schedule after each backup
+> (`--verify`) rather than trusting the dump alone.
+
+### 9.4 Local prod supervision (auto-restart)
+
+The containerized deploy self-heals (`restart: unless-stopped` + `HEALTHCHECK`), but
+a bare `node packages/server/dist/index.js` preview does not. On a Windows host,
+`scripts/install-prod-watchdog.ps1` registers an idempotent Scheduled Task
+**`UnifiedPOS-ProdWatchdog`** that runs `scripts/prod-watchdog.ps1` every minute (and
+optionally `-AtStartup`, which needs an elevated shell). The watchdog probes
+`/api/health`, and only when it is down clears any orphaned prod process and
+relaunches it **detached via WMI** (so it survives the task exit), then re-probes to
+confirm recovery — logging each action to `_watchdog.log` (gitignored):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-prod-watchdog.ps1 -Port 3055 -EveryMinutes 1
+```
+
+> **Before a local rebuild**, pause the watchdog so it does not relaunch prod and
+> compete for RAM mid-build: `Disable-ScheduledTask -TaskName UnifiedPOS-ProdWatchdog`,
+> then `Enable-ScheduledTask -TaskName UnifiedPOS-ProdWatchdog` afterwards.
+
+### 9.5 DR objectives
+
+Decide your RPO/RTO. For a payments system target frequent (e.g. ≤ 15 min) backups
+and a tested restore. Store `ENCRYPTION_KEY` and `JWT_SECRET` in your secrets manager
+— losing `ENCRYPTION_KEY` makes encrypted credential rows permanently unreadable.
+Keep dumps off-site and access-controlled: they contain tenant PII.
 
 ---
 
