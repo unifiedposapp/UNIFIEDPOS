@@ -19,6 +19,7 @@
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 import { prisma } from '../db/client.js';
+import { HttpError } from '../middleware/error.js';
 import { encryptText, decryptText, getJwtSecret } from './crypto.js';
 
 // ─── Connection management ───────────────────────────────────────────────────
@@ -307,11 +308,15 @@ export async function oidcExchangeCode(params: { tokenEndpoint: string; clientId
  * inside the connection's organization. Refuses OWNER takeover: an existing
  * owner-account may never be claimed by SSO.
  */
-export async function resolveOrProvisionUser(organizationId: string, email: string, displayName?: string) {
+export async function resolveOrProvisionUser(organizationId: string, email: string, displayName?: string, { requireActive = false } = {}) {
   const existing = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
   const employee = existing ? await prisma.employee.findUnique({ where: { userId: existing.id } }) : null;
   if (existing && employee && employee.organizationId !== organizationId) {
     throw new Error('This account already belongs to another organization');
+  }
+  // Federation rejects inactive identities; SCIM provisioning can manage them.
+  if (requireActive && existing && !existing.isActive) {
+    throw new HttpError(403, 'Account is not active');
   }
   if (existing && employee) return { user: existing, employee };
   const created = await prisma.$transaction(async (tx) => {

@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
+import { prisma } from '../db/client.js';
 import { getJwtSecret } from '../services/crypto.js';
 import { SESSION_COOKIE } from '../services/session.js';
 
@@ -13,7 +14,20 @@ export interface AuthRequest extends Request {
   };
 }
 
-export function authMiddleware(req: AuthRequest, res: Response, next: NextFunction): void {
+// The token identifies the account; the database decides whether it can still act.
+export async function verifyActiveSession(token: string): Promise<AuthRequest['user']> {
+  let decoded: AuthRequest['user'];
+  try {
+    decoded = jwt.verify(token, getJwtSecret()) as AuthRequest['user'];
+  } catch {
+    return;
+  }
+  if (typeof decoded?.id !== 'string' || !decoded.id) return;
+  const user = await prisma.user.findUnique({ where: { id: decoded.id }, select: { isActive: true } });
+  if (user?.isActive) return decoded;
+}
+
+export async function authMiddleware(req: AuthRequest, res: Response, next: NextFunction): Promise<void> {
   // Dual-mode: accept an Authorization: Bearer header OR the httpOnly session
   // cookie. The header takes precedence when both are present.
   const bearer = req.headers.authorization?.startsWith('Bearer ')
@@ -28,13 +42,11 @@ export function authMiddleware(req: AuthRequest, res: Response, next: NextFuncti
   }
 
   try {
-    const decoded = jwt.verify(token, getJwtSecret()) as {
-      id: string;
-      email: string;
-      role: string;
-      organizationId?: string;
-      employeeId?: string;
-    };
+    const decoded = await verifyActiveSession(token);
+    if (!decoded) {
+      res.status(401).json({ success: false, error: 'Invalid or expired token' });
+      return;
+    }
     req.user = decoded;
 
     // Cross-tenant guard for platform operators. Every tenant-data route in
@@ -57,8 +69,8 @@ export function authMiddleware(req: AuthRequest, res: Response, next: NextFuncti
     }
 
     next();
-  } catch {
-    res.status(401).json({ success: false, error: 'Invalid or expired token' });
+  } catch (error) {
+    next(error);
   }
 }
 
