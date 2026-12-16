@@ -16,9 +16,9 @@ import {
   methodsByCategory,
   paymentMethodsForCountry,
 } from '../data/paymentMethods.js';
-import { createCharge, refundCharge, activeProvider, isStripeConfigured, scaRequiredForMandate, type CardEvidence } from '../services/paymentProvider.js';
+import { createCharge, refundCharge, activeProvider, isStripeConfigured, resolveConnector, scaRequiredForMandate, type CardEvidence } from '../services/paymentProvider.js';
 import { recordCardCharge } from '../services/cardLedger.js';
-import { authorizeCharge, type ChargeOrigin, type MandateLike } from '../services/cardVault.js';
+import { authorizeCharge, type ChargeOrigin, type MandateLike, type StoredMethodLike } from '../services/cardVault.js';
 import { evaluateFraud } from '../services/fraud.js';
 import { recordPaymentAttempt, fraudVelocitySignals, clientIp } from '../services/ipTelemetry.js';
 
@@ -506,22 +506,60 @@ router.post('/process', authMiddleware, requireUnlockedRegister, validateRequest
     let clientSecret: string | undefined;
     /** What the PSP came back with about the card: echoed into the vault below. */
     let chargeInfo: { customerId?: string | null; mandateReference?: string | null; card?: CardEvidence | null; provider: string; storedMethodToken?: string | null; level?: { level: number; qualifiable: boolean; savingsBps: number; missing: string[] } | null } | null = null;
-    let storedCard: { id: string; providerToken: string; providerCustomerId: string | null; customerId: string | null; provider: string } | null = null;
+    let storedCard: (StoredMethodLike & { providerToken: string; provider: string }) | null = null;
+    let effectivePaymentMethodId: string | undefined;
     let vaultWarning: string | null = null;
 
     if (isCardLike) {
-      // Resolve the vault side first: a charge against a card that is already on
-      // file needs the PSP customer it was attached to, or the mandate is useless.
-      if (storedMethodId) {
-        const found = await prisma.cardMethod.findFirst({
+      // Resolve the card before selecting the token, customer, connector or mandate.
+      if (storedMethodId !== undefined) {
+        storedCard = await prisma.cardMethod.findFirst({
           where: { id: storedMethodId, organizationId: orgId, status: 'ACTIVE' },
         });
-        if (!found) return res.status(404).json({ success: false, message: 'Stored card not found or not active' });
-        storedCard = found;
+        if (!storedCard) return res.status(404).json({ success: false, message: 'Stored card not found or not active' });
+        if (paymentMethodId !== undefined && paymentMethodId !== storedCard.providerToken) {
+          return res.status(422).json({ success: false, message: 'Payment token does not match the stored card' });
+        }
+      } else if (paymentMethodId) {
+        const connector = resolveConnector(provider);
+        let tokens = [paymentMethodId];
+        if (connector === 'adyen') {
+          // Adyen accepts a bare reference or the connector's recurring: alias.
+          const token = paymentMethodId.replace(/^recurring:/, '');
+          tokens = [token, `recurring:${token}`];
+          // The connector also accepts encrypted checkout JSON. Stored references
+          // inside that payload must come through the vault, not the JSON path.
+          if (paymentMethodId.trim().startsWith('{')) {
+            try {
+              const details = JSON.parse(paymentMethodId);
+              if (['id', 'storedPaymentMethodId', 'recurringDetailReference'].some(key => Object.hasOwn(details, key))) {
+                return res.status(422).json({ success: false, message: 'Submit Adyen stored card references using storedMethodId' });
+              }
+            } catch {
+              return res.status(422).json({ success: false, message: 'Invalid Adyen payment details' });
+            }
+          }
+        }
+        const matches = await prisma.cardMethod.findMany({
+          where: { provider: connector, providerToken: { in: tokens } },
+          take: 2,
+        });
+        // Include inactive rows and other tenants in the lookup so neither can
+        // fall through as a fresh token. Never disclose another tenant's record.
+        const [found] = matches;
+        if (matches.length > 1 || (found && (found.organizationId !== orgId || found.status !== 'ACTIVE'))) {
+          return res.status(404).json({ success: false, message: 'Stored card not found or not active' });
+        }
+        storedCard = found ?? null;
       }
-      const effectivePaymentMethodId = paymentMethodId ?? storedCard?.providerToken ?? undefined;
-      const providerCustomerId = storedCard?.providerCustomerId
-        ?? (order.customerId
+
+      effectivePaymentMethodId = storedCard?.providerToken ?? paymentMethodId;
+      if (storedCard?.provider === 'adyen' && storedCard.providerToken.replace(/^recurring:/, '').trim().startsWith('{')) {
+        return res.status(422).json({ success: false, message: 'Invalid Adyen stored card reference' });
+      }
+      const providerCustomerId = storedCard
+        ? storedCard.providerCustomerId
+        : (order.customerId
           ? (await prisma.cardMethod.findFirst({
             where: { organizationId: orgId, customerId: order.customerId, provider: 'stripe', status: 'ACTIVE' },
             orderBy: { isDefault: 'desc' },
@@ -533,16 +571,23 @@ router.post('/process', authMiddleware, requireUnlockedRegister, validateRequest
       // same customer. Refuse it here rather than let the issuer approve a charge
       // the networks will reverse three months later with no liability shift.
       let mandateForGate: MandateLike | null = null;
-      if (initiation === 'MIT') {
-        if (!storedCard) return res.status(422).json({ success: false, message: 'A merchant-initiated charge needs a stored card (storedMethodId).' });
-        const mandateRow = await prisma.paymentMandate.findFirst({ where: { cardMethodId: storedCard.id, status: 'ACTIVE' }, orderBy: { consentAt: 'desc' } });
-        mandateForGate = mandateRow
-          ? { ...mandateRow, amountCap: mandateRow.amountCap == null ? null : Number(mandateRow.amountCap), firstAmount: mandateRow.firstAmount == null ? null : Number(mandateRow.firstAmount) }
-          : null;
+      if (initiation === 'MIT' && !storedMethodId) {
+        return res.status(422).json({ success: false, message: 'A merchant-initiated charge needs a stored card (storedMethodId).' });
+      }
+      if (storedCard) {
+        if (initiation === 'MIT') {
+          const mandateRow = await prisma.paymentMandate.findFirst({
+            where: { cardMethodId: storedCard.id, organizationId: orgId, status: 'ACTIVE' },
+            orderBy: { consentAt: 'desc' },
+          });
+          mandateForGate = mandateRow
+            ? { ...mandateRow, amountCap: mandateRow.amountCap == null ? null : Number(mandateRow.amountCap), firstAmount: mandateRow.firstAmount == null ? null : Number(mandateRow.firstAmount) }
+            : null;
+        }
         const verdict = authorizeCharge({
           method: storedCard,
           mandate: mandateForGate,
-          origin: 'MIT',
+          origin: initiation === 'MIT' ? 'MIT' : 'CIT',
           chargeOrigin: (chargeOrigin || 'UNSCHEDULED_CONSENT') as ChargeOrigin,
           amount,
           currency,
@@ -550,7 +595,9 @@ router.post('/process', authMiddleware, requireUnlockedRegister, validateRequest
           methodCustomerId: storedCard.customerId,
         });
         if (!verdict.ok) {
-          await createAuditEvent({ organizationId: orgId, actorId: req.user!.employeeId, action: 'PAYMENT_REFUSED_NO_MANDATE', resourceType: 'ORDER', resourceId: orderId, newValue: { amount, code: verdict.code, storedMethodId: storedCard.id } });
+          if (initiation === 'MIT') {
+            await createAuditEvent({ organizationId: orgId, actorId: req.user!.employeeId, action: 'PAYMENT_REFUSED_NO_MANDATE', resourceType: 'ORDER', resourceId: orderId, newValue: { amount, code: verdict.code, storedMethodId: storedCard.id } });
+          }
           return res.status(422).json({
             success: false,
             message: verdict.reason,
@@ -689,7 +736,7 @@ router.post('/process', authMiddleware, requireUnlockedRegister, validateRequest
       // The PSP's own stored reference wins: for Adyen the RECURRING detail id the
       // gateway mints is not the token we sent, and vaulting the request value
       // would store a card that can never be charged again.
-      const token = chargeInfo.storedMethodToken ?? paymentMethodId ?? storedCard?.providerToken;
+      const token = chargeInfo.storedMethodToken ?? effectivePaymentMethodId;
       if (token && chargeInfo.customerId) {
         const known = await prisma.cardMethod.findUnique({ where: { provider_providerToken: { provider: chargeInfo.provider, providerToken: token } } });
         const vaultMethod = known
