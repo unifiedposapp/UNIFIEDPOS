@@ -2,6 +2,7 @@ import { Router, Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '../db/client.js';
 import { AuthRequest, authMiddleware } from '../middleware/auth.js';
+import { requirePaymentPermission } from '../middleware/paymentPermission.js';
 import { validateRequest, handleError, HttpError } from '../middleware/error.js';
 import { RegisterRequest, requireUnlockedRegister, requireOrderRegisterAccess, SUPERVISOR_ROLES } from '../middleware/registerAccess.js';
 import { createAuditEvent } from '../utils/audit.js';
@@ -739,7 +740,7 @@ router.post('/:id/cancel', authMiddleware, requireUnlockedRegister, async (req: 
 });
 
 // POST /api/orders/:id/refund
-router.post('/:id/refund', authMiddleware, requireUnlockedRegister, async (req: RegisterRequest, res: Response) => {
+router.post('/:id/refund', authMiddleware, requireUnlockedRegister, requirePaymentPermission('REFUND'), async (req: RegisterRequest, res: Response) => {
   try {
     const loaded = await loadMutableOrder(req, res);
     if (!loaded) return;

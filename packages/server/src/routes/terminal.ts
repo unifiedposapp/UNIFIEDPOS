@@ -16,6 +16,7 @@ import { Router, Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '../db/client.js';
 import { AuthRequest, authMiddleware, requireRole } from '../middleware/auth.js';
+import { requirePaymentPermission } from '../middleware/paymentPermission.js';
 import { handleError } from '../middleware/error.js';
 import { createAuditEvent } from '../utils/audit.js';
 import {
@@ -485,7 +486,7 @@ router.post('/payments/:paymentId/capture', authMiddleware, async (req: AuthRequ
 });
 
 // POST /api/terminal/payments/:paymentId/cancel - release the hold
-router.post('/payments/:paymentId/cancel', authMiddleware, async (req: AuthRequest, res: Response) => {
+router.post('/payments/:paymentId/cancel', authMiddleware, requirePaymentPermission('VOID'), async (req: AuthRequest, res: Response) => {
   try {
     const organizationId = req.user!.organizationId!;
     const payment = await loadPayment(organizationId, String(req.params.paymentId));
@@ -519,7 +520,7 @@ router.post('/payments/:paymentId/cancel', authMiddleware, async (req: AuthReque
 });
 
 // POST /api/terminal/payments/:paymentId/refund
-router.post('/payments/:paymentId/refund', authMiddleware, MANAGERS, async (req: AuthRequest, res: Response) => {
+router.post('/payments/:paymentId/refund', authMiddleware, MANAGERS, requirePaymentPermission('REFUND'), async (req: AuthRequest, res: Response) => {
   try {
     const organizationId = req.user!.organizationId!;
     const body = z.object({ amount: z.number().positive().optional(), reason: z.string().max(500).optional() }).parse(req.body ?? {});

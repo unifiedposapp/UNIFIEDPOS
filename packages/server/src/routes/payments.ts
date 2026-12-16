@@ -2,6 +2,7 @@ import { Router, Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '../db/client.js';
 import { AuthRequest, authMiddleware } from '../middleware/auth.js';
+import { requirePaymentPermission } from '../middleware/paymentPermission.js';
 import { validateRequest, handleError } from '../middleware/error.js';
 import { requireUnlockedRegister, requireOrderRegisterAccess } from '../middleware/registerAccess.js';
 import { createAuditEvent } from '../utils/audit.js';
@@ -812,7 +813,7 @@ router.post('/process', authMiddleware, requireUnlockedRegister, validateRequest
 });
 
 // POST /api/payments/:id/void - Void a payment
-router.post('/:id/void', authMiddleware, requireUnlockedRegister, async (req: AuthRequest, res: Response) => {
+router.post('/:id/void', authMiddleware, requireUnlockedRegister, requirePaymentPermission('VOID'), async (req: AuthRequest, res: Response) => {
   try {
     const orgId = req.user!.organizationId!;
     const payment = await prisma.payment.findFirst({
@@ -851,7 +852,7 @@ router.post('/:id/void', authMiddleware, requireUnlockedRegister, async (req: Au
 });
 
 // POST /api/payments/refund - Process a refund
-router.post('/refund', authMiddleware, requireUnlockedRegister, validateRequest(refundPaymentSchema), async (req: AuthRequest, res: Response) => {
+router.post('/refund', authMiddleware, requireUnlockedRegister, requirePaymentPermission('REFUND'), validateRequest(refundPaymentSchema), async (req: AuthRequest, res: Response) => {
   try {
     const { paymentId, amount, reason, method } = req.body;
     const orgId = req.user!.organizationId!;
