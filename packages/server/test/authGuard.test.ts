@@ -154,3 +154,24 @@ describe('session claims', () => {
     expect(next).not.toHaveBeenCalled();
   });
 });
+
+describe('session eligibility', () => {
+  const session = () => token({ ...ORG_LESS_SUPER, role: 'OWNER', organizationId: 'org_1' });
+
+  it.each(['bearer', 'cookie'])('rejects a previously accepted %s session after deactivation', async (mode) => {
+    const req = mode === 'bearer' ? { headers: BEARER(session()) } : { headers: {}, cookies: { [SESSION_COOKIE]: session() } };
+    expect((await run(req)).next).toHaveBeenCalledOnce();
+
+    vi.mocked(prisma.user.findUnique).mockResolvedValue({ isActive: false, authVersion: 0 } as never);
+    const { res, next } = await run(req);
+    expect(res.statusCode).toBe(401);
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it('fails closed when the current account cannot be loaded', async () => {
+    const error = new Error('database unavailable');
+    vi.mocked(prisma.user.findUnique).mockRejectedValue(error);
+    const { next } = await run({ headers: BEARER(token(ORG_LESS_SUPER)) });
+    expect(next).toHaveBeenCalledExactlyOnceWith(error);
+  });
+});

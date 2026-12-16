@@ -306,8 +306,15 @@ export async function oidcExchangeCode(params: { tokenEndpoint: string; clientId
 /**
  * Provision new staff or reuse an identity already assigned to this tenant.
  * An email asserted by a tenant is not authorization to link an existing account.
+ * `requireActive` is for the federation login paths: SCIM administration must still
+ * be able to read and update a deactivated identity, so it leaves the flag off.
  */
-export async function resolveOrProvisionUser(organizationId: string, email: string, displayName?: string) {
+export async function resolveOrProvisionUser(
+  organizationId: string,
+  email: string,
+  displayName?: string,
+  { requireActive = false }: { requireActive?: boolean } = {},
+) {
   const normalizedEmail = email.toLowerCase();
   const existing = await prisma.user.findUnique({
     where: { email: normalizedEmail },
@@ -315,6 +322,9 @@ export async function resolveOrProvisionUser(organizationId: string, email: stri
   });
   if (existing) {
     const { employee, ...user } = existing;
+    if (requireActive && !user.isActive) {
+      throw new HttpError(403, 'Account is not active');
+    }
     if (user.role === 'SUPER_ADMIN' || user.role === 'OWNER' || !employee || employee.organizationId !== organizationId) {
       throw new HttpError(403, 'This account is not eligible for tenant provisioning');
     }

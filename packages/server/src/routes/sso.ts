@@ -208,7 +208,7 @@ router.get('/callback', async (req: AuthRequest, res: Response) => {
       res.status(403).json({ success: false, error: 'IdP did not return a verified email' });
       return;
     }
-    const { user, employee } = await resolveOrProvisionUser(connection.organizationId, email, claims.name);
+    const { user, employee } = await resolveOrProvisionUser(connection.organizationId, email, claims.name, { requireActive: true });
     issueSsoSession(res, user, employee.id, employee.organizationId);
     await createAuditEvent({ organizationId: connection.organizationId, actorId: user.id, action: 'SSO_LOGIN', resourceType: 'SSO_CONNECTION', resourceId: connection.id, metadata: { provider: 'OIDC', email } });
     res.redirect(302, `${process.env.WEB_APP_URL || '/'}/?sso=ok`);
@@ -236,7 +236,7 @@ router.post('/callback', async (req: AuthRequest, res: Response) => {
       acsUrl,
     });
     const email = assertion.nameId.toLowerCase();
-    const { user, employee } = await resolveOrProvisionUser(connection.organizationId, email);
+    const { user, employee } = await resolveOrProvisionUser(connection.organizationId, email, undefined, { requireActive: true });
     issueSsoSession(res, user, employee.id, employee.organizationId);
     await createAuditEvent({ organizationId: connection.organizationId, actorId: user.id, action: 'SSO_LOGIN', resourceType: 'SSO_CONNECTION', resourceId: connection.id, metadata: { provider: 'SAML', email } });
     // A browser POSTing the SAML response expects a redirect back into the SPA.

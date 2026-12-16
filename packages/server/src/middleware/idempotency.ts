@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { prisma } from '../db/client.js';
-import { decodeSessionClaims } from './auth.js';
+import { verifySessionToken } from './auth.js';
 
 /**
  * Idempotency middleware (§36 Idempotency)
@@ -53,22 +53,13 @@ export function idempotencyMiddleware(options?: { ttlSeconds?: number }) {
 
     try {
       // This middleware runs globally, BEFORE the per-route authMiddleware, so
-      // req.user is not populated yet. Decode the JWT here to derive the
-      // idempotency scope (organization + user) — §36 Idempotency.
+      // req.user is not populated yet. Verify the LIVE session here to derive the
+      // idempotency scope (organization + user) — §36 Idempotency. The account read
+      // is deliberate: a cached response must never be replayed to a token that was
+      // revoked (deactivated, re-scoped or purpose-limited) after it was stored.
       const authHeader = req.headers.authorization?.replace('Bearer ', '');
-      let scope: string | null = null;
-      if (authHeader) {
-        try {
-          // Derive the tenant scope from a validated session shape. Purpose-scoped
-          // tokens (MFA challenge, receipt share) must not define a dedupe scope.
-          const decoded = decodeSessionClaims(authHeader);
-          if (decoded?.organizationId) {
-            scope = `${decoded.organizationId}:${decoded.id}`;
-          }
-        } catch {
-          // Invalid/expired token — let authMiddleware reject it downstream.
-        }
-      }
+      const session = authHeader ? await verifySessionToken(authHeader) : null;
+      const scope = session?.organizationId ? `${session.organizationId}:${session.id}` : null;
       // No authenticated subject (e.g. public endpoints) → nothing to dedupe.
       if (!scope) {
         return next();
