@@ -32,9 +32,13 @@ const claims = { id: 'test-user', email: 'owner@example.test', role: 'OWNER' };
 const session = () => jwt.sign(claims, getJwtSecret(), { expiresIn: '5m' });
 const challenge = () => jwt.sign({ id: claims.id, scope: 'mfa' }, getJwtSecret(), { expiresIn: '5m' });
 const secret = 'JBSWY3DPEHPK3PXP';
-const user = { ...claims, name: 'Test Owner', isActive: true, password: 'test-hash', mfaEnabled: true, mfaSecret: secret };
+const user = { ...claims, name: 'Test Owner', isActive: true, authVersion: 0, password: 'test-hash', mfaEnabled: true, mfaSecret: secret };
 
-beforeEach(() => vi.resetAllMocks());
+// Session verification reads the account row, so every request needs one.
+beforeEach(() => {
+  vi.resetAllMocks();
+  vi.mocked(prisma.user.findUnique).mockResolvedValue(user as any);
+});
 
 describe('MFA session boundary', () => {
   it('rejects challenges in bearer, cookie and realtime session auth', async () => {
@@ -53,7 +57,6 @@ describe('MFA session boundary', () => {
   });
 
   it('issues a usable session only after a valid challenge and TOTP', async () => {
-    vi.mocked(prisma.user.findUnique).mockResolvedValue(user as any);
     vi.mocked(prisma.employee.findUnique).mockResolvedValue(null);
     const code = totpCode(secret);
     const wrongCode = ['000000', '111111', '222222', '333333']
