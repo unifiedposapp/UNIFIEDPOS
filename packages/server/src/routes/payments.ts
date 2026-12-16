@@ -518,6 +518,16 @@ router.post('/process', authMiddleware, requireUnlockedRegister, validateRequest
           where: { id: storedMethodId, organizationId: orgId, status: 'ACTIVE' },
         });
         if (!storedCard) return res.status(404).json({ success: false, message: 'Stored card not found or not active' });
+        // Tenant and card status do not establish ownership: a vaulted card may only
+        // be charged against the order of the customer it was saved for.
+        if (!order.customerId || storedCard.customerId !== order.customerId) {
+          return res.status(422).json({
+            success: false,
+            code: 'CUSTOMER_MISMATCH',
+            message: 'The stored card does not belong to the order customer.',
+            requiresCustomerPresent: false,
+          });
+        }
         if (paymentMethodId !== undefined && paymentMethodId !== storedCard.providerToken) {
           return res.status(422).json({ success: false, message: 'Payment token does not match the stored card' });
         }
