@@ -3,6 +3,8 @@ import crypto from 'node:crypto';
 import request from 'supertest';
 import { app } from '../src/index';
 import { prisma } from '../src/db/client';
+import { emitEvent } from '../src/services/eventBus';
+import { reconcileOrgAvailability } from '../src/services/inventoryAvailability';
 
 // ─── Tenant-isolation HTTP integration suite (DB-gated) ─────────────────────
 // The multi-tenant promise: two businesses on the same deployment must never
@@ -168,6 +170,53 @@ suite('tenant isolation over HTTP (DB-gated integration)', () => {
   it('orders: A cannot list or fetch B order', async () => {
     await listHides('/api/orders?limit=100', secret.order, 'orders list');
     await byIdRefuses(`/api/orders/${secret.order}`, 'orders by id');
+  });
+
+  it('manual adjustments only change balances and sellability within the caller’s tenant', async () => {
+    const locationA = (await prisma.location.findFirstOrThrow({ where: { organizationId: orgA } })).id;
+    const productA = await prisma.product.create({
+      data: { organizationId: orgA, name: 'A stock', sku: rand(), price: 10, costPrice: 5, availableForSale: false },
+    });
+    const productB = await prisma.product.create({
+      data: { organizationId: orgB, name: 'B stock', sku: rand(), price: 10, costPrice: 5, availableForSale: false },
+    });
+    const productIds = [productA.id, productB.id];
+    const adjust = (productId: string, locationId: string, quantity = 5) =>
+      request(app).post('/api/inventory-ops/adjust').set(bearer(tokenA))
+        .send({ productId, locationId, quantity, type: 'ADJUSTMENT' });
+    const sellable = async (productId: string) =>
+      (await prisma.product.findUniqueOrThrow({ where: { id: productId } })).availableForSale;
+
+    try {
+      const foreignBalance = await prisma.inventoryBalance.create({
+        data: { productId: productB.id, locationId: locationB, quantity: 10 },
+      });
+      expect((await adjust(productB.id, locationB)).status).toBe(404);
+      expect((await adjust(productB.id, locationA)).status).toBe(404);
+      expect((await adjust(productA.id, locationB)).status).toBe(404);
+      expect((await adjust(productA.id, crypto.randomUUID())).status).toBe(404);
+      expect(await prisma.inventoryBalance.findMany({ where: { productId: { in: productIds } } }))
+        .toEqual([foreignBalance]);
+      expect(await prisma.inventoryMovement.count({ where: { balanceId: foreignBalance.id } })).toBe(0);
+
+      await emitEvent({ organizationId: orgA, event: 'inventory.changed', data: { productId: productB.id } });
+      expect(await sellable(productB.id)).toBe(false);
+
+      // A legacy mixed-tenant balance must not keep A's product on sale.
+      await prisma.inventoryBalance.create({
+        data: { productId: productA.id, locationId: locationB, quantity: 20 },
+      });
+      expect((await adjust(productA.id, locationA)).status).toBe(200);
+      expect(await sellable(productA.id)).toBe(true);
+      expect((await adjust(productA.id, locationA, -5)).status).toBe(200);
+      expect(await sellable(productA.id)).toBe(false);
+      await reconcileOrgAvailability(orgA);
+      expect(await sellable(productA.id)).toBe(false);
+    } finally {
+      await prisma.inventoryMovement.deleteMany({ where: { balance: { productId: { in: productIds } } } });
+      await prisma.inventoryBalance.deleteMany({ where: { productId: { in: productIds } } });
+      await prisma.product.deleteMany({ where: { id: { in: productIds } } });
+    }
   });
 
   it('payments: A cannot fetch B payment by id', async () => {

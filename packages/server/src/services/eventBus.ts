@@ -229,7 +229,9 @@ async function handleInternalEvent(event: BusinessEvent): Promise<void> {
     case 'inventory.changed':
       // Keep sellability in sync with stock so out-of-stock items drop from the
       // selling surfaces and replenished ones reappear (automatic, on-change).
-      if (event.data?.productId) await reconcileProductAvailability(event.data.productId);
+      if (event.data?.productId && event.organizationId) {
+        await reconcileProductAvailability(event.data.productId, { organizationId: event.organizationId });
+      }
       if (event.data.quantity <= event.data.reorderPoint) {
         await emitEvent({
           organizationId: event.organizationId,
