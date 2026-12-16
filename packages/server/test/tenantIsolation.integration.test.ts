@@ -165,6 +165,58 @@ suite('tenant isolation over HTTP (DB-gated integration)', () => {
     expect([404, 403], `${label}: A got ${res.status} for B's row`).toContain(res.status);
   };
 
+  it('runs subscription billing only for the authenticated tenant and on server time', async () => {
+    const day = 86_400_000;
+    const now = Date.now();
+    const past = new Date(now - day);
+    const future = new Date(now + day);
+    const seedBilling = async (organizationId: string) => {
+      const plan = await prisma.subscriptionPlan.create({
+        data: { organizationId, name: 'Isolation billing', amount: 10 },
+      });
+      const customer = await prisma.customer.create({ data: { organizationId, name: 'Billing customer' } });
+      const common = { organizationId, planId: plan.id, customerId: customer.id, currentPeriodStart: past };
+      const trial = await prisma.subscription.create({
+        data: { ...common, status: 'TRIALING', trialEnd: past, currentPeriodEnd: future },
+      });
+      const renewal = await prisma.subscription.create({
+        data: { ...common, currentPeriodStart: new Date(now - 2 * day), currentPeriodEnd: past },
+      });
+      const retries = await prisma.subscription.create({
+        data: { ...common, status: 'PAST_DUE', currentPeriodEnd: future },
+      });
+      const makeRetry = (nextRetryAt: Date) => prisma.subscriptionInvoice.create({
+        data: {
+          organizationId, subscriptionId: retries.id, amount: 10,
+          periodStart: past, periodEnd: future, dueDate: past,
+          status: 'DUNNING', attemptCount: 1, nextRetryAt,
+        },
+      });
+      return { trial, renewal, dueRetry: await makeRetry(past), futureRetry: await makeRetry(future) };
+    };
+    const a = await seedBilling(orgA);
+    const b = await seedBilling(orgB);
+
+    const res = await request(app)
+      .post('/api/v1/subscriptions/generate-invoices')
+      .set(bearer(tokenA))
+      .send({ now: '1970-01-01T00:00:00.000Z' });
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({ trialsActivated: 1, periodsAdvanced: 1, needsConsent: 3 });
+    expect(await prisma.subscriptionInvoice.count({
+      where: { organizationId: orgA, subscriptionId: { in: [a.trial.id, a.renewal.id] } },
+    })).toBe(2);
+    expect(await prisma.subscriptionInvoice.findUnique({ where: { id: a.dueRetry.id } }))
+      .toMatchObject({ attemptCount: 2 });
+    expect(await prisma.subscriptionInvoice.findUnique({ where: { id: a.futureRetry.id } }))
+      .toMatchObject({ attemptCount: 1, nextRetryAt: future });
+
+    expect(await prisma.subscription.findUnique({ where: { id: b.trial.id } })).toEqual(b.trial);
+    expect(await prisma.subscription.findUnique({ where: { id: b.renewal.id } })).toEqual(b.renewal);
+    expect(await prisma.subscriptionInvoice.count({ where: { organizationId: orgB } })).toBe(2);
+    expect(await prisma.subscriptionInvoice.findUnique({ where: { id: b.dueRetry.id } })).toEqual(b.dueRetry);
+  });
+
   it('orders: A cannot list or fetch B order', async () => {
     await listHides('/api/orders?limit=100', secret.order, 'orders list');
     await byIdRefuses(`/api/orders/${secret.order}`, 'orders by id');
