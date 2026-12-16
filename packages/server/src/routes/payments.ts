@@ -517,9 +517,21 @@ router.post('/process', authMiddleware, requireUnlockedRegister, validateRequest
           where: { id: storedMethodId, organizationId: orgId, status: 'ACTIVE' },
         });
         if (!found) return res.status(404).json({ success: false, message: 'Stored card not found or not active' });
+        // The tenant and card status do not establish customer ownership.
+        if (!order.customerId || found.customerId !== order.customerId) {
+          return res.status(422).json({
+            success: false,
+            message: 'The stored card does not belong to the order customer.',
+            code: 'CUSTOMER_MISMATCH',
+            requiresCustomerPresent: false,
+          });
+        }
+        if (paymentMethodId !== undefined && paymentMethodId !== found.providerToken) {
+          return res.status(422).json({ success: false, message: 'The payment method does not match the stored card.' });
+        }
         storedCard = found;
       }
-      const effectivePaymentMethodId = paymentMethodId ?? storedCard?.providerToken ?? undefined;
+      const effectivePaymentMethodId = storedCard?.providerToken ?? paymentMethodId;
       const providerCustomerId = storedCard?.providerCustomerId
         ?? (order.customerId
           ? (await prisma.cardMethod.findFirst({
