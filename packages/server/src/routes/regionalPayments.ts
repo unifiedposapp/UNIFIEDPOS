@@ -16,6 +16,7 @@ import { validateRequest, handleError, HttpError } from '../middleware/error.js'
 import { createAuditEvent } from '../utils/audit.js';
 import { emitEvent } from '../services/eventBus.js';
 import { decryptJson, encryptJson } from '../services/crypto.js';
+import { normalizeCurrency } from '../data/currencies.js';
 import { round2 } from '../services/moneyMath.js';
 import {
   REGIONAL_GATEWAYS,
@@ -34,6 +35,16 @@ const router = Router();
 const PAYMENT_TYPE = 'PAYMENT';
 const MAX_REFERENCE_LENGTH = 120;
 const SUCCESS_STATUSES = ['COMPLETED', 'CAPTURED', 'SETTLED', 'RECONCILED'];
+
+// Orders and payments both default their currency to USD at the schema level, and
+// older rows may hold a code the ISO catalog never learned about. Normalising what
+// we can and preserving the rest keeps such rows comparable to each other instead
+// of silently classifying them as a mismatch.
+function canonicalCurrency(code: unknown): string {
+  const raw = String(code ?? '').trim().toUpperCase();
+  if (!raw) return 'USD';
+  return normalizeCurrency(raw) || raw;
+}
 
 function publicConnection(row: any) {
   const creds = credsOf(row);
@@ -186,8 +197,14 @@ router.post('/charge', authMiddleware, validateRequest(chargeSchema), async (req
     if (body.orderId) {
       order = await prisma.order.findFirst({ where: { id: body.orderId, organizationId: orgId }, select: { id: true, orderNumber: true, totalAmount: true, currency: true } });
       if (!order) throw new HttpError(404, 'Order not found');
+      // An order is denominated in exactly one currency. Charging it in another is
+      // not a partial settlement: the payment would still be added at face value
+      // when the order is reconciled, so 100 KES (~0.77 USD) clears a 100 USD bill.
+      if (currency && canonicalCurrency(currency) !== canonicalCurrency(order.currency)) {
+        throw new HttpError(422, `An order-linked charge must use the order currency (${canonicalCurrency(order.currency)}), not ${canonicalCurrency(currency)}.`);
+      }
       amount = amount ?? round2(Number(order.totalAmount));
-      currency = currency ?? order.currency;
+      currency = canonicalCurrency(order.currency);
     }
     if (!amount) return res.status(400).json({ success: false, message: 'An amount is required (pass one, or an orderId to derive it)' });
 
@@ -209,22 +226,46 @@ router.post('/charge', authMiddleware, validateRequest(chargeSchema), async (req
     // Persist a Payment only when this is tied to a real order; a standalone
     // checkout initiation stays stateless (nothing to reconcile against yet).
     let paymentId: string | undefined;
+    let currencyMismatch = false;
+    let heldOrderCurrency = '';
     if (order) {
-      const status = result.status === 'SIMULATED' || result.status === 'SUCCEEDED' ? 'COMPLETED' : result.status === 'FAILED' ? 'DECLINED' : 'AUTHORIZED';
+      // The gateway answers with the currency it will actually collect, and it is
+      // free to substitute (an unrecognised code becomes USD inside the provider
+      // layer). Trusting the request rather than the reply would credit money the
+      // order is not denominated in, so a divergent charge is recorded but held.
+      const settledCurrency = canonicalCurrency(result.currency);
+      currencyMismatch = settledCurrency !== canonicalCurrency(order.currency);
+      heldOrderCurrency = canonicalCurrency(order.currency);
+      const status = currencyMismatch
+        ? 'AUTHORIZED'
+        : result.status === 'SIMULATED' || result.status === 'SUCCEEDED' ? 'COMPLETED' : result.status === 'FAILED' ? 'DECLINED' : 'AUTHORIZED';
       const payment = await prisma.payment.create({
         data: {
           orderId: order.id,
           method: gateway.id === 'mpesa' ? 'MOBILE_MONEY' : 'CARD',
           provider: gateway.id,
           amount: Number(amount),
-          currency: result.currency,
+          currency: settledCurrency,
           status,
           reference: result.reference,
           authorizationId: result.processorReference ?? null,
-          metadata: { simulated: result.simulated, redirectUrl: result.redirectUrl ?? null, description: result.message },
+          metadata: {
+            simulated: result.simulated, redirectUrl: result.redirectUrl ?? null, description: result.message,
+            ...(currencyMismatch ? { currencyMismatch: { charged: settledCurrency, order: canonicalCurrency(order.currency) } } : {}),
+          },
         },
       });
       paymentId = payment.id;
+      if (currencyMismatch) {
+        await createAuditEvent({
+          organizationId: orgId,
+          actorId: req.user!.employeeId,
+          action: 'REGIONAL_CHARGE_CURRENCY_MISMATCH',
+          resourceType: 'PAYMENT',
+          resourceId: payment.id,
+          newValue: { provider: gateway.id, charged: settledCurrency, orderCurrency: canonicalCurrency(order.currency), reference: result.reference },
+        });
+      }
     }
 
     await createAuditEvent({
@@ -236,7 +277,11 @@ router.post('/charge', authMiddleware, validateRequest(chargeSchema), async (req
       newValue: { provider: gateway.id, status: result.status, simulated: result.simulated, reference: result.reference },
     });
 
-    res.status(result.status === 'FAILED' ? 502 : 201).json({ success: result.status !== 'FAILED', data: { ...result, paymentId } });
+    res.status(result.status === 'FAILED' ? 502 : 201).json({
+      success: result.status !== 'FAILED',
+      data: { ...result, paymentId },
+      ...(currencyMismatch ? { warning: `The gateway collects in ${canonicalCurrency(result.currency)} but the order is denominated in ${heldOrderCurrency}; the payment is held for review and does not settle the order.` } : {}),
+    });
   } catch (error) {
     handleError(error, res);
   }
@@ -255,8 +300,27 @@ router.get('/verify/:provider/:reference', authMiddleware, async (req: AuthReque
     if (result.paid && !result.simulated) {
       const payment = await prisma.payment.findFirst({ where: { reference: result.reference, order: { organizationId: orgId } }, include: { order: true } });
       if (payment && !SUCCESS_STATUSES.includes(payment.status)) {
-        await prisma.payment.update({ where: { id: payment.id }, data: { status: 'COMPLETED' } });
-        await reconcileOrder(payment.orderId);
+        // The provider's own report is the only thing allowed to credit the order:
+        // settle for what it says was collected, and hold the payment when that
+        // happened in a currency the order is not denominated in.
+        const settledCurrency = result.currency ? canonicalCurrency(result.currency) : canonicalCurrency(payment.currency);
+        const mismatch = canonicalCurrency(payment.order?.currency) !== settledCurrency;
+        const settledAmount = Number(result.amount) > 0 ? round2(Number(result.amount)) : Number(payment.amount);
+        await prisma.payment.update({
+          where: { id: payment.id },
+          data: mismatch
+            ? {
+              amount: settledAmount,
+              currency: settledCurrency,
+              metadata: { ...((payment.metadata as object) || {}), currencyMismatch: { settled: settledCurrency, order: canonicalCurrency(payment.order?.currency) } },
+            }
+            : { status: 'COMPLETED', amount: settledAmount, currency: settledCurrency },
+        });
+        if (mismatch) {
+          await createAuditEvent({ organizationId: orgId, action: 'REGIONAL_VERIFY_CURRENCY_MISMATCH', resourceType: 'PAYMENT', resourceId: payment.id, newValue: { settled: settledCurrency, orderCurrency: canonicalCurrency(payment.order?.currency), reference: payment.reference } });
+        } else {
+          await reconcileOrder(payment.orderId);
+        }
       }
     }
     res.json({ success: true, data: result });
@@ -324,7 +388,13 @@ export async function regionalWebhookHandler(req: Request, res: Response): Promi
 async function reconcileOrder(orderId: string): Promise<void> {
   const order = await prisma.order.findUnique({ where: { id: orderId }, include: { payments: true } });
   if (!order) return;
-  const paid = order.payments.filter((p) => SUCCESS_STATUSES.includes(p.status)).reduce((s, p) => s + Number(p.amount), 0);
+  const orderCurrency = canonicalCurrency(order.currency);
+  // Only money taken in the order's own currency settles it. Nothing here persists
+  // an exchange rate, so a foreign-currency payment has no defensible face value
+  // against this total and must be excluded rather than summed in.
+  const paid = order.payments
+    .filter((p) => SUCCESS_STATUSES.includes(p.status) && canonicalCurrency(p.currency) === orderCurrency)
+    .reduce((s, p) => s + Number(p.amount), 0);
   if (paid >= Number(order.totalAmount) && order.status !== 'PAID') {
     await prisma.order.update({ where: { id: orderId }, data: { status: 'PAID' } });
   }
