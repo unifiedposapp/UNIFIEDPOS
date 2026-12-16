@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client';
 import { prisma } from '../db/client.js';
 
 // ─── Automatic inventory-availability sync ──────────────────────────────────
@@ -35,6 +36,8 @@ export function computeAvailability(balances: Array<{ quantity: number; reserved
 interface ReconcileOptions {
   /** Force recompute even when the org's auto-sync switch is off (admin sweeps). */
   force?: boolean;
+  db?: Prisma.TransactionClient;
+  organizationId?: string;
 }
 
 /* v8 ignore start */
@@ -48,14 +51,16 @@ interface ReconcileOptions {
  * `autoAvailabilitySync` switch unless `force` is set.
  */
 export async function reconcileProductAvailability(productId: string, opts: ReconcileOptions = {}): Promise<boolean> {
-  const product = await prisma.product.findUnique({
-    where: { id: productId },
+  const db = opts.db ?? prisma;
+  const where = { id: productId, organizationId: opts.organizationId };
+  const product = await db.product.findUnique({
+    where,
     select: { id: true, organizationId: true, type: true, trackInventory: true, availableForSale: true },
   });
   if (!product) return false;
 
   if (!opts.force) {
-    const settings = await prisma.storeSettings.findUnique({
+    const settings = await db.storeSettings.findUnique({
       where: { organizationId: product.organizationId },
       select: { autoAvailabilitySync: true },
     });
@@ -66,7 +71,7 @@ export async function reconcileProductAvailability(productId: string, opts: Reco
   const tracked = isStockTracked(product.type, product.trackInventory);
   let available = true;
   if (tracked) {
-    const balances = await prisma.inventoryBalance.findMany({
+    const balances = await db.inventoryBalance.findMany({
       where: { productId },
       select: { quantity: true, reserved: true },
     });
@@ -74,7 +79,7 @@ export async function reconcileProductAvailability(productId: string, opts: Reco
   }
 
   if (available === product.availableForSale) return false;
-  await prisma.product.update({ where: { id: productId }, data: { availableForSale: available } });
+  await db.product.update({ where, data: { availableForSale: available } });
   return true;
 }
 
