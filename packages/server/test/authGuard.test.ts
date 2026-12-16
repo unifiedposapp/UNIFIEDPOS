@@ -35,7 +35,7 @@ function run(req: Partial<AuthRequest>) {
   return { res, next };
 }
 
-const ORG_LESS_SUPER = { id: 'u1', email: 'root@platform.test', role: 'SUPER_ADMIN' };
+const ORG_LESS_SUPER = { scope: 'session', id: 'u1', email: 'root@platform.test', role: 'SUPER_ADMIN' };
 const BEARER = (t: string) => ({ authorization: `Bearer ${t}` });
 
 describe('authMiddleware cross-tenant guard', () => {
@@ -92,6 +92,28 @@ describe('authMiddleware cross-tenant guard', () => {
   it('still 401s with no bearer token at all', () => {
     const { res, next } = run({ headers: {} as any, originalUrl: '/api/notifications' });
     expect(res.statusCode).toBe(401);
+    expect(next).not.toHaveBeenCalled();
+  });
+});
+
+describe('session claims', () => {
+  const tenant = { ...ORG_LESS_SUPER, role: 'OWNER', organizationId: 'org_1' };
+
+  it.each([
+    { scope: undefined }, { scope: 'mfa' }, { scope: 'receipt-share' },
+    { id: ' ' }, { email: null }, { role: 'UNKNOWN' }, { organizationId: ' ' },
+    { organizationId: {} }, { employeeId: 42 },
+  ])('rejects invalid claims %j even with a valid signature', (claims) => {
+    const { res, next } = run({ headers: BEARER(token({ ...tenant, ...claims })), originalUrl: '/api/cards' });
+    expect(res.statusCode).toBe(401);
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it('denies tenant roles without an organization even under /auth', () => {
+    const { res, next } = run({
+      headers: BEARER(token({ ...ORG_LESS_SUPER, role: 'OWNER' })), originalUrl: '/api/auth/users',
+    });
+    expect(res.statusCode).toBe(403);
     expect(next).not.toHaveBeenCalled();
   });
 });

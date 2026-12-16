@@ -343,7 +343,7 @@ router.get('/mandates', authMiddleware, async (req: AuthRequest, res: Response) 
     if (req.query.status) where.status = String(req.query.status).toUpperCase();
     if (req.query.customerId) where.customerId = String(req.query.customerId);
     const mandates = await prisma.paymentMandate.findMany({ where, orderBy: { consentAt: 'desc' }, take: Math.min(500, Number(req.query.limit) || 100) });
-    const methods = await prisma.cardMethod.findMany({ where: { id: { in: [...new Set(mandates.map((m) => m.cardMethodId))] } } });
+    const methods = await prisma.cardMethod.findMany({ where: { organizationId, id: { in: [...new Set(mandates.map((m) => m.cardMethodId))] } } });
     const byId = new Map(methods.map((m) => [m.id, withDisplay(m)]));
     res.json({ success: true, data: mandates.map((m) => ({ ...shape(m), method: byId.get(m.cardMethodId) || null })) });
   } catch (error) {
@@ -357,7 +357,7 @@ router.get('/:id', authMiddleware, async (req: AuthRequest, res: Response) => {
     const organizationId = req.user!.organizationId!;
     const method = await prisma.cardMethod.findFirst({ where: { id: String(req.params.id), organizationId } });
     if (!method) return res.status(404).json({ success: false, message: 'Stored card not found' });
-    const mandates = await prisma.paymentMandate.findMany({ where: { cardMethodId: method.id }, orderBy: { consentAt: 'desc' } });
+    const mandates = await prisma.paymentMandate.findMany({ where: { organizationId, cardMethodId: method.id }, orderBy: { consentAt: 'desc' } });
     const activeMandate = mandates.find((m) => m.status === 'ACTIVE') || null;
     res.json({
       success: true,
@@ -483,7 +483,7 @@ router.post('/mandates', authMiddleware, requireRole('OWNER', 'ADMIN', 'MANAGER'
     const method = await prisma.cardMethod.findFirst({ where: { id: body.cardMethodId, organizationId } });
     if (!method) return res.status(404).json({ success: false, message: 'Stored card not found' });
     if (method.status !== 'ACTIVE') throw new HttpError(422, 'A mandate cannot be raised on a detached or expired token');
-    const clash = await prisma.paymentMandate.findFirst({ where: { cardMethodId: method.id, status: 'ACTIVE', interval: body.interval || 'MONTH' } });
+    const clash = await prisma.paymentMandate.findFirst({ where: { organizationId, cardMethodId: method.id, status: 'ACTIVE', interval: body.interval || 'MONTH' } });
     if (clash) return res.status(409).json({ success: false, message: 'An active mandate already covers that interval', data: shape(clash) });
     // Without a PSP-side mandate, MIT charges on this card will be refused even
     // though our gate says yes — raise it now unless the caller brought a reference.

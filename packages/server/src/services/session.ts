@@ -11,6 +11,33 @@
 
 import { Response } from 'express';
 import crypto from 'node:crypto';
+import jwt from 'jsonwebtoken';
+import { z } from 'zod';
+import { getJwtSecret } from './crypto.js';
+
+// Receipt links and MFA challenges share the signing key, but are never sessions.
+const nonBlank = z.string().regex(/\S/);
+const sessionClaims = z.object({
+  scope: z.literal('session'),
+  id: nonBlank,
+  email: nonBlank,
+  role: z.enum(['OWNER', 'ADMIN', 'MANAGER', 'CASHIER', 'STAFF', 'SUPER_ADMIN']),
+  organizationId: nonBlank.optional(),
+  employeeId: nonBlank.optional(),
+  exp: z.number(),
+});
+
+export function signSessionToken(user: { id: string; email: string; role: string }, organizationId?: string, employeeId?: string) {
+  return jwt.sign(
+    { scope: 'session', id: user.id, email: user.email, role: user.role, organizationId, employeeId },
+    getJwtSecret(),
+    { expiresIn: process.env.JWT_EXPIRES_IN || '8h' } as jwt.SignOptions
+  );
+}
+
+export function verifySessionToken(token: string) {
+  return sessionClaims.parse(jwt.verify(token, getJwtSecret()));
+}
 
 export const SESSION_COOKIE = 'pos_session';
 export const CSRF_COOKIE = 'pos_csrf';
