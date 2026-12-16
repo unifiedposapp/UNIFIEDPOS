@@ -132,16 +132,21 @@ router.post('/', authMiddleware, requireRole('OWNER', 'ADMIN', 'MANAGER', 'CASHI
     if (existing && existing.organizationId !== organizationId) {
       return res.status(409).json({ success: false, message: 'That token belongs to another tenant' });
     }
+    if (existing && (
+      (body.customerId !== undefined && body.customerId !== existing.customerId)
+      || (existing.providerCustomerId && body.providerCustomerId !== undefined && body.providerCustomerId !== existing.providerCustomerId)
+    )) {
+      return res.status(409).json({ success: false, message: 'That stored card cannot be transferred to a different customer' });
+    }
     // A `pm_...` token is not number-shaped, so this only ever yields a fragment
     // for legacy numeric references — never a stored PAN.
     const last4 = body.last4 || maskPan(body.providerToken);
     const method = existing
       ? await prisma.cardMethod.update({
-        where: { id: existing.id },
+        where: { id: existing.id, providerCustomerId: existing.providerCustomerId },
         data: {
           status: 'ACTIVE',
-          customerId: body.customerId ?? existing.customerId,
-          providerCustomerId: body.providerCustomerId ?? existing.providerCustomerId,
+          providerCustomerId: body.providerCustomerId,
           expiryMonth: body.expiryMonth ?? existing.expiryMonth,
           expiryYear: body.expiryYear ?? existing.expiryYear,
           displayBrand: body.displayBrand ?? existing.displayBrand,
@@ -203,7 +208,7 @@ router.post('/', authMiddleware, requireRole('OWNER', 'ADMIN', 'MANAGER', 'CASHI
         const attach = await attachPaymentMethod({ providerCustomerId, paymentMethodId: body.providerToken, setAsDefault: Boolean(body.isDefault), connector: psp });
         if (attach.status === 'FAILED') vaultWarning = `Card not attached at the PSP: ${attach.message}`;
         if (providerCustomerId !== method.providerCustomerId) {
-          await prisma.cardMethod.update({ where: { id: method.id }, data: { providerCustomerId } });
+          await prisma.cardMethod.update({ where: { id: method.id, providerCustomerId: method.providerCustomerId }, data: { providerCustomerId } });
         }
       }
     } else if (psp === 'stripe' || psp === 'adyen') {

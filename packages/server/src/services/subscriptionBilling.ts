@@ -177,7 +177,10 @@ export async function attemptCollection(
   })) as StoredMethodLike[];
   const method = selectDefaultMethod(methods, { at: new Date(), preferNetworkToken: true });
   const mandateRows = method
-    ? await prisma.paymentMandate.findMany({ where: { cardMethodId: method.id, status: 'ACTIVE' }, orderBy: { consentAt: 'desc' } })
+    ? await prisma.paymentMandate.findMany({
+      where: { cardMethodId: method.id, organizationId: sub.organizationId, customerId: sub.customerId, status: 'ACTIVE' },
+      orderBy: { consentAt: 'desc' },
+    })
     : [];
   // Consent is recorded per interval, with no broader scheduling policy.
   // Check the stored invoice period too: the plan can change after invoicing.
