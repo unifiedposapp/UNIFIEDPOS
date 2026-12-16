@@ -693,15 +693,20 @@ router.post('/process', authMiddleware, requireUnlockedRegister, validateRequest
       if (token && chargeInfo.customerId) {
         const known = await prisma.cardMethod.findUnique({ where: { provider_providerToken: { provider: chargeInfo.provider, providerToken: token } } });
         const vaultMethod = known
-          ? await prisma.cardMethod.update({
-            where: { id: known.id },
+          ? await prisma.cardMethod.updateMany({
+            // Saving after checkout must not transfer the token or its consent.
+            where: {
+              id: known.id,
+              organizationId: orgId,
+              customerId: order.customerId ?? null,
+              OR: [{ providerCustomerId: null }, { providerCustomerId: chargeInfo.customerId }],
+            },
             data: {
               status: 'ACTIVE',
-              customerId: order.customerId ?? known.customerId,
               providerCustomerId: chargeInfo.customerId,
               lastUsedAt: new Date(),
             },
-          })
+          }).then(({ count }) => count ? known : null)
           : await prisma.cardMethod.create({
             data: {
               organizationId: orgId,
@@ -721,7 +726,9 @@ router.post('/process', authMiddleware, requireUnlockedRegister, validateRequest
             },
           });
         let mandateId: string | null = null;
-        if (mandate?.consentText) {
+        if (!vaultMethod) {
+          vaultWarning = 'The card could not be saved because it is already linked to a different customer.';
+        } else if (mandate?.consentText) {
           const row = await prisma.paymentMandate.create({
             data: {
               organizationId: orgId,
@@ -742,7 +749,7 @@ router.post('/process', authMiddleware, requireUnlockedRegister, validateRequest
         } else if (mandate) {
           vaultWarning = 'The PSP mandate was raised but no consent wording was supplied, so it is not recorded locally — add it via POST /api/cards/mandates before charging again.';
         }
-        vaulted = { cardMethodId: vaultMethod.id, mandateId };
+        if (vaultMethod) vaulted = { cardMethodId: vaultMethod.id, mandateId };
       } else {
         vaultWarning = 'The card could not be saved: the PSP returned no customer for this charge.';
       }

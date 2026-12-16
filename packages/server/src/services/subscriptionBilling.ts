@@ -162,7 +162,7 @@ export async function attemptCollection(invoiceId: string): Promise<{ paid: bool
   });
   if (!invoice) return { paid: false, status: 'NOT_FOUND' };
   const sub = await prisma.subscription.findUnique({ where: { id: invoice.subscriptionId } });
-  if (!sub) return { paid: false, status: 'NO_SUBSCRIPTION' };
+  if (!sub || sub.organizationId !== invoice.organizationId) return { paid: false, status: 'NO_SUBSCRIPTION' };
   const plan = await prisma.subscriptionPlan.findUnique({ where: { id: sub.planId } });
 
   // A renewal is a merchant-initiated charge, so it needs the card *and* the
@@ -174,7 +174,10 @@ export async function attemptCollection(invoiceId: string): Promise<{ paid: bool
   })) as StoredMethodLike[];
   const method = selectDefaultMethod(methods, { at: new Date(), preferNetworkToken: true });
   const mandateRows = method
-    ? await prisma.paymentMandate.findMany({ where: { cardMethodId: method.id, status: 'ACTIVE' }, orderBy: { consentAt: 'desc' } })
+    ? await prisma.paymentMandate.findMany({
+      where: { cardMethodId: method.id, organizationId: sub.organizationId, customerId: sub.customerId, status: 'ACTIVE' },
+      orderBy: { consentAt: 'desc' },
+    })
     : [];
   // Prefer the mandate whose interval matches the plan; fall back to any live one
   // so an annual plan on a broadly-worded consent still bills.

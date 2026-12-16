@@ -1,11 +1,78 @@
-import { describe, it, expect } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import {
+  attemptCollection,
   intervalEnd,
   monthsPerInterval,
   nextRetryAt,
   prorate,
   DUNNING_LADDER_DAYS,
 } from '../src/services/subscriptionBilling';
+import { prisma } from '../src/db/client';
+import { createCharge } from '../src/services/paymentProvider';
+
+vi.mock('../src/db/client.js', () => ({
+  prisma: {
+    subscriptionInvoice: { findFirst: vi.fn(), update: vi.fn() },
+    subscription: { findUnique: vi.fn(), update: vi.fn() },
+    subscriptionPlan: { findUnique: vi.fn() },
+    cardMethod: { findMany: vi.fn(), update: vi.fn() },
+    paymentMandate: { findMany: vi.fn() },
+  },
+}));
+vi.mock('../src/services/paymentProvider.js', () => ({ createCharge: vi.fn() }));
+
+describe('subscription collection ownership', () => {
+  const method = {
+    id: 'card', organizationId: 'org', customerId: 'customer', status: 'ACTIVE',
+    provider: 'stripe', providerCustomerId: 'cus_test', providerToken: 'pm_test',
+  };
+  const validMandate = {
+    id: 'valid', organizationId: 'org', customerId: 'customer', cardMethodId: 'card',
+    status: 'ACTIVE', type: 'RECURRING', interval: 'MONTH', mandateReference: 'mandate_test',
+  };
+
+  function setMandates(...rows: (typeof validMandate | (Omit<typeof validMandate, 'customerId'> & { customerId: null }))[]) {
+    vi.mocked(prisma.paymentMandate.findMany).mockImplementation(async ({ where } = {}) =>
+      rows.filter((row) => Object.entries(where ?? {}).every(([key, value]) =>
+        row[key as keyof typeof validMandate] === value,
+      )) as never);
+  }
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    vi.mocked(prisma.subscriptionInvoice.findFirst).mockResolvedValue({
+      id: 'invoice', organizationId: 'org', subscriptionId: 'sub', amount: 10,
+      currency: 'USD', periodStart: new Date(), attemptCount: 0,
+    } as never);
+    vi.mocked(prisma.subscription.findUnique).mockResolvedValue({
+      id: 'sub', organizationId: 'org', customerId: 'customer', planId: 'plan',
+    } as never);
+    vi.mocked(prisma.subscriptionPlan.findUnique).mockResolvedValue({ interval: 'MONTH' } as never);
+    vi.mocked(prisma.cardMethod.findMany).mockResolvedValue([method] as never);
+  });
+
+  it.each([
+    { customerId: 'previous-customer', organizationId: 'org' },
+    { customerId: 'customer', organizationId: 'other-org' },
+    { customerId: null, organizationId: 'org' },
+  ])('waits for matching consent when the only mandate has ownership %o', async (ownership) => {
+    setMandates({ ...validMandate, ...ownership });
+
+    expect(await attemptCollection('invoice')).toMatchObject({ paid: false, status: 'NEEDS_CONSENT', code: 'NO_MANDATE' });
+    expect(createCharge).not.toHaveBeenCalled();
+  });
+
+  it('still collects with matching consent when another mandate is newer', async () => {
+    setMandates({ ...validMandate, id: 'old-owner', customerId: 'previous-customer', mandateReference: 'unrelated' }, validMandate);
+    vi.mocked(createCharge).mockResolvedValue({ status: 'SUCCEEDED', provider: 'stripe' } as never);
+    vi.mocked(prisma.cardMethod.update).mockResolvedValue(method as never);
+
+    expect(await attemptCollection('invoice')).toMatchObject({ paid: true, status: 'PAID' });
+    expect(createCharge).toHaveBeenCalledWith(expect.objectContaining({
+      customerId: 'cus_test', paymentMethodId: 'pm_test', mandateReference: 'mandate_test', offSession: true,
+    }));
+  });
+});
 
 // ─── Subscription billing pure functions (no DB) ────────────────────────────
 // Everything that decides *when* a customer is charged and *how much* is pure
