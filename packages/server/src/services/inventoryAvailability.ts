@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client';
 import { prisma } from '../db/client.js';
 
 // ─── Automatic inventory-availability sync ──────────────────────────────────
@@ -37,6 +38,8 @@ interface ReconcileOptions {
   organizationId?: string;
   /** Force recompute even when the org's auto-sync switch is off (admin sweeps). */
   force?: boolean;
+  db?: Prisma.TransactionClient;
+  organizationId?: string;
 }
 
 /* v8 ignore start */
@@ -50,14 +53,15 @@ interface ReconcileOptions {
  * `autoAvailabilitySync` switch unless `force` is set.
  */
 export async function reconcileProductAvailability(productId: string, opts: ReconcileOptions = {}): Promise<boolean> {
-  const product = await prisma.product.findFirst({
+  const db = opts.db ?? prisma;
+  const product = await db.product.findFirst({
     where: { id: productId, organizationId: opts.organizationId },
     select: { id: true, organizationId: true, type: true, trackInventory: true, availableForSale: true },
   });
   if (!product) return false;
 
   if (!opts.force) {
-    const settings = await prisma.storeSettings.findUnique({
+    const settings = await db.storeSettings.findUnique({
       where: { organizationId: product.organizationId },
       select: { autoAvailabilitySync: true },
     });
@@ -68,15 +72,15 @@ export async function reconcileProductAvailability(productId: string, opts: Reco
   const tracked = isStockTracked(product.type, product.trackInventory);
   let available = true;
   if (tracked) {
-    const balances = await prisma.inventoryBalance.findMany({
-      where: { productId, location: { organizationId: product.organizationId } },
+    const balances = await db.inventoryBalance.findMany({
+      where: { productId: product.id, location: { organizationId: product.organizationId } },
       select: { quantity: true, reserved: true },
     });
     available = computeAvailability(balances);
   }
 
   if (available === product.availableForSale) return false;
-  await prisma.product.update({
+  await db.product.update({
     where: { id: product.id, organizationId: product.organizationId },
     data: { availableForSale: available },
   });

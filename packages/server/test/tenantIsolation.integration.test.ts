@@ -380,6 +380,54 @@ suite('tenant isolation over HTTP (DB-gated integration)', () => {
     await listHides('/api/benchmark/snapshots', secret.benchmark, 'benchmark snapshots');
   });
 
+  it('stock counts require ownership of the location and every product before writing', async () => {
+    const locationA = await prisma.location.findFirstOrThrow({ where: { organizationId: orgA } });
+    const createProduct = (organizationId: string) => prisma.product.create({
+      data: { organizationId, name: 'Count fixture', sku: rand(), price: 1, costPrice: 0 },
+    });
+    const productA = await createProduct(orgA);
+    const productB = await createProduct(orgB);
+    const balance = await prisma.inventoryBalance.create({
+      data: { productId: productA.id, locationId: locationA.id, quantity: 3 },
+    });
+    const notes = `Stock count isolation ${rand()}`;
+    const ownedItem = { productId: productA.id, expected: 3, counted: 0 };
+    const submit = (locationId: string, items: Array<typeof ownedItem>) =>
+      request(app).post('/api/inventory-ops/counts').set(bearer(tokenA)).send({ locationId, items, notes });
+
+    try {
+      const foreignLocation = await submit(locationB, [ownedItem]);
+      expect(foreignLocation.status).toBe(404);
+
+      // A zero variance still needs authorization: it can trigger availability reconciliation.
+      const mixedProducts = await submit(locationA.id, [
+        ownedItem,
+        { productId: productB.id, expected: 0, counted: 0 },
+      ]);
+      expect(mixedProducts.status).toBe(404);
+
+      expect(await prisma.stockCount.count({ where: { organizationId: orgA, notes } })).toBe(0);
+      expect(await prisma.inventoryMovement.count({ where: { balanceId: balance.id } })).toBe(0);
+      expect((await prisma.inventoryBalance.findUniqueOrThrow({ where: { id: balance.id } })).quantity).toBe(3);
+      expect((await prisma.product.findUniqueOrThrow({ where: { id: productB.id } })).availableForSale)
+        .toBe(productB.availableForSale);
+
+      const ownCount = await submit(locationA.id, [ownedItem, { ...ownedItem, expected: 0 }]);
+      expect(ownCount.status).toBe(201);
+      expect(ownCount.body.data).toMatchObject({ organizationId: orgA, status: 'COMPLETED' });
+      expect(ownCount.body.data.items).toHaveLength(2);
+      expect(await prisma.inventoryMovement.findMany({ where: { balanceId: balance.id } })).toMatchObject([
+        { type: 'COUNT', quantity: -3, reference: ownCount.body.data.id },
+      ]);
+      expect((await prisma.inventoryBalance.findUniqueOrThrow({ where: { id: balance.id } })).quantity).toBe(0);
+      expect((await prisma.product.findUniqueOrThrow({ where: { id: productA.id } })).availableForSale).toBe(false);
+    } finally {
+      await prisma.stockCount.deleteMany({ where: { organizationId: orgA, notes } });
+      await prisma.inventoryMovement.deleteMany({ where: { balanceId: balance.id } });
+      await prisma.inventoryBalance.delete({ where: { id: balance.id } });
+    }
+  });
+
   it('positive control: B still sees its own rows with its own token', async () => {
     // Isolation must not be over-blocking: the owner reads everything fine.
     const order = await request(app).get(`/api/orders/${secret.order}`).set(bearer(tokenB));
