@@ -180,6 +180,16 @@ export function rateLimiter(
 // the limiter is an internet-abuse guard, and there is no abuser on localhost.
 // The security-critical auth/login/payment limiters stay active in every env.
 // The ceiling is deployment-tunable via RATE_LIMIT_MAX_PER_MIN (e.g. load tests).
+//
+// Non-API paths are exempt as well. This limiter is mounted globally (index.ts)
+// AHEAD of express.static + the SPA history fallback, so without this guard every
+// lazy-loaded JS chunk, CSS file and image counts against the 100/min/IP budget.
+// A single browsing session can request >100 chunks in a minute, after which the
+// server 429s the SPA's own assets and many pages fail to load (a relaunch only
+// clears the in-memory counters temporarily). Static assets are cacheable and
+// non-sensitive — and in a real deployment sit behind a CDN — so throttling them
+// here adds no abuse protection. The API abuse guard still covers every /api
+// route, and the shared auth/login/payment limiters below stay fully active.
 export const apiRateLimiter = rateLimiter({
   name: 'api',
   maxRequests: Number(process.env.RATE_LIMIT_MAX_PER_MIN || 100),
@@ -187,6 +197,7 @@ export const apiRateLimiter = rateLimiter({
   skip: (req) =>
     req.path === '/api/health' ||
     req.path === '/api/ready' ||
+    !req.path.startsWith('/api') ||
     process.env.NODE_ENV === 'development',
 });
 
