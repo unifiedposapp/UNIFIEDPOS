@@ -2,9 +2,11 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
 import { getJwtSecret } from '../services/crypto.js';
-import { SESSION_COOKIE } from '../services/session.js';
+import { prisma } from '../db/client.js';
+import { hasCurrentAuthVersion, SESSION_COOKIE } from '../services/session.js';
 
-// Completed sessions have an expiry and no purpose-specific scope.
+// Completed sessions have an expiry and no purpose-specific scope. authVersion is
+// carried so a token minted before a deactivation can be refused after it.
 const claim = z.string().regex(/\S/);
 const sessionClaims = z.object({
   id: claim,
@@ -12,6 +14,7 @@ const sessionClaims = z.object({
   role: claim,
   organizationId: claim.optional(),
   employeeId: claim.optional(),
+  authVersion: z.number().int().nonnegative().optional(),
   exp: z.number(),
   scope: z.never().optional(),
 });
@@ -20,7 +23,41 @@ export interface AuthRequest extends Request {
   user?: Omit<z.infer<typeof sessionClaims>, 'exp' | 'scope'>;
 }
 
-export function authMiddleware(req: AuthRequest, res: Response, next: NextFunction): void {
+/**
+ * The single definition of "a live staff session". A token qualifies only when it
+ * (a) verifies against the signing secret, (b) has the completed-session claim
+ * shape with NO purpose scope — MFA challenges, device and portal tokens all set
+ * `scope` and must never be replayable as a session, and (c) still maps to an
+ * active account whose authVersion has not been bumped (or deleted outright) since
+ * the token was signed. Steps (b) and (c) close the cross-tenant and
+ * deactivated-account findings at the one choke point every route already uses.
+ */
+export async function verifySessionToken(token: string): Promise<NonNullable<AuthRequest['user']> | null> {
+  let decoded: unknown;
+  try {
+    decoded = jwt.verify(token, getJwtSecret());
+  } catch {
+    return null;
+  }
+
+  let claims: z.infer<typeof sessionClaims>;
+  try {
+    claims = sessionClaims.parse(decoded);
+  } catch {
+    return null;
+  }
+
+  const account = await prisma.user.findUnique({
+    where: { id: claims.id },
+    select: { isActive: true, authVersion: true },
+  });
+  if (!hasCurrentAuthVersion(account, claims.authVersion)) return null;
+
+  const { exp: _exp, scope: _scope, ...session } = claims;
+  return session;
+}
+
+export async function authMiddleware(req: AuthRequest, res: Response, next: NextFunction): Promise<void> {
   // Dual-mode: accept an Authorization: Bearer header OR the httpOnly session
   // cookie. The header takes precedence when both are present.
   const bearer = req.headers.authorization?.startsWith('Bearer ')
@@ -35,7 +72,12 @@ export function authMiddleware(req: AuthRequest, res: Response, next: NextFuncti
   }
 
   try {
-    req.user = sessionClaims.parse(jwt.verify(token, getJwtSecret()));
+    const session = await verifySessionToken(token);
+    if (!session) {
+      res.status(401).json({ success: false, error: 'Invalid or expired token' });
+      return;
+    }
+    req.user = session;
 
     // Tenant handlers rely on this claim for every role, including operators.
     if (!req.user.organizationId && !isOrgLessAllowed(req)) {
@@ -48,8 +90,8 @@ export function authMiddleware(req: AuthRequest, res: Response, next: NextFuncti
     }
 
     next();
-  } catch {
-    res.status(401).json({ success: false, error: 'Invalid or expired token' });
+  } catch (error) {
+    next(error);
   }
 }
 

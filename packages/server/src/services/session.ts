@@ -11,6 +11,29 @@
 
 import { Response } from 'express';
 import crypto from 'node:crypto';
+import jwt from 'jsonwebtoken';
+import { getJwtSecret } from './crypto.js';
+
+export function signSessionToken(
+  user: { id: string; email: string; role: string; authVersion: number },
+  organizationId?: string,
+  employeeId?: string,
+): string {
+  return jwt.sign(
+    { id: user.id, email: user.email, role: user.role, authVersion: user.authVersion, organizationId, employeeId },
+    getJwtSecret(),
+    { expiresIn: (process.env.JWT_EXPIRES_IN || '8h') as jwt.SignOptions['expiresIn'] },
+  );
+}
+
+export function hasCurrentAuthVersion(
+  user: { isActive: boolean; authVersion: number } | null,
+  tokenVersion: unknown,
+): boolean {
+  // Pre-rollout tokens represent version zero.
+  return !!user?.isActive && user.authVersion === (tokenVersion === undefined ? 0 : tokenVersion);
+}
+
 
 export const SESSION_COOKIE = 'pos_session';
 export const CSRF_COOKIE = 'pos_csrf';

@@ -17,15 +17,13 @@
 // deployments enforcing SAML should point metadataUrl at a vetted IdP and serve
 // the ACS over TLS only.
 import { Router, Response } from 'express';
-import jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '../db/client.js';
 import { AuthRequest, authMiddleware, requireRole } from '../middleware/auth.js';
-import { validateRequest, handleError } from '../middleware/error.js';
+import { validateRequest, handleError, HttpError } from '../middleware/error.js';
 import { createAuditEvent } from '../services/audit.js';
-import { getJwtSecret } from '../services/crypto.js';
-import { setSessionCookies, issueCsrfToken } from '../services/session.js';
+import { setSessionCookies, issueCsrfToken, signSessionToken } from '../services/session.js';
 import {
   publicConnection,
   upsertConnection,
@@ -48,12 +46,14 @@ const router = Router();
 const baseUri = (req: AuthRequest) => `${process.env.PUBLIC_APP_URL || `${req.protocol}://${req.get('host')}`}`.replace(/\/+$/, '');
 
 // Issue the same session a password login would (dual-mode: cookies + token).
-function issueSsoSession(res: Response, user: { id: string; email: string; name: string; role: string }, employeeId: string, organizationId: string) {
-  const token = jwt.sign(
-    { id: user.id, email: user.email, role: user.role, organizationId, employeeId },
-    getJwtSecret(),
-    { expiresIn: process.env.JWT_EXPIRES_IN || '8h' } as any
-  );
+function issueSsoSession(
+  res: Response,
+  user: Parameters<typeof signSessionToken>[0] & { isActive: boolean },
+  employeeId: string,
+  organizationId: string,
+) {
+  if (!user.isActive) throw new HttpError(401, 'Invalid credentials');
+  const token = signSessionToken(user, organizationId, employeeId);
   setSessionCookies(res, token, issueCsrfToken());
   return token;
 }
@@ -311,7 +311,7 @@ router.post('/scim/Users', authMiddleware, requireRole('OWNER', 'ADMIN'), valida
     const displayName = req.body.name?.formatted || req.body.name?.givenName || req.body.userName.split('@')[0];
     const { user, employee } = await resolveOrProvisionUser(organizationId, req.body.userName, displayName);
     if (req.body.active === false) {
-      await prisma.user.update({ where: { id: user.id }, data: { isActive: false } });
+      await prisma.user.update({ where: { id: user.id }, data: { isActive: false, authVersion: { increment: 1 } } });
     }
     await createAuditEvent({ organizationId, actorId: req.user!.id, action: 'SCIM_USER_CREATED', resourceType: 'USER', resourceId: user.id });
     res.status(201).json(toScimUser({ ...user, isActive: req.body.active !== false }, employee));
@@ -353,7 +353,12 @@ async function scimUpdate(req: AuthRequest, res: Response) {
     const data: Record<string, unknown> = {};
     if (typeof req.body.active === 'boolean') data.isActive = req.body.active;
     if (req.body.name?.formatted) data.name = req.body.name.formatted;
-    const user = Object.keys(data).length ? await prisma.user.update({ where: { id: found.user.id }, data: data as never }) : found.user;
+    const user = Object.keys(data).length
+      ? await prisma.user.update({
+        where: { id: found.user.id },
+        data: { ...data, ...(data.isActive === false ? { authVersion: { increment: 1 } } : {}) },
+      })
+      : found.user;
     await createAuditEvent({ organizationId: req.user!.organizationId!, actorId: req.user!.id, action: 'SCIM_USER_UPDATED', resourceType: 'USER', resourceId: user.id, newValue: data });
     res.json(toScimUser(user, found.employee));
   } catch (error) {
@@ -379,7 +384,7 @@ router.delete('/scim/Users/:id', authMiddleware, requireRole('OWNER', 'ADMIN'), 
         return;
       }
     }
-    await prisma.user.update({ where: { id: found.user.id }, data: { isActive: false } });
+    await prisma.user.update({ where: { id: found.user.id }, data: { isActive: false, authVersion: { increment: 1 } } });
     await createAuditEvent({ organizationId: req.user!.organizationId!, actorId: req.user!.id, action: 'SCIM_USER_DEACTIVATED', resourceType: 'USER', resourceId: found.user.id });
     res.status(204).end();
   } catch (error) {

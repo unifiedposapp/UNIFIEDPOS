@@ -10,7 +10,7 @@ import { createAuditEvent } from '../services/audit.js';
 import { getJwtSecret, generateBase32Secret, verifyTotp, otpauthUrl } from '../services/crypto.js';
 import { isValidCurrency, normalizeCurrency } from '../data/currencies.js';
 import { suggestedTaxRateFor } from '../data/taxProfiles.js';
-import { setSessionCookies, clearSessionCookies, issueCsrfToken } from '../services/session.js';
+import { setSessionCookies, clearSessionCookies, issueCsrfToken, hasCurrentAuthVersion, signSessionToken } from '../services/session.js';
 import { sendPasswordResetEmail, canExposeResetToken } from '../services/email.js';
 import { authRateLimiter, loginRateLimiter } from '../middleware/rateLimiter.js';
 import { recordLoginFailure, recordLoginSuccess } from '../services/ipTelemetry.js';
@@ -54,14 +54,6 @@ const resetPasswordSchema = z.object({
 });
 
 const hashToken = (token: string) => crypto.createHash('sha256').update(token).digest('hex');
-
-function signToken(user: { id: string; email: string; role: string }, organizationId?: string, employeeId?: string) {
-  return jwt.sign(
-    { id: user.id, email: user.email, role: user.role, organizationId, employeeId },
-    getJwtSecret(),
-    { expiresIn: process.env.JWT_EXPIRES_IN || '8h' } as any
-  );
-}
 
 // Issues the session cookies AND returns the token in the body (dual-mode).
 // Shared by /login and /mfa/verify so both set cookies identically.
@@ -107,7 +99,7 @@ router.post('/register', loginRateLimiter, validateRequest(registerSchema), asyn
 
       const user = await tx.user.create({
         data: { email, password: hashedPassword, name, role: 'OWNER', isActive: true },
-        select: { id: true, email: true, name: true, role: true, isActive: true },
+        select: { id: true, email: true, name: true, role: true, isActive: true, authVersion: true },
       });
 
       const location = await tx.location.create({
@@ -130,7 +122,8 @@ router.post('/register', loginRateLimiter, validateRequest(registerSchema), asyn
       return { user, organization, employee };
     });
 
-    const token = signToken(result.user, result.organization.id, result.employee.id);
+    const token = signSessionToken(result.user, result.organization.id, result.employee.id);
+    const { authVersion: _authVersion, ...publicUser } = result.user;
 
     // Set httpOnly session + CSRF cookies (dual-mode with the returned token).
     setSessionCookies(res, token, issueCsrfToken());
@@ -138,7 +131,7 @@ router.post('/register', loginRateLimiter, validateRequest(registerSchema), asyn
     res.status(201).json({
       success: true,
       data: {
-        user: result.user,
+        user: publicUser,
         employee: { id: result.employee.id, employeeNumber: result.employee.employeeNumber },
         organization: result.organization,
         token,
@@ -262,7 +255,7 @@ router.post('/login', loginRateLimiter, validateRequest(loginSchema), async (req
 
     // §37 MFA — when enabled, require a second factor before issuing a session.
     if (user.mfaEnabled) {
-      const mfaToken = jwt.sign({ id: user.id, scope: 'mfa' }, getJwtSecret(), { expiresIn: '5m' } as any);
+      const mfaToken = jwt.sign({ id: user.id, scope: 'mfa', authVersion: user.authVersion }, getJwtSecret(), { expiresIn: '5m' } as any);
       res.json({ success: true, data: { mfaRequired: true, mfaToken } });
       return;
     }
@@ -271,11 +264,7 @@ router.post('/login', loginRateLimiter, validateRequest(loginSchema), async (req
     const employee = await prisma.employee.findUnique({ where: { userId: user.id } });
 
     recordLoginSuccess(req, { account: email, userId: user.id, organizationId: employee?.organizationId });
-    const token = jwt.sign(
-      { id: user.id, email: user.email, role: user.role, organizationId: employee?.organizationId, employeeId: employee?.id },
-      getJwtSecret(),
-      { expiresIn: process.env.JWT_EXPIRES_IN || '8h' } as any
-    );
+    const token = signSessionToken(user, employee?.organizationId, employee?.id);
 
     respondWithSession(
       res,
@@ -440,19 +429,23 @@ router.post('/mfa/disable', loginRateLimiter, authMiddleware, validateRequest(mf
 // POST /api/auth/mfa/verify — exchange an MFA challenge token for a session.
 router.post('/mfa/verify', loginRateLimiter, validateRequest(mfaVerifySchema), async (req: AuthRequest, res: Response) => {
   try {
-    let payload: any;
+    let payload: string | jwt.JwtPayload;
     try {
       payload = jwt.verify(req.body.mfaToken, getJwtSecret());
     } catch {
       res.status(401).json({ success: false, error: 'Invalid or expired MFA challenge' });
       return;
     }
-    if (payload?.scope !== 'mfa') {
+    if (typeof payload !== 'object' || payload.scope !== 'mfa' || typeof payload.id !== 'string' || !payload.id) {
       res.status(401).json({ success: false, error: 'Invalid MFA challenge' });
       return;
     }
     const user = await prisma.user.findUnique({ where: { id: payload.id } });
-    if (!user || !user.mfaEnabled || !user.mfaSecret) {
+    if (!user || !hasCurrentAuthVersion(user, payload.authVersion)) {
+      res.status(401).json({ success: false, error: 'Invalid or expired MFA challenge' });
+      return;
+    }
+    if (!user.mfaEnabled || !user.mfaSecret) {
       res.status(401).json({ success: false, error: 'MFA not configured' });
       return;
     }
@@ -461,11 +454,7 @@ router.post('/mfa/verify', loginRateLimiter, validateRequest(mfaVerifySchema), a
       return;
     }
     const employee = await prisma.employee.findUnique({ where: { userId: user.id } });
-    const token = jwt.sign(
-      { id: user.id, email: user.email, role: user.role, organizationId: employee?.organizationId, employeeId: employee?.id },
-      getJwtSecret(),
-      { expiresIn: process.env.JWT_EXPIRES_IN || '8h' } as any
-    );
+    const token = signSessionToken(user, employee?.organizationId, employee?.id);
     respondWithSession(
       res,
       { id: user.id, email: user.email, name: user.name, role: user.role, isActive: user.isActive },
