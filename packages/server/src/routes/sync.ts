@@ -32,14 +32,26 @@ const syncBatchSchema = z.object({
 // Process a single offline transaction. Returns an acknowledgement result.
 // INVENTORY_ADJUSTMENT is applied to live balances; other types are durably
 // recorded and acknowledged so the originating device can clear its queue.
-async function processTransaction(tx: z.infer<typeof transactionSchema>): Promise<Record<string, any>> {
-  const payload: any = tx.payload || {};
+async function processTransaction(tx: z.infer<typeof transactionSchema>, orgId: string): Promise<Record<string, any>> {
+  const payload = tx.payload || {};
 
   if (tx.type === 'INVENTORY_ADJUSTMENT' && payload.productId && payload.locationId) {
+    const { productId, locationId } = payload;
+    const targetError = 'Inventory adjustment target is invalid or unavailable';
+    if (typeof productId !== 'string' || typeof locationId !== 'string') {
+      throw new Error(targetError);
+    }
+    const [product, location] = await Promise.all([
+      prisma.product.findFirst({ where: { id: productId, organizationId: orgId }, select: { id: true } }),
+      prisma.location.findFirst({ where: { id: locationId, organizationId: orgId }, select: { id: true } }),
+    ]);
+    if (!product || !location) throw new Error(targetError);
+
+    const target = { productId: product.id, locationId: location.id };
     const delta = Number(payload.quantity || 0);
     const balance = await prisma.inventoryBalance.upsert({
-      where: { productId_locationId: { productId: payload.productId, locationId: payload.locationId } },
-      create: { productId: payload.productId, locationId: payload.locationId, quantity: delta },
+      where: { productId_locationId: target },
+      create: { ...target, quantity: delta },
       update: { quantity: { increment: delta } },
     });
     await prisma.inventoryMovement.create({
@@ -59,7 +71,11 @@ async function processTransaction(tx: z.infer<typeof transactionSchema>): Promis
 
 // POST /api/sync/transactions — batch ingest from a device (§26)
 router.post('/transactions', authMiddleware, validateRequest(syncBatchSchema), async (req: AuthRequest, res: Response) => {
-  const orgId = req.user!.organizationId!;
+  const orgId = req.user!.organizationId;
+  if (!orgId) {
+    res.status(403).json({ success: false, code: 'ORG_CONTEXT_REQUIRED', error: 'Organization context required' });
+    return;
+  }
   const results: any[] = [];
   let accepted = 0;
   let duplicates = 0;
@@ -77,7 +93,7 @@ router.post('/transactions', authMiddleware, validateRequest(syncBatchSchema), a
     }
 
     try {
-      const result = await processTransaction(tx);
+      const result = await processTransaction(tx, orgId);
       await prisma.syncTransaction.create({
         data: {
           organizationId: orgId,

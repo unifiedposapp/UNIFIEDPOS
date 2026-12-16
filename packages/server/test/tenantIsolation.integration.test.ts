@@ -192,6 +192,58 @@ suite('tenant isolation over HTTP (DB-gated integration)', () => {
     await byIdRefuses(`/api/mesh/locations/${secret.locationB}`, 'mesh location');
   });
 
+  it('sync: inventory adjustments require both targets to belong to the caller', async () => {
+    const locationA = await prisma.location.findFirstOrThrow({ where: { organizationId: orgA } });
+    const [productA, productB] = await prisma.$transaction([orgA, orgB].map((organizationId) =>
+      prisma.product.create({
+        data: { organizationId, name: 'Sync test product', sku: rand(), price: 2, costPrice: 1 },
+      }),
+    ));
+    const balances = { productId: { in: [productA.id, productB.id] } };
+
+    try {
+      const foreignBalance = await prisma.inventoryBalance.create({
+        data: { productId: productB.id, locationId: locationB, quantity: 20 },
+      });
+      const transactions = [
+        [productB.id, locationB],
+        [productA.id, locationB],
+        [productB.id, locationA.id],
+        [`missing-${rand()}`, locationA.id],
+        [productA.id, locationA.id],
+      ].map(([productId, locationId], sequenceNo) => ({
+        transactionId: rand(), deviceId: 'isolation-sync', sequenceNo,
+        type: 'INVENTORY_ADJUSTMENT', deviceTimestamp: new Date().toISOString(),
+        payload: { productId, locationId, quantity: 2.5 },
+      }));
+
+      const sync = (batch: typeof transactions) =>
+        request(app).post('/api/sync/transactions').set(bearer(tokenA)).send({ transactions: batch });
+      const response = await sync(transactions);
+      expect(response.status).toBe(200);
+      expect(response.body.data).toEqual({
+        accepted: 1, duplicates: 0, failed: 4,
+        results: transactions.map(({ transactionId }, index) => index < 4
+          ? { transactionId, status: 'CONFLICT', error: 'Inventory adjustment target is invalid or unavailable' }
+          : { transactionId, status: 'SYNCED', result: { applied: true, newQuantity: 2.5 } }),
+      });
+
+      const retry = await sync(transactions.slice(-1));
+      expect(retry.body.data).toMatchObject({ accepted: 0, duplicates: 1, failed: 0 });
+
+      const rows = await prisma.inventoryBalance.findMany({ where: balances, include: { movements: true } });
+      expect(rows).toHaveLength(2);
+      expect(rows.find(({ id }) => id === foreignBalance.id)).toMatchObject({ quantity: 20, movements: [] });
+      const owned = rows.find(({ productId, locationId }) => productId === productA.id && locationId === locationA.id);
+      expect(owned?.quantity).toBe(2.5);
+      expect(owned?.movements).toHaveLength(1);
+      expect(owned?.movements[0]).toMatchObject({ quantity: 2.5, reference: transactions[4].transactionId });
+    } finally {
+      await prisma.inventoryMovement.deleteMany({ where: { balance: balances } });
+      await prisma.inventoryBalance.deleteMany({ where: balances });
+    }
+  });
+
   it('apps: A cannot see B installation or custom field', async () => {
     await listHides('/api/apps/installs', secret.install, 'app installs');
     await listHides('/api/apps/fields', secret.field, 'custom fields');
