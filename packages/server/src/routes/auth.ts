@@ -10,7 +10,7 @@ import { createAuditEvent } from '../services/audit.js';
 import { getJwtSecret, generateBase32Secret, verifyTotp, otpauthUrl } from '../services/crypto.js';
 import { isValidCurrency, normalizeCurrency } from '../data/currencies.js';
 import { suggestedTaxRateFor } from '../data/taxProfiles.js';
-import { setSessionCookies, clearSessionCookies, issueCsrfToken } from '../services/session.js';
+import { signSession, setSessionCookies, clearSessionCookies, issueCsrfToken } from '../services/session.js';
 import { sendPasswordResetEmail, canExposeResetToken } from '../services/email.js';
 import { authRateLimiter, loginRateLimiter } from '../middleware/rateLimiter.js';
 import { recordLoginFailure, recordLoginSuccess } from '../services/ipTelemetry.js';
@@ -54,14 +54,6 @@ const resetPasswordSchema = z.object({
 });
 
 const hashToken = (token: string) => crypto.createHash('sha256').update(token).digest('hex');
-
-function signToken(user: { id: string; email: string; role: string }, organizationId?: string, employeeId?: string) {
-  return jwt.sign(
-    { id: user.id, email: user.email, role: user.role, organizationId, employeeId },
-    getJwtSecret(),
-    { expiresIn: process.env.JWT_EXPIRES_IN || '8h' } as any
-  );
-}
 
 // Issues the session cookies AND returns the token in the body (dual-mode).
 // Shared by /login and /mfa/verify so both set cookies identically.
@@ -130,7 +122,7 @@ router.post('/register', loginRateLimiter, validateRequest(registerSchema), asyn
       return { user, organization, employee };
     });
 
-    const token = signToken(result.user, result.organization.id, result.employee.id);
+    const token = signSession(result.user, result.organization.id, result.employee.id);
 
     // Set httpOnly session + CSRF cookies (dual-mode with the returned token).
     setSessionCookies(res, token, issueCsrfToken());
@@ -271,11 +263,7 @@ router.post('/login', loginRateLimiter, validateRequest(loginSchema), async (req
     const employee = await prisma.employee.findUnique({ where: { userId: user.id } });
 
     recordLoginSuccess(req, { account: email, userId: user.id, organizationId: employee?.organizationId });
-    const token = jwt.sign(
-      { id: user.id, email: user.email, role: user.role, organizationId: employee?.organizationId, employeeId: employee?.id },
-      getJwtSecret(),
-      { expiresIn: process.env.JWT_EXPIRES_IN || '8h' } as any
-    );
+    const token = signSession(user, employee?.organizationId, employee?.id);
 
     respondWithSession(
       res,
@@ -293,7 +281,14 @@ router.get('/me', authMiddleware, async (req: AuthRequest, res: Response) => {
   try {
     const user = await prisma.user.findUnique({
       where: { id: req.user!.id },
-      include: { employee: { include: { organization: true } } },
+      select: {
+        id: true, email: true, name: true, role: true, isActive: true, mfaEnabled: true,
+        createdAt: true, updatedAt: true,
+        employee: { select: {
+          id: true, userId: true, organizationId: true, employeeNumber: true, roleId: true,
+          department: true, position: true, isActive: true, organization: true,
+        } },
+      },
     });
 
     if (!user) {
@@ -301,12 +296,10 @@ router.get('/me', authMiddleware, async (req: AuthRequest, res: Response) => {
       return;
     }
 
-    const { password, ...userWithoutPassword } = user;
-
     res.json({
       success: true,
       data: {
-        ...userWithoutPassword,
+        ...user,
         organization: user.employee?.organization,
       },
     });
@@ -392,7 +385,13 @@ router.get('/mfa/status', authMiddleware, async (req: AuthRequest, res: Response
 router.post('/mfa/setup', authMiddleware, async (req: AuthRequest, res: Response) => {
   try {
     const secret = generateBase32Secret();
-    await prisma.user.update({ where: { id: req.user!.id }, data: { mfaSecret: secret, mfaEnabled: false } });
+    const result = await prisma.user.updateMany({
+      where: { id: req.user!.id, mfaEnabled: false }, data: { mfaSecret: secret },
+    });
+    if (!result.count) {
+      res.status(409).json({ success: false, error: 'Disable MFA with your current code before setting it up again' });
+      return;
+    }
     res.json({ success: true, data: { secret, otpauthUrl: otpauthUrl(secret, req.user!.email) } });
   } catch (error) {
     handleError(error, res);
@@ -411,7 +410,14 @@ router.post('/mfa/enable', loginRateLimiter, authMiddleware, validateRequest(mfa
       res.status(400).json({ success: false, error: 'Invalid code' });
       return;
     }
-    await prisma.user.update({ where: { id: user.id }, data: { mfaEnabled: true } });
+    const result = await prisma.user.updateMany({
+      where: { id: user.id, mfaEnabled: false, mfaSecret: user.mfaSecret },
+      data: { mfaEnabled: true },
+    });
+    if (!result.count) {
+      res.status(409).json({ success: false, error: 'MFA enrollment changed; try again' });
+      return;
+    }
     res.json({ success: true, data: { mfaEnabled: true } });
   } catch (error) {
     handleError(error, res);
@@ -430,7 +436,14 @@ router.post('/mfa/disable', loginRateLimiter, authMiddleware, validateRequest(mf
       res.status(400).json({ success: false, error: 'Invalid code' });
       return;
     }
-    await prisma.user.update({ where: { id: user.id }, data: { mfaEnabled: false, mfaSecret: null } });
+    const result = await prisma.user.updateMany({
+      where: { id: user.id, mfaEnabled: true, mfaSecret: user.mfaSecret },
+      data: { mfaEnabled: false, mfaSecret: null },
+    });
+    if (!result.count) {
+      res.status(409).json({ success: false, error: 'MFA enrollment changed; try again' });
+      return;
+    }
     res.json({ success: true, data: { mfaEnabled: false } });
   } catch (error) {
     handleError(error, res);
@@ -461,11 +474,7 @@ router.post('/mfa/verify', loginRateLimiter, validateRequest(mfaVerifySchema), a
       return;
     }
     const employee = await prisma.employee.findUnique({ where: { userId: user.id } });
-    const token = jwt.sign(
-      { id: user.id, email: user.email, role: user.role, organizationId: employee?.organizationId, employeeId: employee?.id },
-      getJwtSecret(),
-      { expiresIn: process.env.JWT_EXPIRES_IN || '8h' } as any
-    );
+    const token = signSession(user, employee?.organizationId, employee?.id);
     respondWithSession(
       res,
       { id: user.id, email: user.email, name: user.name, role: user.role, isActive: user.isActive },

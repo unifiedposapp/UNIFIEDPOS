@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import jwt from 'jsonwebtoken';
 import { authMiddleware, type AuthRequest } from '../src/middleware/auth';
 import { getJwtSecret } from '../src/services/crypto';
+import { signSession, SESSION_COOKIE } from '../src/services/session';
 
 // ─── Cross-tenant guard for platform operators ──────────────────────────────
 // A SUPER_ADMIN signs in WITHOUT an organizationId (no Employee row). The whole
@@ -35,7 +36,7 @@ function run(req: Partial<AuthRequest>) {
   return { res, next };
 }
 
-const ORG_LESS_SUPER = { id: 'u1', email: 'root@platform.test', role: 'SUPER_ADMIN' };
+const ORG_LESS_SUPER = { scope: 'session', id: 'u1', email: 'root@platform.test', role: 'SUPER_ADMIN' };
 const BEARER = (t: string) => ({ authorization: `Bearer ${t}` });
 
 describe('authMiddleware cross-tenant guard', () => {
@@ -93,5 +94,37 @@ describe('authMiddleware cross-tenant guard', () => {
     const { res, next } = run({ headers: {} as any, originalUrl: '/api/notifications' });
     expect(res.statusCode).toBe(401);
     expect(next).not.toHaveBeenCalled();
+  });
+});
+
+describe('staff session validation', () => {
+  const staff = { ...ORG_LESS_SUPER, role: 'OWNER', organizationId: 'org_1' };
+
+  it('accepts a freshly issued session cookie', () => {
+    const cookies = { [SESSION_COOKIE]: signSession(staff, staff.organizationId, 'employee_1') };
+    const { next } = run({ headers: {}, cookies, originalUrl: '/api/customers' });
+    expect(next).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    { scope: 'mfa' }, { scope: 'receipt-share' }, { scope: undefined },
+    { id: '' }, { email: null }, { role: ' ' }, { organizationId: [] }, { employeeId: 42 },
+  ])('rejects invalid session claims %j before assigning the user', (claims) => {
+    const req: Partial<AuthRequest> = {
+      headers: BEARER(token({ ...staff, ...claims })), originalUrl: '/api/auth/me',
+    };
+    const { res, next } = run(req);
+    expect(res.statusCode).toBe(401);
+    expect(req.user).toBeUndefined();
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it('reserves organization-less access for platform operators', () => {
+    const headers = BEARER(signSession(staff));
+    for (const originalUrl of ['/api/customers', '/api/v1/auth/users', '/api/platform']) {
+      const { res, next } = run({ headers, originalUrl });
+      expect(res.statusCode).toBe(403);
+      expect(next).not.toHaveBeenCalled();
+    }
   });
 });

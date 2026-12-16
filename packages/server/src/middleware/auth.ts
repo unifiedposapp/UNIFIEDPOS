@@ -1,7 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import jwt from 'jsonwebtoken';
-import { getJwtSecret } from '../services/crypto.js';
-import { SESSION_COOKIE } from '../services/session.js';
+import { SESSION_COOKIE, verifySession } from '../services/session.js';
 
 export interface AuthRequest extends Request {
   user?: {
@@ -28,34 +26,17 @@ export function authMiddleware(req: AuthRequest, res: Response, next: NextFuncti
   }
 
   try {
-    const decoded = jwt.verify(token, getJwtSecret()) as {
-      id: string;
-      email: string;
-      role: string;
-      organizationId?: string;
-      employeeId?: string;
-    };
-    req.user = decoded;
-
-    // Cross-tenant guard for platform operators. Every tenant-data route in
-    // this API reads req.user.organizationId (a JWT claim that only exists when
-    // the caller has an Employee row). A SUPER_ADMIN authenticates WITHOUT one,
-    // because the operator sits above every tenant. Letting such a token reach a
-    // tenant handler makes Prisma throw a null-FK error and surface as a 500.
-    // Rather than guard the ~400 call sites individually, we enforce the rule at
-    // this single choke point: an organization-less operator may only touch the
-    // auth surface and the /platform console; anything else is a clean 403.
-    // Tenant users (who always carry an organizationId) are unaffected, so this
-    // never changes existing behaviour for them.
-    if (req.user.role === 'SUPER_ADMIN' && !req.user.organizationId && !isOrgLessAllowed(req)) {
+    const user = verifySession(token);
+    if (!user.organizationId && !(user.role === 'SUPER_ADMIN' && isOrgLessAllowed(req))) {
       res.status(403).json({
         success: false,
         code: 'ORG_CONTEXT_REQUIRED',
-        error: 'Platform operators have no organization context; only /auth and /platform APIs are available to this account.',
+        error: 'Organization context required for this request.',
       });
       return;
     }
 
+    req.user = user;
     next();
   } catch {
     res.status(401).json({ success: false, error: 'Invalid or expired token' });

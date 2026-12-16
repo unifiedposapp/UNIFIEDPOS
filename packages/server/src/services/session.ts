@@ -11,6 +11,28 @@
 
 import { Response } from 'express';
 import crypto from 'node:crypto';
+import jwt from 'jsonwebtoken';
+import { z } from 'zod';
+import { getJwtSecret } from './crypto.js';
+
+export function signSession(user: { id: string; email: string; role: string }, organizationId?: string, employeeId?: string) {
+  return jwt.sign(
+    { scope: 'session', id: user.id, email: user.email, role: user.role, organizationId, employeeId },
+    getJwtSecret(),
+    { expiresIn: process.env.JWT_EXPIRES_IN || '8h' } as jwt.SignOptions
+  );
+}
+
+const claim = z.string().trim().min(1);
+const sessionSchema = z.object({
+  scope: z.literal('session'), exp: z.number(),
+  id: claim, email: claim, role: claim,
+  organizationId: claim.optional(), employeeId: claim.optional(),
+});
+
+export function verifySession(token: string) {
+  return sessionSchema.parse(jwt.verify(token, getJwtSecret(), { algorithms: ['HS256'] }));
+}
 
 export const SESSION_COOKIE = 'pos_session';
 export const CSRF_COOKIE = 'pos_csrf';
