@@ -217,10 +217,15 @@ describe('authorizeCharge: merchant-initiated', () => {
     expect(mit({ method: silent }).ok).toBe(true); // consent is more recent: not stale
   });
 
-  it('will not sell a no-show penalty on a subscription mandate', () => {
-    const verdict = mit({ chargeOrigin: 'NO_SHOW' });
+  it.each(['RECURRING', 'UNSPECIFIED', null, 'UNKNOWN'])('refuses a no-show penalty with mandate type %s', (type) => {
+    const verdict = mit({ chargeOrigin: 'NO_SHOW', mandate: mandate({ type }) });
+    expect(verdict.ok).toBe(false);
     expect(verdict.code).toBe('MANDATE_MISMATCH');
     expect(verdict.reason).toContain('UNACCOUNTPROMISSORY');
+  });
+
+  it('allows a no-show penalty with valid UNACCOUNTPROMISSORY consent', () => {
+    expect(mit({ chargeOrigin: 'NO_SHOW', mandate: mandate({ type: 'UNACCOUNTPROMISSORY' }) }).ok).toBe(true);
   });
 
   it('will not run a scheduled subscription on an unspecified mandate', () => {
