@@ -11,9 +11,29 @@
 
 import { Response } from 'express';
 import crypto from 'node:crypto';
+import jwt from 'jsonwebtoken';
+import { z } from 'zod';
+import { getJwtSecret } from './crypto.js';
 
 export const SESSION_COOKIE = 'pos_session';
 export const CSRF_COOKIE = 'pos_csrf';
+
+// Only completed logins issue this exact, unscoped payload. Reject extra
+// claims (especially scope) even if a scoped token also carries staff fields.
+const claim = z.string().regex(/\S/);
+const sessionClaims = z.strictObject({
+  id: claim,
+  email: claim,
+  role: claim,
+  organizationId: claim.optional(),
+  employeeId: claim.optional(),
+  iat: z.number(),
+  exp: z.number(),
+}).refine(user => user.organizationId !== undefined || user.role === 'SUPER_ADMIN');
+
+export function verifySessionToken(token: string) {
+  return sessionClaims.parse(jwt.verify(token, getJwtSecret(), { algorithms: ['HS256'] }));
+}
 
 const DEFAULT_MAX_AGE_MS = 8 * 60 * 60 * 1000; // 8h — aligns with the default JWT lifetime
 

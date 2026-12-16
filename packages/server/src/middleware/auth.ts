@@ -1,16 +1,8 @@
 import { Request, Response, NextFunction } from 'express';
-import jwt from 'jsonwebtoken';
-import { getJwtSecret } from '../services/crypto.js';
-import { SESSION_COOKIE } from '../services/session.js';
+import { SESSION_COOKIE, verifySessionToken } from '../services/session.js';
 
 export interface AuthRequest extends Request {
-  user?: {
-    id: string;
-    email: string;
-    role: string;
-    organizationId?: string;
-    employeeId?: string;
-  };
+  user?: ReturnType<typeof verifySessionToken>;
 }
 
 export function authMiddleware(req: AuthRequest, res: Response, next: NextFunction): void {
@@ -28,14 +20,7 @@ export function authMiddleware(req: AuthRequest, res: Response, next: NextFuncti
   }
 
   try {
-    const decoded = jwt.verify(token, getJwtSecret()) as {
-      id: string;
-      email: string;
-      role: string;
-      organizationId?: string;
-      employeeId?: string;
-    };
-    req.user = decoded;
+    req.user = verifySessionToken(token);
 
     // Cross-tenant guard for platform operators. Every tenant-data route in
     // this API reads req.user.organizationId (a JWT claim that only exists when

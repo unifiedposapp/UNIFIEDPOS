@@ -95,3 +95,39 @@ describe('authMiddleware cross-tenant guard', () => {
     expect(next).not.toHaveBeenCalled();
   });
 });
+
+const staff = { id: 'u2', email: 'staff@example.test', role: 'STAFF', organizationId: 'org_1', employeeId: 'e2' };
+
+describe('staff session boundary', () => {
+  it.each([
+    { scope: 'receipt-share', oid: 'order_1', org: 'org_1' },
+    { scope: 'mfa', id: staff.id },
+    { ...staff, scope: 'mfa' },
+    { ...staff, scope: 'receipt-share' },
+    { ...staff, scope: 'other' },
+    { ...staff, id: undefined },
+    { ...staff, email: '' },
+    { ...staff, role: undefined },
+    { ...staff, organizationId: undefined },
+    { ...staff, organizationId: ' ' },
+    { ...staff, organizationId: {} },
+    { ...staff, employeeId: 1 },
+  ])('rejects non-session claims %j before financial handlers', payload => {
+    const signed = token(payload);
+    for (const req of [
+      { headers: BEARER(signed), originalUrl: '/api/payments/p1/settle' },
+      { headers: {}, cookies: { pos_session: signed }, originalUrl: '/api/v1/payments/payouts' },
+    ]) {
+      const { res, next } = run(req);
+      expect(res.statusCode).toBe(401);
+      expect(next).not.toHaveBeenCalled();
+    }
+  });
+
+  it('accepts a completed cookie session and gives the bearer header precedence', () => {
+    const req = { headers: {}, cookies: { pos_session: token(staff) }, originalUrl: '/api/payments' };
+    expect(run(req).next).toHaveBeenCalledOnce();
+    const challenge = token({ id: staff.id, scope: 'mfa' });
+    expect(run({ ...req, headers: BEARER(challenge) }).res.statusCode).toBe(401);
+  });
+});
