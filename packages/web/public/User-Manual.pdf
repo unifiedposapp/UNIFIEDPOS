@@ -4,7 +4,7 @@
 << /Type /Catalog /Pages 2 0 R >>
 endobj
 2 0 obj
-<< /Type /Pages /Count 67 /Kids [7 0 R 9 0 R 11 0 R 13 0 R 15 0 R 17 0 R 19 0 R 21 0 R 23 0 R 25 0 R 27 0 R 29 0 R 31 0 R 33 0 R 35 0 R 37 0 R 39 0 R 41 0 R 43 0 R 45 0 R 47 0 R 49 0 R 51 0 R 53 0 R 55 0 R 57 0 R 59 0 R 61 0 R 63 0 R 65 0 R 67 0 R 69 0 R 71 0 R 73 0 R 75 0 R 77 0 R 79 0 R 81 0 R 83 0 R 85 0 R 87 0 R 89 0 R 91 0 R 93 0 R 95 0 R 97 0 R 99 0 R 101 0 R 103 0 R 105 0 R 107 0 R 109 0 R 111 0 R 113 0 R 115 0 R 117 0 R 119 0 R 121 0 R 123 0 R 125 0 R 127 0 R 129 0 R 131 0 R 133 0 R 135 0 R 137 0 R 139 0 R] >>
+<< /Type /Pages /Count 68 /Kids [7 0 R 9 0 R 11 0 R 13 0 R 15 0 R 17 0 R 19 0 R 21 0 R 23 0 R 25 0 R 27 0 R 29 0 R 31 0 R 33 0 R 35 0 R 37 0 R 39 0 R 41 0 R 43 0 R 45 0 R 47 0 R 49 0 R 51 0 R 53 0 R 55 0 R 57 0 R 59 0 R 61 0 R 63 0 R 65 0 R 67 0 R 69 0 R 71 0 R 73 0 R 75 0 R 77 0 R 79 0 R 81 0 R 83 0 R 85 0 R 87 0 R 89 0 R 91 0 R 93 0 R 95 0 R 97 0 R 99 0 R 101 0 R 103 0 R 105 0 R 107 0 R 109 0 R 111 0 R 113 0 R 115 0 R 117 0 R 119 0 R 121 0 R 123 0 R 125 0 R 127 0 R 129 0 R 131 0 R 133 0 R 135 0 R 137 0 R 139 0 R 141 0 R] >>
 endobj
 3 0 obj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
@@ -16,7 +16,7 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
 endobj
 6 0 obj
-<< /Title (Unified POS - Manual of Use) /Author (Unified POS, a division of Glorified Technology Solution) /Subject (Edition 1.2 - A Division of Glorified Technology Solution \(GTS\)) /Creator (Unified POS) /ModDate (D:20261203000000Z) >>
+<< /Title (Unified POS - Manual of Use) /Author (Unified POS, a division of Glorified Technology Solution) /Subject (Edition 1.2 - A Division of Glorified Technology Solution \(GTS\)) /Creator (Unified POS) /ModDate (D:20261216000000Z) >>
 endobj
 7 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 8 0 R >>
@@ -81,127 +81,127 @@ BT /F2 11.5 Tf 1 0 0 1 541.61 595.00 Tm (8) Tj ET
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 576.00 Tm (5. Orders and Fulfillment) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 576.00 Tm (11) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 576.00 Tm (12) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 571.00 m 548.00 571.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 557.00 Tm (6. Products and Catalog) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 557.00 Tm (12) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 557.00 Tm (13) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 552.00 m 548.00 552.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 538.00 Tm (7. Inventory Management) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 538.00 Tm (14) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 538.00 Tm (15) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 533.00 m 548.00 533.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 519.00 Tm (8. Purchasing and Suppliers) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 519.00 Tm (16) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 519.00 Tm (17) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 514.00 m 548.00 514.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 500.00 Tm (9. Customers) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 500.00 Tm (17) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 500.00 Tm (18) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 495.00 m 548.00 495.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 481.00 Tm (10. Loyalty and Rewards) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 481.00 Tm (18) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 481.00 Tm (19) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 476.00 m 548.00 476.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 462.00 Tm (11. Marketing) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 462.00 Tm (19) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 462.00 Tm (20) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 457.00 m 548.00 457.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 443.00 Tm (12. Commerce Hub) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 443.00 Tm (20) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 443.00 Tm (21) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 438.00 m 548.00 438.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 424.00 Tm (13. Restaurant Operations) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 424.00 Tm (21) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 424.00 Tm (22) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 419.00 m 548.00 419.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 405.00 Tm (14. Payments, Payment Links and Gateways) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 405.00 Tm (22) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 405.00 Tm (23) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 400.00 m 548.00 400.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 386.00 Tm (15. Accounting) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 386.00 Tm (23) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 386.00 Tm (24) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 381.00 m 548.00 381.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 367.00 Tm (16. Employees, Roles and Permissions) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 367.00 Tm (24) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 367.00 Tm (25) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 362.00 m 548.00 362.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 348.00 Tm (17. Registers and Devices) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 348.00 Tm (25) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 348.00 Tm (26) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 343.00 m 548.00 343.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 329.00 Tm (18. Offline Mode and Sync) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 329.00 Tm (27) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 329.00 Tm (28) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 324.00 m 548.00 324.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 310.00 Tm (19. Reports and Analytics) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 310.00 Tm (28) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 310.00 Tm (29) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 305.00 m 548.00 305.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 291.00 Tm (20. AI Insights, Forecasting and Copilot) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 291.00 Tm (29) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 291.00 Tm (30) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 286.00 m 548.00 286.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 272.00 Tm (21. Notifications) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 272.00 Tm (30) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 272.00 Tm (31) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 267.00 m 548.00 267.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 253.00 Tm (22. Compliance Center) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 253.00 Tm (31) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 253.00 Tm (32) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 248.00 m 548.00 248.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 234.00 Tm (23. Enterprise and Multi-Region) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 234.00 Tm (32) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 234.00 Tm (33) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 229.00 m 548.00 229.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 215.00 Tm (24. Developer Platform) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 215.00 Tm (33) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 215.00 Tm (34) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 210.00 m 548.00 210.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 196.00 Tm (25. System and Observability) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 196.00 Tm (34) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 196.00 Tm (35) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 191.00 m 548.00 191.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 177.00 Tm (26. Settings) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 177.00 Tm (35) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 177.00 Tm (36) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 172.00 m 548.00 172.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 158.00 Tm (27. Security and Privacy) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 158.00 Tm (36) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 158.00 Tm (37) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 153.00 m 548.00 153.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 139.00 Tm (28. Troubleshooting and FAQ) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 139.00 Tm (37) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 139.00 Tm (38) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 134.00 m 548.00 134.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 120.00 Tm (29. Keyboard and Speed Tips) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 120.00 Tm (38) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 120.00 Tm (39) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 115.00 m 548.00 115.00 l S
 0.35 0.38 0.43 rg
 0.35 0.38 0.43 rg
@@ -221,47 +221,47 @@ stream
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 652.00 Tm (30. Roles at a Glance) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 652.00 Tm (39) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 652.00 Tm (40) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 647.00 m 548.00 647.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 633.00 Tm (31. Glossary) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 633.00 Tm (40) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 633.00 Tm (41) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 628.00 m 548.00 628.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 614.00 Tm (32. Global Expansion Modules) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 614.00 Tm (42) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 614.00 Tm (43) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 609.00 m 548.00 609.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 595.00 Tm (33. Storefront, Delivery, Labels and Trading Insights) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 595.00 Tm (50) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 595.00 Tm (51) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 590.00 m 548.00 590.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 576.00 Tm (34. Quotes, Backorders, Service Work and Team Operations) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 576.00 Tm (52) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 576.00 Tm (53) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 571.00 m 548.00 571.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 557.00 Tm (35. Platform Administration \(Super Admin\)) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 557.00 Tm (56) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 557.00 Tm (57) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 552.00 m 548.00 552.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 538.00 Tm (36. Service Levels, Error Budgets and Network Defense) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 538.00 Tm (59) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 538.00 Tm (60) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 533.00 m 548.00 533.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 519.00 Tm (37. Payments Operations \(Card Acquiring Depth\)) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 519.00 Tm (63) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 519.00 Tm (64) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 514.00 m 548.00 514.00 l S
 0.08 0.08 0.09 rg
 BT /F1 11.5 Tf 1 0 0 1 68.00 500.00 Tm (38. Getting Help) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11.5 Tf 1 0 0 1 535.21 500.00 Tm (67) Tj ET
+BT /F2 11.5 Tf 1 0 0 1 535.21 500.00 Tm (68) Tj ET
 0.80 0.82 0.86 RG 0.4 w 68.00 495.00 m 548.00 495.00 l S
 0.35 0.38 0.43 rg
 0.35 0.38 0.43 rg
@@ -1050,7 +1050,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 24 0 R >>
 endobj
 24 0 obj
-<< /Length 5343 >>
+<< /Length 5566 >>
 stream
 0.11 0.19 0.44 rg
 BT /F2 13 Tf 1 0 0 1 64.00 686.00 Tm (Taking payment) Tj ET
@@ -1084,74 +1084,76 @@ BT /F1 11 Tf 1 0 0 1 90.00 555.00 Tm (Split payments across multiple tenders are
 BT /F1 11 Tf 1 0 0 1 90.00 540.00 Tm (reaches zero.) Tj ET
 0.11 0.19 0.44 rg
 BT /F2 13 Tf 1 0 0 1 64.00 517.00 Tm (Receipts) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 499.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 499.00 Tm (Print to a paired thermal printer, or use Register Printer on the receipt screen.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 482.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 499.00 Tm (After a sale the receipt screen offers a Deliver receipt panel with five ways to hand the customer) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 482.00 Tm (Email or send the receipt by SMS where configured.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 484.00 Tm (their receipt, matching the modern POS standard:) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 465.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 464.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 465.00 Tm (Reprint any receipt later from the Orders module.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 464.00 Tm (Print - send to a paired thermal printer \(ESC/POS\), or use Register Printer / Print Receipt for a) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 449.00 Tm (browser or PDF copy.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 448.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 432.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 448.00 Tm (Customize the receipt footer message, logo and currency in Settings.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 432.00 Tm (Email - enter the customer's email \(or use the one on file\) and the receipt is emailed as a) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 417.00 Tm (formatted HTML copy. Requires a transactional email provider \(Resend, SendGrid or SMTP\) to) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 402.00 Tm (be configured; if none is set the screen tells you nothing was sent.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 385.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 385.00 Tm (Text \(SMS\) - enter the customer's mobile number and they receive a short summary with a link) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 370.00 Tm (to view the full receipt. Requires Twilio credentials \(TWILIO_ACCOUNT_SID,) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 355.00 Tm (TWILIO_AUTH_TOKEN, TWILIO_FROM_NUMBER\); if unset the screen reports that no SMS) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 340.00 Tm (provider is configured.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 323.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 323.00 Tm (QR / digital e-receipt - generate a signed, login-free link and QR code the customer can scan) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 308.00 Tm (to view and print their own receipt online \(valid 30 days\). The digital copy shows customer) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 293.00 Tm (details only - never merchant cost or verification lines.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 276.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 276.00 Tm (No receipt - decline a receipt and return to the register.) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 259.00 Tm (You can also:) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 239.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 239.00 Tm (Reprint any receipt later from the Orders module.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 222.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 222.00 Tm (Customize the receipt footer message, logo and currency in Settings.) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 13 Tf 1 0 0 1 64.00 425.00 Tm (Holding, parking and recalling orders) Tj ET
+BT /F2 13 Tf 1 0 0 1 64.00 199.00 Tm (Holding, parking and recalling orders) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 407.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 181.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 407.00 Tm (Hold a sale to serve another customer, then recall it later.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 181.00 Tm (Hold a sale to serve another customer, then recall it later.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 390.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 164.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 390.00 Tm (Held orders are listed and can be resumed or discarded.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 164.00 Tm (Held orders are listed and can be resumed or discarded.) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 13 Tf 1 0 0 1 64.00 367.00 Tm (Cash drawer and shifts) Tj ET
+BT /F2 13 Tf 1 0 0 1 64.00 141.00 Tm (Cash drawer and shifts) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 349.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 123.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 349.00 Tm (Open a register session at the start of a shift with a starting float.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 123.00 Tm (Open a register session at the start of a shift with a starting float.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 332.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 106.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 332.00 Tm (The drawer kicks automatically on cash sales when auto-open is enabled.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 315.00 Tm (•) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 315.00 Tm (Close the session at the end of the shift to record the expected versus counted cash and the) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 300.00 Tm (variance.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 283.00 Tm (•) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 283.00 Tm (Held and parked tickets belong to the cashier who parked them. Another cashier on) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 266.00 Tm (another register cannot recall your tickets; a manager can see all of them.) Tj ET
-0.11 0.19 0.44 rg
-BT /F2 13 Tf 1 0 0 1 64.00 240.00 Tm (Your personal register PIN) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 222.00 Tm (Every cashier has their own 4-8 digit register code, separate from the password used) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 202.00 Tm (to sign in. It exists so that a drawer you are responsible for stays yours:) Tj ET
-0.11 0.19 0.44 rg
-BT /F2 11 Tf 1 0 0 1 66.00 182.00 Tm (1.) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 90.00 182.00 Tm (Go to Registers and set your PIN in the "My Register PIN" card. Repeated codes) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 165.00 Tm (\(1111\) and straight runs \(1234\) are refused. A cashier without a PIN cannot open) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 145.00 Tm (a register - there would be nothing to lock it with.) Tj ET
-0.11 0.19 0.44 rg
-BT /F2 11 Tf 1 0 0 1 66.00 125.00 Tm (2.) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 90.00 125.00 Tm (Change it whenever you like; you must enter the current PIN to replace it, so a) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 108.00 Tm (colleague standing at an unlocked screen cannot quietly take over your code.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 106.00 Tm (The drawer kicks automatically on cash sales when auto-open is enabled.) Tj ET
 0.35 0.38 0.43 rg
 0.35 0.38 0.43 rg
 BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
@@ -1165,80 +1167,92 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 26 0 R >>
 endobj
 26 0 obj
-<< /Length 4345 >>
+<< /Length 5099 >>
 stream
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 692.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 692.00 Tm (Close the session at the end of the shift to record the expected versus counted cash and the) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 677.00 Tm (variance.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 660.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 660.00 Tm (Held and parked tickets belong to the cashier who parked them. Another cashier on) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 643.00 Tm (another register cannot recall your tickets; a manager can see all of them.) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 11 Tf 1 0 0 1 66.00 692.00 Tm (3.) Tj ET
+BT /F2 13 Tf 1 0 0 1 64.00 617.00 Tm (Your personal register PIN) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 90.00 692.00 Tm (Forgotten it? A manager or owner can clear it, and you then choose a new one,) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 599.00 Tm (Every cashier has their own 4-8 digit register code, separate from the password used) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 675.00 Tm (which also releases your locked drawer.) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 655.00 Tm (The eye toggle works here too, but only on the two boxes where you are creating a) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 635.00 Tm (PIN, where checking your typing prevents a second trip through this form. Entering an) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 615.00 Tm (existing PIN - the Your PIN unlock box on this page and the PIN pad on the locked) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 595.00 Tm (POS screen - stays masked by design: those codes are typed on an open shop floor with) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 575.00 Tm (customers standing behind you, and a reveal button there would be an invitation to) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 555.00 Tm (shoulder-surfing rather than a convenience.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 579.00 Tm (to sign in. It exists so that a drawer you are responsible for stays yours:) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 13 Tf 1 0 0 1 64.00 529.00 Tm (Locking the register when you step away) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 511.00 Tm (•) Tj ET
+BT /F2 11 Tf 1 0 0 1 66.00 559.00 Tm (1.) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 511.00 Tm (Tap "Lock register" in the POS header \(or Lock Register on the Registers page\).) Tj ET
+BT /F1 11 Tf 1 0 0 1 90.00 559.00 Tm (Go to Registers and set your PIN in the "My Register PIN" card. Repeated codes) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 494.00 Tm (The screen is replaced by a PIN pad, your basket stays exactly where it is, and) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 542.00 Tm (\(1111\) and straight runs \(1234\) are refused. A cashier without a PIN cannot open) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 474.00 Tm (the drawer stays open.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 454.00 Tm (•) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 454.00 Tm (Nobody else can get in: only your own PIN unlocks your own drawer, and while it is) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 437.00 Tm (locked the server refuses sales, discounts, holds, refunds, voids and cash moves) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 417.00 Tm (on that register.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 397.00 Tm (•) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 397.00 Tm (You can also simply walk away. An unattended register locks itself after the) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 380.00 Tm (manager's auto-lock window \(default 5 minutes\) has passed with no typing,) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 360.00 Tm (tapping or scanning.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 340.00 Tm (•) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 340.00 Tm (Five wrong PIN guesses freeze the PIN for five minutes as a brute-force guard.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 323.00 Tm (•) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 323.00 Tm (End of shift is different from stepping away: unlock your drawer, then Close) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 306.00 Tm (Register to count the cash and record the variance.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 286.00 Tm (•) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 286.00 Tm (Managers see every open drawer on the floor \(who holds it, whether it is locked,) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 269.00 Tm (how often it has been locked\) and can force unlock or force close one when a) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 249.00 Tm (cashier is genuinely unavailable. Both actions are written to the audit log.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 522.00 Tm (a register - there would be nothing to lock it with.) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 13 Tf 1 0 0 1 64.00 223.00 Tm (Guest orders and quotes) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 205.00 Tm (•) Tj ET
+BT /F2 11 Tf 1 0 0 1 66.00 502.00 Tm (2.) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 205.00 Tm (Create a guest order for walk-in or phone customers without a customer profile.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 188.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 90.00 502.00 Tm (Change it whenever you like; you must enter the current PIN to replace it, so a) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 188.00 Tm (Convert a quote into a sale when the customer confirms.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 485.00 Tm (colleague standing at an unlocked screen cannot quietly take over your code.) Tj ET
+0.11 0.19 0.44 rg
+BT /F2 11 Tf 1 0 0 1 66.00 465.00 Tm (3.) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 90.00 465.00 Tm (Forgotten it? A manager or owner can clear it, and you then choose a new one,) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 448.00 Tm (which also releases your locked drawer.) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 428.00 Tm (The eye toggle works here too, but only on the two boxes where you are creating a) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 408.00 Tm (PIN, where checking your typing prevents a second trip through this form. Entering an) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 388.00 Tm (existing PIN - the Your PIN unlock box on this page and the PIN pad on the locked) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 368.00 Tm (POS screen - stays masked by design: those codes are typed on an open shop floor with) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 348.00 Tm (customers standing behind you, and a reveal button there would be an invitation to) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 328.00 Tm (shoulder-surfing rather than a convenience.) Tj ET
+0.11 0.19 0.44 rg
+BT /F2 13 Tf 1 0 0 1 64.00 302.00 Tm (Locking the register when you step away) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 284.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 284.00 Tm (Tap "Lock register" in the POS header \(or Lock Register on the Registers page\).) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 267.00 Tm (The screen is replaced by a PIN pad, your basket stays exactly where it is, and) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 247.00 Tm (the drawer stays open.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 227.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 227.00 Tm (Nobody else can get in: only your own PIN unlocks your own drawer, and while it is) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 210.00 Tm (locked the server refuses sales, discounts, holds, refunds, voids and cash moves) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 190.00 Tm (on that register.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 170.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 170.00 Tm (You can also simply walk away. An unattended register locks itself after the) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 153.00 Tm (manager's auto-lock window \(default 5 minutes\) has passed with no typing,) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 133.00 Tm (tapping or scanning.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 113.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 113.00 Tm (Five wrong PIN guesses freeze the PIN for five minutes as a brute-force guard.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 96.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 96.00 Tm (End of shift is different from stepping away: unlock your drawer, then Close) Tj ET
 0.35 0.38 0.43 rg
 0.35 0.38 0.43 rg
 BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
@@ -1252,6 +1266,41 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 28 0 R >>
 endobj
 28 0 obj
+<< /Length 1376 >>
+stream
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 692.00 Tm (Register to count the cash and record the variance.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 672.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 672.00 Tm (Managers see every open drawer on the floor \(who holds it, whether it is locked,) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 655.00 Tm (how often it has been locked\) and can force unlock or force close one when a) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 635.00 Tm (cashier is genuinely unavailable. Both actions are written to the audit log.) Tj ET
+0.11 0.19 0.44 rg
+BT /F2 13 Tf 1 0 0 1 64.00 609.00 Tm (Guest orders and quotes) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 591.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 591.00 Tm (Create a guest order for walk-in or phone customers without a customer profile.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 574.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 574.00 Tm (Convert a quote into a sale when the customer confirms.) Tj ET
+0.35 0.38 0.43 rg
+0.35 0.38 0.43 rg
+BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
+0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
+0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
+0.35 0.38 0.43 rg
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 11) Tj ET
+endstream
+endobj
+29 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 30 0 R >>
+endobj
+30 0 obj
 << /Length 8289 >>
 stream
 0.11 0.19 0.44 rg
@@ -1441,13 +1490,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 11) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 12) Tj ET
 endstream
 endobj
-29 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 30 0 R >>
+31 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 32 0 R >>
 endobj
-30 0 obj
+32 0 obj
 << /Length 10164 >>
 stream
 0.11 0.19 0.44 rg
@@ -1679,13 +1728,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 12) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 13) Tj ET
 endstream
 endobj
-31 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 32 0 R >>
+33 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 34 0 R >>
 endobj
-32 0 obj
+34 0 obj
 << /Length 744 >>
 stream
 0.11 0.19 0.44 rg
@@ -1704,13 +1753,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 13) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 14) Tj ET
 endstream
 endobj
-33 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 34 0 R >>
+35 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 36 0 R >>
 endobj
-34 0 obj
+36 0 obj
 << /Length 8811 >>
 stream
 0.11 0.19 0.44 rg
@@ -1912,13 +1961,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 14) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 15) Tj ET
 endstream
 endobj
-35 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 36 0 R >>
+37 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 38 0 R >>
 endobj
-36 0 obj
+38 0 obj
 << /Length 3138 >>
 stream
 0.11 0.19 0.44 rg
@@ -1975,13 +2024,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 15) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 16) Tj ET
 endstream
 endobj
-37 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 38 0 R >>
+39 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 40 0 R >>
 endobj
-38 0 obj
+40 0 obj
 << /Length 7699 >>
 stream
 0.11 0.19 0.44 rg
@@ -2157,13 +2206,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 16) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 17) Tj ET
 endstream
 endobj
-39 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 40 0 R >>
+41 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 42 0 R >>
 endobj
-40 0 obj
+42 0 obj
 << /Length 7660 >>
 stream
 0.11 0.19 0.44 rg
@@ -2339,13 +2388,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 17) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 18) Tj ET
 endstream
 endobj
-41 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 42 0 R >>
+43 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 44 0 R >>
 endobj
-42 0 obj
+44 0 obj
 << /Length 8074 >>
 stream
 0.11 0.19 0.44 rg
@@ -2529,13 +2578,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 18) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 19) Tj ET
 endstream
 endobj
-43 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 44 0 R >>
+45 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 46 0 R >>
 endobj
-44 0 obj
+46 0 obj
 << /Length 8963 >>
 stream
 0.11 0.19 0.44 rg
@@ -2732,13 +2781,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 19) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 20) Tj ET
 endstream
 endobj
-45 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 46 0 R >>
+47 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 48 0 R >>
 endobj
-46 0 obj
+48 0 obj
 << /Length 8674 >>
 stream
 0.11 0.19 0.44 rg
@@ -2936,13 +2985,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 20) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 21) Tj ET
 endstream
 endobj
-47 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 48 0 R >>
+49 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 50 0 R >>
 endobj
-48 0 obj
+50 0 obj
 << /Length 3808 >>
 stream
 0.11 0.19 0.44 rg
@@ -3015,13 +3064,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 21) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 22) Tj ET
 endstream
 endobj
-49 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 50 0 R >>
+51 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 52 0 R >>
 endobj
-50 0 obj
+52 0 obj
 << /Length 8726 >>
 stream
 0.11 0.19 0.44 rg
@@ -3215,13 +3264,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 22) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 23) Tj ET
 endstream
 endobj
-51 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 52 0 R >>
+53 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 54 0 R >>
 endobj
-52 0 obj
+54 0 obj
 << /Length 7424 >>
 stream
 0.11 0.19 0.44 rg
@@ -3393,13 +3442,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 23) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 24) Tj ET
 endstream
 endobj
-53 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 54 0 R >>
+55 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 56 0 R >>
 endobj
-54 0 obj
+56 0 obj
 << /Length 8501 >>
 stream
 0.11 0.19 0.44 rg
@@ -3593,13 +3642,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 24) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 25) Tj ET
 endstream
 endobj
-55 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 56 0 R >>
+57 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 58 0 R >>
 endobj
-56 0 obj
+58 0 obj
 << /Length 9908 >>
 stream
 0.11 0.19 0.44 rg
@@ -3818,13 +3867,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 25) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 26) Tj ET
 endstream
 endobj
-57 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 58 0 R >>
+59 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 60 0 R >>
 endobj
-58 0 obj
+60 0 obj
 << /Length 3429 >>
 stream
 0.70 0.53 0.14 rg
@@ -3890,13 +3939,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 26) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 27) Tj ET
 endstream
 endobj
-59 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 60 0 R >>
+61 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 62 0 R >>
 endobj
-60 0 obj
+62 0 obj
 << /Length 7576 >>
 stream
 0.11 0.19 0.44 rg
@@ -4070,13 +4119,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 27) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 28) Tj ET
 endstream
 endobj
-61 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 62 0 R >>
+63 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 64 0 R >>
 endobj
-62 0 obj
+64 0 obj
 << /Length 8357 >>
 stream
 0.11 0.19 0.44 rg
@@ -4261,13 +4310,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 28) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 29) Tj ET
 endstream
 endobj
-63 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 64 0 R >>
+65 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 66 0 R >>
 endobj
-64 0 obj
+66 0 obj
 << /Length 7907 >>
 stream
 0.11 0.19 0.44 rg
@@ -4438,13 +4487,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 29) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 30) Tj ET
 endstream
 endobj
-65 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 66 0 R >>
+67 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 68 0 R >>
 endobj
-66 0 obj
+68 0 obj
 << /Length 1503 >>
 stream
 0.11 0.19 0.44 rg
@@ -4477,13 +4526,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 30) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 31) Tj ET
 endstream
 endobj
-67 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 68 0 R >>
+69 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 70 0 R >>
 endobj
-68 0 obj
+70 0 obj
 << /Length 7300 >>
 stream
 0.11 0.19 0.44 rg
@@ -4649,13 +4698,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 31) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 32) Tj ET
 endstream
 endobj
-69 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 70 0 R >>
+71 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 72 0 R >>
 endobj
-70 0 obj
+72 0 obj
 << /Length 8448 >>
 stream
 0.11 0.19 0.44 rg
@@ -4845,13 +4894,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 32) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 33) Tj ET
 endstream
 endobj
-71 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 72 0 R >>
+73 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 74 0 R >>
 endobj
-72 0 obj
+74 0 obj
 << /Length 7585 >>
 stream
 0.11 0.19 0.44 rg
@@ -5023,13 +5072,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 33) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 34) Tj ET
 endstream
 endobj
-73 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 74 0 R >>
+75 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 76 0 R >>
 endobj
-74 0 obj
+76 0 obj
 << /Length 8527 >>
 stream
 0.11 0.19 0.44 rg
@@ -5214,13 +5263,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 34) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 35) Tj ET
 endstream
 endobj
-75 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 76 0 R >>
+77 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 78 0 R >>
 endobj
-76 0 obj
+78 0 obj
 << /Length 9147 >>
 stream
 0.11 0.19 0.44 rg
@@ -5420,14 +5469,14 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 35) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 36) Tj ET
 endstream
 endobj
-77 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 78 0 R >>
+79 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 80 0 R >>
 endobj
-78 0 obj
-<< /Length 3202 >>
+80 0 obj
+<< /Length 4396 >>
 stream
 0.11 0.19 0.44 rg
 0.11 0.19 0.44 rg
@@ -5480,21 +5529,39 @@ BT /F1 11 Tf 1 0 0 1 84.00 415.00 Tm (Sessions use secure cookies; audit logging
 0.70 0.53 0.14 rg
 BT /F1 11 Tf 1 0 0 1 68.00 398.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 398.00 Tm (You own your data. Export or request deletion at any time from the Compliance Center.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 398.00 Tm (A session ends the moment it should, not when its clock runs out. Signing out, changing your) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 381.00 Tm (password, or an owner deactivating an account invalidates every token already issued for it -) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 361.00 Tm (including one that was still weeks from expiring. A token with no account identity behind it,) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 341.00 Tm (no expiry, or one minted for machine-to-machine use is never accepted as a staff sign-in.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 321.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 321.00 Tm (If you work for more than one business, the app will not guess which one you meant. A request) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 304.00 Tm (that carries no organization context is refused with an explicit *organization context) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 284.00 Tm (required* error rather than quietly acting on the wrong tenant's data.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 264.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 264.00 Tm (You own your data. Export or request deletion at any time from the Compliance Center.) Tj ET
 0.35 0.38 0.43 rg
 0.35 0.38 0.43 rg
 BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 36) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 37) Tj ET
 endstream
 endobj
-79 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 80 0 R >>
+81 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 82 0 R >>
 endobj
-80 0 obj
-<< /Length 3422 >>
+82 0 obj
+<< /Length 4279 >>
 stream
 0.11 0.19 0.44 rg
 0.11 0.19 0.44 rg
@@ -5544,35 +5611,49 @@ BT /F1 11 Tf 1 0 0 1 84.00 456.00 Tm (In non-production setups, confirm whether 
 BT /F1 11 Tf 1 0 0 1 68.00 439.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
 BT /F1 11 Tf 1 0 0 1 84.00 439.00 Tm (Check the Payments module and audit log for the specific error.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 422.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 422.00 Tm (A charge refused as a currency mismatch means the order was raised in a different currency) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 405.00 Tm (than the one presented. Nothing was collected: void or refund the attempt and take payment) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 385.00 Tm (again in the order's own currency \(section 32.15\).) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 365.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 365.00 Tm (If a capture reports a balance due, the order is still open on purpose. Collect the) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 348.00 Tm (remainder by another method instead of re-capturing the same authorisation \(section 34.8\).) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 13 Tf 1 0 0 1 64.00 416.00 Tm (Data is not syncing) Tj ET
+BT /F2 13 Tf 1 0 0 1 64.00 322.00 Tm (Data is not syncing) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 398.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 304.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 398.00 Tm (Open the Sync page to see the queue and last outcome per device.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 304.00 Tm (Open the Sync page to see the queue and last outcome per device.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 381.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 287.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 381.00 Tm (Confirm connectivity; the queue flushes automatically when you are back online.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 287.00 Tm (Confirm connectivity; the queue flushes automatically when you are back online.) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 13 Tf 1 0 0 1 64.00 358.00 Tm (I forgot my password) Tj ET
+BT /F2 13 Tf 1 0 0 1 64.00 264.00 Tm (I forgot my password) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 340.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 246.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 340.00 Tm (Use Forgot Password on the Sign In page. The reset link is sent to your email.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 246.00 Tm (Use Forgot Password on the Sign In page. The reset link is sent to your email.) Tj ET
 0.35 0.38 0.43 rg
 0.35 0.38 0.43 rg
 BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 37) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 38) Tj ET
 endstream
 endobj
-81 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 82 0 R >>
+83 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 84 0 R >>
 endobj
-82 0 obj
+84 0 obj
 << /Length 1319 >>
 stream
 0.11 0.19 0.44 rg
@@ -5601,13 +5682,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 38) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 39) Tj ET
 endstream
 endobj
-83 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 84 0 R >>
+85 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 86 0 R >>
 endobj
-84 0 obj
+86 0 obj
 << /Length 2265 >>
 stream
 0.11 0.19 0.44 rg
@@ -5653,13 +5734,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 39) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 40) Tj ET
 endstream
 endobj
-85 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 86 0 R >>
+87 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 88 0 R >>
 endobj
-86 0 obj
+88 0 obj
 << /Length 6710 >>
 stream
 0.11 0.19 0.44 rg
@@ -5794,13 +5875,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 40) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 41) Tj ET
 endstream
 endobj
-87 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 88 0 R >>
+89 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 90 0 R >>
 endobj
-88 0 obj
+90 0 obj
 << /Length 1838 >>
 stream
 0.70 0.53 0.14 rg
@@ -5837,13 +5918,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 41) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 42) Tj ET
 endstream
 endobj
-89 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 90 0 R >>
+91 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 92 0 R >>
 endobj
-90 0 obj
+92 0 obj
 << /Length 5253 >>
 stream
 0.11 0.19 0.44 rg
@@ -5936,13 +6017,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 42) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 43) Tj ET
 endstream
 endobj
-91 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 92 0 R >>
+93 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 94 0 R >>
 endobj
-92 0 obj
+94 0 obj
 << /Length 5288 >>
 stream
 0.11 0.19 0.44 rg
@@ -6035,13 +6116,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 43) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 44) Tj ET
 endstream
 endobj
-93 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 94 0 R >>
+95 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 96 0 R >>
 endobj
-94 0 obj
+96 0 obj
 << /Length 5664 >>
 stream
 0.70 0.53 0.14 rg
@@ -6142,13 +6223,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 44) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 45) Tj ET
 endstream
 endobj
-95 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 96 0 R >>
+97 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 98 0 R >>
 endobj
-96 0 obj
+98 0 obj
 << /Length 6263 >>
 stream
 0.70 0.53 0.14 rg
@@ -6251,13 +6332,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 45) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 46) Tj ET
 endstream
 endobj
-97 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 98 0 R >>
+99 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 100 0 R >>
 endobj
-98 0 obj
+100 0 obj
 << /Length 5893 >>
 stream
 0.11 0.19 0.44 rg
@@ -6356,13 +6437,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 46) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 47) Tj ET
 endstream
 endobj
-99 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 100 0 R >>
+101 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 102 0 R >>
 endobj
-100 0 obj
+102 0 obj
 << /Length 5724 >>
 stream
 0.11 0.19 0.44 rg
@@ -6463,13 +6544,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 47) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 48) Tj ET
 endstream
 endobj
-101 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 102 0 R >>
+103 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 104 0 R >>
 endobj
-102 0 obj
+104 0 obj
 << /Length 6219 >>
 stream
 0.08 0.08 0.09 rg
@@ -6566,14 +6647,14 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 48) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 49) Tj ET
 endstream
 endobj
-103 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 104 0 R >>
+105 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 106 0 R >>
 endobj
-104 0 obj
-<< /Length 1366 >>
+106 0 obj
+<< /Length 3405 >>
 stream
 0.70 0.53 0.14 rg
 BT /F1 11 Tf 1 0 0 1 68.00 692.00 Tm (•) Tj ET
@@ -6591,19 +6672,49 @@ BT /F1 11 Tf 1 0 0 1 64.00 630.00 Tm (configured, every charge runs in a clearly
 BT /F1 11 Tf 1 0 0 1 64.00 615.00 Tm (PIN prompt, webhook, reconcile - can be rehearsed offline before a live account exists. Nothing) Tj ET
 0.08 0.08 0.09 rg
 BT /F1 11 Tf 1 0 0 1 64.00 600.00 Tm (here invents a partner's endpoint or pretends a demo is real money.) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 580.00 Tm (Settlement happens in the order's own currency. A charge raised against an order must be) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 560.00 Tm (paid in the currency that order was written in. Asking a gateway to settle, say, a Kenyan) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 540.00 Tm (order in US dollars is refused with a plain explanation rather than converted for you: no) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 520.00 Tm (exchange rate is stored alongside a payment, so converting it would silently change the amount) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 500.00 Tm (the customer owed. Two things follow from that rule.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 480.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 480.00 Tm (At the counter. Presenting a currency other than the order's is rejected before any money) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 463.00 Tm (moves, and the register is told which currency the order expects.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 443.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 443.00 Tm (At the callback. If a gateway reports back a currency or an amount that differs from the) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 426.00 Tm (order, the payment is held as AUTHORIZED and uncollected, a currency-mismatch entry is) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 406.00 Tm (written to the audit log, and the response carries a warning instead of a green tick. The) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 386.00 Tm (order stays unpaid until a person confirms what genuinely cleared.) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 366.00 Tm (Only payments in the order's own currency count toward marking it paid, so a foreign deposit can) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 346.00 Tm (never be mistaken for settlement - not by a webhook, and not by a reconciliation pass.) Tj ET
 0.35 0.38 0.43 rg
 0.35 0.38 0.43 rg
 BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 49) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 50) Tj ET
 endstream
 endobj
-105 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 106 0 R >>
+107 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 108 0 R >>
 endobj
-106 0 obj
+108 0 obj
 << /Length 5871 >>
 stream
 0.11 0.19 0.44 rg
@@ -6706,13 +6817,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 50) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 51) Tj ET
 endstream
 endobj
-107 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 108 0 R >>
+109 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 110 0 R >>
 endobj
-108 0 obj
+110 0 obj
 << /Length 4364 >>
 stream
 0.11 0.19 0.44 rg
@@ -6787,13 +6898,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 51) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 52) Tj ET
 endstream
 endobj
-109 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 110 0 R >>
+111 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 112 0 R >>
 endobj
-110 0 obj
+112 0 obj
 << /Length 5217 >>
 stream
 0.11 0.19 0.44 rg
@@ -6886,13 +6997,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 52) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 53) Tj ET
 endstream
 endobj
-111 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 112 0 R >>
+113 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 114 0 R >>
 endobj
-112 0 obj
+114 0 obj
 << /Length 5480 >>
 stream
 0.70 0.53 0.14 rg
@@ -6991,14 +7102,14 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 53) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 54) Tj ET
 endstream
 endobj
-113 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 114 0 R >>
+115 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 116 0 R >>
 endobj
-114 0 obj
-<< /Length 5471 >>
+116 0 obj
+<< /Length 5095 >>
 stream
 0.08 0.08 0.09 rg
 BT /F1 11 Tf 1 0 0 1 64.00 692.00 Tm (points they earned.) Tj ET
@@ -7068,103 +7179,20 @@ BT /F1 11 Tf 1 0 0 1 68.00 275.00 Tm (•) Tj ET
 BT /F1 11 Tf 1 0 0 1 84.00 275.00 Tm (Pending payments can be cancelled before they settle, and a settled charge can be refunded.) Tj ET
 0.08 0.08 0.09 rg
 BT /F1 11 Tf 1 0 0 1 84.00 260.00 Tm (Card data never reaches your servers - the reader talks to the provider directly.) Tj ET
-0.11 0.19 0.44 rg
-BT /F2 13 Tf 1 0 0 1 64.00 237.00 Tm (34.9 Channel sync) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 219.00 Tm (Where: Platform > Channel Sync.) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 199.00 Tm (This is a connector, not a directory: Shopify, WooCommerce and BigCommerce.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 179.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 243.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 179.00 Tm (Add a connection with the shop domain and an access token \(plus a webhook secret where the) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 243.00 Tm (Capturing part of a total leaves the order open on purpose. When you capture, the app adds) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 164.00 Tm (provider uses one\). Credentials are encrypted at rest and never shown again - leaving the field) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 226.00 Tm (up what has genuinely settled on that order - refunds subtracted, an authorised-but-uncaptured) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 149.00 Tm (blank keeps the stored value.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 132.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 206.00 Tm (amount not counted - and marks it PAID only when that covers the total. Anything short) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 132.00 Tm (Import pulls products and orders in; because imports are idempotent, running one twice does) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 186.00 Tm (comes back with the remaining balance due, so a shift can close knowing a second card, a) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 117.00 Tm (not duplicate anything. Export pushes your catalog out.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 100.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 166.00 Tm (cash top-up or a split payment is still owed. A tip written after authorisation adjusts the) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 100.00 Tm (Map an outside product to one of yours when the names do not match, and read the sync log) Tj ET
-0.35 0.38 0.43 rg
-0.35 0.38 0.43 rg
-BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
-0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
-0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
-0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 54) Tj ET
-endstream
-endobj
-115 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 116 0 R >>
-endobj
-116 0 obj
-<< /Length 3821 >>
-stream
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 692.00 Tm (when something fails: it says why, instead of turning a green tick into a lie.) Tj ET
-0.11 0.19 0.44 rg
-BT /F2 13 Tf 1 0 0 1 64.00 669.00 Tm (34.10 Kiosks and customer displays) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 651.00 Tm (Where: Workforce > Kiosks & Displays.) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 631.00 Tm (A paired device authenticates with a token, not a login.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 611.00 Tm (•) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 611.00 Tm (Create a pairing in Kiosk mode for self-service ordering, or Customer display mode to mirror) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 596.00 Tm (the live basket on a pole display or second screen, attached to a register.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 579.00 Tm (•) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 579.00 Tm (The token is shown once, at pairing time, together with the device URL \(/device/<token>\) to) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 564.00 Tm (open on the tablet. Afterwards the list shows only a short preview of the token: a stolen tablet is) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 549.00 Tm (then a support ticket you revoke, not a credential leak.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 532.00 Tm (•) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 532.00 Tm (Revoke a pairing to cut that device off immediately.) Tj ET
-0.11 0.19 0.44 rg
-BT /F2 13 Tf 1 0 0 1 64.00 509.00 Tm (34.11 Weighed items and age-restricted sales) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 491.00 Tm (Two guard rails at the till that exist because shelf-edge reality is not always a barcode and a unit) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 476.00 Tm (price.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 456.00 Tm (•) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 456.00 Tm (Weighed goods. A product sold by weight carries a unit of measure and a PLU. Ring it by) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 441.00 Tm (scanning the scale label or opening the scale entry and typing the PLU, then enter the weight) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 426.00 Tm (the register asks for; the line keeps its unit of measure all the way to the receipt and the stock) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 411.00 Tm (ledger.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 394.00 Tm (•) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 394.00 Tm (Age-restricted goods. A product with a minimum age stops the sale with an ID check before) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 379.00 Tm (payment. Record the customer's date of birth and the document \(driving licence, passport or) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 364.00 Tm (national ID\) with its last four characters. Where no document is produced, a supervisor can tick) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 349.00 Tm (the override instead - it is recorded against the sale and the supervisor's name, and only a) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 334.00 Tm (manager may use it. Cancel sale closes the check without taking payment.) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 317.00 Tm (Both records travel with the order, so an inspection can see exactly what was verified, for which) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 302.00 Tm (age limit, and by whom.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 146.00 Tm (total in the same step, and the covered figure already accounts for it.) Tj ET
 0.35 0.38 0.43 rg
 0.35 0.38 0.43 rg
 BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
@@ -7178,6 +7206,103 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 118 0 R >>
 endobj
 118 0 obj
+<< /Length 5166 >>
+stream
+0.11 0.19 0.44 rg
+BT /F2 13 Tf 1 0 0 1 64.00 686.00 Tm (34.9 Channel sync) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 668.00 Tm (Where: Platform > Channel Sync.) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 648.00 Tm (This is a connector, not a directory: Shopify, WooCommerce and BigCommerce.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 628.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 628.00 Tm (Add a connection with the shop domain and an access token \(plus a webhook secret where the) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 613.00 Tm (provider uses one\). Credentials are encrypted at rest and never shown again - leaving the field) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 598.00 Tm (blank keeps the stored value.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 581.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 581.00 Tm (Import pulls products and orders in; because imports are idempotent, running one twice does) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 566.00 Tm (not duplicate anything. Export pushes your catalog out.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 549.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 549.00 Tm (Map an outside product to one of yours when the names do not match, and read the sync log) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 534.00 Tm (when something fails: it says why, instead of turning a green tick into a lie.) Tj ET
+0.11 0.19 0.44 rg
+BT /F2 13 Tf 1 0 0 1 64.00 511.00 Tm (34.10 Kiosks and customer displays) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 493.00 Tm (Where: Workforce > Kiosks & Displays.) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 473.00 Tm (A paired device authenticates with a token, not a login.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 453.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 453.00 Tm (Create a pairing in Kiosk mode for self-service ordering, or Customer display mode to mirror) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 438.00 Tm (the live basket on a pole display or second screen, attached to a register.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 421.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 421.00 Tm (The token is shown once, at pairing time, together with the device URL \(/device/<token>\) to) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 406.00 Tm (open on the tablet. Afterwards the list shows only a short preview of the token: a stolen tablet is) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 391.00 Tm (then a support ticket you revoke, not a credential leak.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 374.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 374.00 Tm (Revoke a pairing to cut that device off immediately.) Tj ET
+0.11 0.19 0.44 rg
+BT /F2 13 Tf 1 0 0 1 64.00 351.00 Tm (34.11 Weighed items and age-restricted sales) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 333.00 Tm (Two guard rails at the till that exist because shelf-edge reality is not always a barcode and a unit) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 318.00 Tm (price.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 298.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 298.00 Tm (Weighed goods. A product sold by weight carries a unit of measure and a PLU. Ring it by) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 283.00 Tm (scanning the scale label or opening the scale entry and typing the PLU, then enter the weight) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 268.00 Tm (the register asks for; the line keeps its unit of measure all the way to the receipt and the stock) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 253.00 Tm (ledger.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 236.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 236.00 Tm (Age-restricted goods. A product with a minimum age stops the sale with an ID check before) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 221.00 Tm (payment. Record the customer's date of birth and the document \(driving licence, passport or) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 206.00 Tm (national ID\) with its last four characters. Where no document is produced, a supervisor can tick) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 191.00 Tm (the override instead - it is recorded against the sale and the supervisor's name, and only a) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 176.00 Tm (manager may use it. Cancel sale closes the check without taking payment.) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 159.00 Tm (Both records travel with the order, so an inspection can see exactly what was verified, for which) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 144.00 Tm (age limit, and by whom.) Tj ET
+0.35 0.38 0.43 rg
+0.35 0.38 0.43 rg
+BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
+0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
+0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
+0.35 0.38 0.43 rg
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 56) Tj ET
+endstream
+endobj
+119 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 120 0 R >>
+endobj
+120 0 obj
 << /Length 5902 >>
 stream
 0.11 0.19 0.44 rg
@@ -7280,13 +7405,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 56) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 57) Tj ET
 endstream
 endobj
-119 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 120 0 R >>
+121 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 122 0 R >>
 endobj
-120 0 obj
+122 0 obj
 << /Length 5385 >>
 stream
 0.08 0.08 0.09 rg
@@ -7379,13 +7504,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 57) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 58) Tj ET
 endstream
 endobj
-121 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 122 0 R >>
+123 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 124 0 R >>
 endobj
-122 0 obj
+124 0 obj
 << /Length 5054 >>
 stream
 0.11 0.19 0.44 rg
@@ -7470,13 +7595,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 58) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 59) Tj ET
 endstream
 endobj
-123 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 124 0 R >>
+125 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 126 0 R >>
 endobj
-124 0 obj
+126 0 obj
 << /Length 4738 >>
 stream
 0.11 0.19 0.44 rg
@@ -7555,13 +7680,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 59) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 60) Tj ET
 endstream
 endobj
-125 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 126 0 R >>
+127 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 128 0 R >>
 endobj
-126 0 obj
+128 0 obj
 << /Length 4692 >>
 stream
 0.08 0.08 0.09 rg
@@ -7642,13 +7767,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 60) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 61) Tj ET
 endstream
 endobj
-127 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 128 0 R >>
+129 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 130 0 R >>
 endobj
-128 0 obj
+130 0 obj
 << /Length 4940 >>
 stream
 0.11 0.19 0.44 rg
@@ -7729,13 +7854,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 61) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 62) Tj ET
 endstream
 endobj
-129 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 130 0 R >>
+131 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 132 0 R >>
 endobj
-130 0 obj
+132 0 obj
 << /Length 2055 >>
 stream
 0.08 0.08 0.09 rg
@@ -7770,13 +7895,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 62) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 63) Tj ET
 endstream
 endobj
-131 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 132 0 R >>
+133 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 134 0 R >>
 endobj
-132 0 obj
+134 0 obj
 << /Length 5157 >>
 stream
 0.11 0.19 0.44 rg
@@ -7865,13 +7990,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 63) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 64) Tj ET
 endstream
 endobj
-133 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 134 0 R >>
+135 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 136 0 R >>
 endobj
-134 0 obj
+136 0 obj
 << /Length 4241 >>
 stream
 0.08 0.08 0.09 rg
@@ -7940,13 +8065,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 64) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 65) Tj ET
 endstream
 endobj
-135 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 136 0 R >>
+137 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 138 0 R >>
 endobj
-136 0 obj
+138 0 obj
 << /Length 3946 >>
 stream
 0.08 0.08 0.09 rg
@@ -8011,13 +8136,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 65) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 66) Tj ET
 endstream
 endobj
-137 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 138 0 R >>
+139 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 140 0 R >>
 endobj
-138 0 obj
+140 0 obj
 << /Length 1193 >>
 stream
 0.11 0.19 0.44 rg
@@ -8040,13 +8165,13 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 66) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 67) Tj ET
 endstream
 endobj
-139 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 140 0 R >>
+141 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 142 0 R >>
 endobj
-140 0 obj
+142 0 obj
 << /Length 1412 >>
 stream
 0.11 0.19 0.44 rg
@@ -8078,154 +8203,156 @@ BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
 0.80 0.82 0.86 RG 0.6 w 64.00 738.00 m 548.00 738.00 l S
 0.80 0.82 0.86 RG 0.6 w 64.00 64.00 m 548.00 64.00 l S
 0.35 0.38 0.43 rg
-BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 67) Tj ET
+BT /F1 9 Tf 1 0 0 1 289.24 52.00 Tm (Page 68) Tj ET
 endstream
 endobj
 xref
-0 141
+0 143
 0000000000 65535 f
 0000000015 00000 n
 0000000064 00000 n
-0000000603 00000 n
-0000000700 00000 n
-0000000802 00000 n
-0000000907 00000 n
-0000001161 00000 n
-0000001307 00000 n
-0000002810 00000 n
-0000002957 00000 n
-0000009696 00000 n
-0000009844 00000 n
-0000012245 00000 n
-0000012393 00000 n
-0000016708 00000 n
-0000016856 00000 n
-0000021974 00000 n
-0000022122 00000 n
-0000026913 00000 n
-0000027061 00000 n
-0000035174 00000 n
-0000035322 00000 n
-0000048821 00000 n
-0000048969 00000 n
-0000054365 00000 n
-0000054513 00000 n
-0000058911 00000 n
-0000059059 00000 n
-0000067401 00000 n
-0000067549 00000 n
-0000077767 00000 n
-0000077915 00000 n
-0000078711 00000 n
-0000078859 00000 n
-0000087723 00000 n
-0000087871 00000 n
-0000091062 00000 n
-0000091210 00000 n
-0000098962 00000 n
-0000099110 00000 n
-0000106823 00000 n
-0000106971 00000 n
-0000115098 00000 n
-0000115246 00000 n
-0000124262 00000 n
-0000124410 00000 n
-0000133137 00000 n
-0000133285 00000 n
-0000137146 00000 n
-0000137294 00000 n
-0000146073 00000 n
-0000146221 00000 n
-0000153698 00000 n
-0000153846 00000 n
-0000162400 00000 n
-0000162548 00000 n
-0000172509 00000 n
-0000172657 00000 n
-0000176139 00000 n
-0000176287 00000 n
-0000183916 00000 n
-0000184064 00000 n
-0000192474 00000 n
-0000192622 00000 n
-0000200582 00000 n
-0000200730 00000 n
-0000202286 00000 n
-0000202434 00000 n
-0000209787 00000 n
-0000209935 00000 n
-0000218436 00000 n
-0000218584 00000 n
-0000226222 00000 n
-0000226370 00000 n
-0000234950 00000 n
-0000235098 00000 n
-0000244298 00000 n
-0000244446 00000 n
-0000247701 00000 n
-0000247849 00000 n
-0000251324 00000 n
-0000251472 00000 n
-0000252844 00000 n
-0000252992 00000 n
-0000255310 00000 n
-0000255458 00000 n
-0000262221 00000 n
-0000262369 00000 n
-0000264260 00000 n
-0000264408 00000 n
-0000269714 00000 n
-0000269862 00000 n
-0000275203 00000 n
-0000275351 00000 n
-0000281068 00000 n
-0000281216 00000 n
-0000287532 00000 n
-0000287680 00000 n
-0000293626 00000 n
-0000293775 00000 n
-0000299553 00000 n
-0000299703 00000 n
-0000305976 00000 n
-0000306126 00000 n
-0000307546 00000 n
-0000307696 00000 n
-0000313621 00000 n
-0000313771 00000 n
-0000318189 00000 n
-0000318339 00000 n
-0000323610 00000 n
-0000323760 00000 n
-0000329294 00000 n
-0000329444 00000 n
-0000334969 00000 n
-0000335119 00000 n
-0000338994 00000 n
-0000339144 00000 n
-0000345100 00000 n
-0000345250 00000 n
-0000350689 00000 n
-0000350839 00000 n
-0000355947 00000 n
-0000356097 00000 n
-0000360889 00000 n
-0000361039 00000 n
-0000365785 00000 n
-0000365935 00000 n
-0000370929 00000 n
-0000371079 00000 n
-0000373188 00000 n
-0000373338 00000 n
-0000378549 00000 n
-0000378699 00000 n
-0000382994 00000 n
-0000383144 00000 n
-0000387144 00000 n
-0000387294 00000 n
-0000388541 00000 n
-0000388691 00000 n
+0000000611 00000 n
+0000000708 00000 n
+0000000810 00000 n
+0000000915 00000 n
+0000001169 00000 n
+0000001315 00000 n
+0000002818 00000 n
+0000002965 00000 n
+0000009704 00000 n
+0000009852 00000 n
+0000012253 00000 n
+0000012401 00000 n
+0000016716 00000 n
+0000016864 00000 n
+0000021982 00000 n
+0000022130 00000 n
+0000026921 00000 n
+0000027069 00000 n
+0000035182 00000 n
+0000035330 00000 n
+0000048829 00000 n
+0000048977 00000 n
+0000054596 00000 n
+0000054744 00000 n
+0000059896 00000 n
+0000060044 00000 n
+0000061473 00000 n
+0000061621 00000 n
+0000069963 00000 n
+0000070111 00000 n
+0000080329 00000 n
+0000080477 00000 n
+0000081273 00000 n
+0000081421 00000 n
+0000090285 00000 n
+0000090433 00000 n
+0000093624 00000 n
+0000093772 00000 n
+0000101524 00000 n
+0000101672 00000 n
+0000109385 00000 n
+0000109533 00000 n
+0000117660 00000 n
+0000117808 00000 n
+0000126824 00000 n
+0000126972 00000 n
+0000135699 00000 n
+0000135847 00000 n
+0000139708 00000 n
+0000139856 00000 n
+0000148635 00000 n
+0000148783 00000 n
+0000156260 00000 n
+0000156408 00000 n
+0000164962 00000 n
+0000165110 00000 n
+0000175071 00000 n
+0000175219 00000 n
+0000178701 00000 n
+0000178849 00000 n
+0000186478 00000 n
+0000186626 00000 n
+0000195036 00000 n
+0000195184 00000 n
+0000203144 00000 n
+0000203292 00000 n
+0000204848 00000 n
+0000204996 00000 n
+0000212349 00000 n
+0000212497 00000 n
+0000220998 00000 n
+0000221146 00000 n
+0000228784 00000 n
+0000228932 00000 n
+0000237512 00000 n
+0000237660 00000 n
+0000246860 00000 n
+0000247008 00000 n
+0000251457 00000 n
+0000251605 00000 n
+0000255937 00000 n
+0000256085 00000 n
+0000257457 00000 n
+0000257605 00000 n
+0000259923 00000 n
+0000260071 00000 n
+0000266834 00000 n
+0000266982 00000 n
+0000268873 00000 n
+0000269021 00000 n
+0000274327 00000 n
+0000274475 00000 n
+0000279816 00000 n
+0000279964 00000 n
+0000285681 00000 n
+0000285829 00000 n
+0000292145 00000 n
+0000292294 00000 n
+0000298241 00000 n
+0000298391 00000 n
+0000304169 00000 n
+0000304319 00000 n
+0000310592 00000 n
+0000310742 00000 n
+0000314201 00000 n
+0000314351 00000 n
+0000320276 00000 n
+0000320426 00000 n
+0000324844 00000 n
+0000324994 00000 n
+0000330265 00000 n
+0000330415 00000 n
+0000335949 00000 n
+0000336099 00000 n
+0000341248 00000 n
+0000341398 00000 n
+0000346618 00000 n
+0000346768 00000 n
+0000352724 00000 n
+0000352874 00000 n
+0000358313 00000 n
+0000358463 00000 n
+0000363571 00000 n
+0000363721 00000 n
+0000368513 00000 n
+0000368663 00000 n
+0000373409 00000 n
+0000373559 00000 n
+0000378553 00000 n
+0000378703 00000 n
+0000380812 00000 n
+0000380962 00000 n
+0000386173 00000 n
+0000386323 00000 n
+0000390618 00000 n
+0000390768 00000 n
+0000394768 00000 n
+0000394918 00000 n
+0000396165 00000 n
+0000396315 00000 n
 trailer
-<< /Size 141 /Root 1 0 R /Info 6 0 R >>
+<< /Size 143 /Root 1 0 R /Info 6 0 R >>
 startxref
-390157
+397781
 %%EOF

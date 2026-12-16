@@ -522,6 +522,13 @@ Settings configure how the system looks and behaves for your business.
   register accepts no sale, refund or cash movement until its owner unlocks it, and
   repeated wrong guesses temporarily freeze the PIN.
 - Sessions use secure cookies; audit logging records sensitive actions.
+- A session ends the moment it should, not when its clock runs out. Signing out, changing your
+  password, or an owner deactivating an account invalidates every token already issued for it -
+  including one that was still weeks from expiring. A token with no account identity behind it,
+  no expiry, or one minted for machine-to-machine use is never accepted as a staff sign-in.
+- If you work for more than one business, the app will not guess which one you meant. A request
+  that carries no organization context is refused with an explicit *organization context
+  required* error rather than quietly acting on the wrong tenant's data.
 - You own your data. Export or request deletion at any time from the Compliance Center.
 
 ## 28. Troubleshooting and FAQ
@@ -543,6 +550,11 @@ Settings configure how the system looks and behaves for your business.
 - Verify the payment provider is configured and reachable.
 - In non-production setups, confirm whether the simulator is active.
 - Check the Payments module and audit log for the specific error.
+- A charge refused as a **currency mismatch** means the order was raised in a different currency
+  than the one presented. Nothing was collected: void or refund the attempt and take payment
+  again in the order's own currency (section 32.15).
+- If a capture reports a **balance due**, the order is still open on purpose. Collect the
+  remainder by another method instead of re-capturing the same authorisation (section 34.8).
 
 ### Data is not syncing
 
@@ -769,6 +781,22 @@ Most of the world does not pay by card. Alongside the card PSP layer (Stripe and
 
 A connection stores its keys encrypted at rest (never returned to the browser). **With no credentials configured, every charge runs in a clearly-labelled simulation** so the full flow - initiate, redirect or PIN prompt, webhook, reconcile - can be rehearsed offline before a live account exists. Nothing here invents a partner's endpoint or pretends a demo is real money.
 
+**Settlement happens in the order's own currency.** A charge raised against an order must be
+paid in the currency that order was written in. Asking a gateway to settle, say, a Kenyan
+order in US dollars is refused with a plain explanation rather than converted for you: no
+exchange rate is stored alongside a payment, so converting it would silently change the amount
+the customer owed. Two things follow from that rule.
+
+- **At the counter.** Presenting a currency other than the order's is rejected before any money
+  moves, and the register is told which currency the order expects.
+- **At the callback.** If a gateway reports back a currency or an amount that differs from the
+  order, the payment is held as **AUTHORIZED and uncollected**, a currency-mismatch entry is
+  written to the audit log, and the response carries a warning instead of a green tick. The
+  order stays unpaid until a person confirms what genuinely cleared.
+
+Only payments in the order's own currency count toward marking it paid, so a foreign deposit can
+never be mistaken for settlement - not by a webhook, and not by a reconciliation pass.
+
 ## 33. Storefront, Delivery, Labels and Trading Insights
 
 This group turns the back office outward and onward: a public online shop, real purchase orders that reach your suppliers, printable barcode labels, delivery-partner connectors, and the two reports that tell you *when* you trade and *what* is not selling. Each is a tick box away, not a second system.
@@ -897,6 +925,12 @@ Every other charge in this product is tokenised, which is right for the web and 
 - The page first tells you whether a card-present provider is configured. When it is, pair a reader with its registration code and pick the device type; paired readers show online, offline or disabled, with the last time each was seen.
 - Start a charge against an order, or type an order id to send the guest to a reader this workstation cannot drive directly. For restaurants, capture at the tipped total once the guest has written it down.
 - Pending payments can be cancelled before they settle, and a settled charge can be refunded. Card data never reaches your servers - the reader talks to the provider directly.
+- **Capturing part of a total leaves the order open on purpose.** When you capture, the app adds
+  up what has genuinely settled on that order - refunds subtracted, an authorised-but-uncaptured
+  amount not counted - and marks it **PAID** only when that covers the total. Anything short
+  comes back with the remaining **balance due**, so a shift can close knowing a second card, a
+  cash top-up or a split payment is still owed. A tip written after authorisation adjusts the
+  total in the same step, and the covered figure already accounts for it.
 
 ### 34.9 Channel sync
 
