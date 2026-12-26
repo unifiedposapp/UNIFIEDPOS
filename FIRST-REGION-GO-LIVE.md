@@ -145,15 +145,17 @@ CI (green) → deploy.yml: gate → build (push ghcr.io/…:SHA) → deploy-fly 
 ```
 
 `smoke` runs `node scripts/smoke-test.mjs` against `SMOKE_URL` and checks
-liveness/readiness + the authenticated read-backs. For the full 16-check smoke
-(also the SLO console, defense overview, 201 probe ingest), add these to
+liveness/readiness + the authenticated read-backs. For the full 27-check smoke
+(also the SLO console, the operator console, defense overview, the scrape gate,
+201 probe ingest), add these to
 Environment `production` secrets — otherwise those checks print "skipped":
 
 | Secret | Enables |
 | --- | --- |
 | `SMOKE_URL` (var, already set) | base URL |
-| `SMOKE_ADMIN_EMAIL` / `SMOKE_ADMIN_PASSWORD` | authenticated SLO/console reads (create one OWNER user via Register first) |
+| `SMOKE_ADMIN_EMAIL` / `SMOKE_ADMIN_PASSWORD` | the authenticated console reads. This must be the **platform operator** account: `/api/slo`, `/api/security` and `/api/platform` all sit behind `requireSuperAdmin`, so a plain owner makes those 13 checks print skipped (not fail) and the run tells you nothing about the consoles |
 | `SMOKE_PROBE_TOKEN` | the `POST /api/slo/probe` ingest check |
+| `SMOKE_METRICS_TOKEN` | the `/api/metrics` scrape gate + the five SLA measurement-class checks |
 
 **[GATE 4]** The **smoke** job is green against the real hostname (not localhost).
 If it fails: `scripts/smoke-test.mjs` prints which check and the variable that was
