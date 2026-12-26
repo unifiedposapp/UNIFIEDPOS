@@ -17,6 +17,7 @@ export default function BackordersPage() {
   const [statusFilter, setStatusFilter] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const [form, setForm] = useState({
     productId: '',
@@ -31,6 +32,7 @@ export default function BackordersPage() {
 
   async function load() {
     setLoading(true);
+    setError(null);
     try {
       const params: Record<string, string> = {};
       if (statusFilter) params.status = statusFilter;
@@ -46,6 +48,10 @@ export default function BackordersPage() {
       setCustomers(custRes.data?.items || []);
     } catch (err: any) {
       console.error('Failed to load backorders:', err);
+      // A failed fetch must not fall through to the empty state: telling a store
+      // "nothing is owed" when the server simply could not be reached is how a
+      // promised customer gets forgotten.
+      setError('Could not load backorders. Check the connection, then try again.');
     } finally {
       setLoading(false);
     }
@@ -288,6 +294,8 @@ export default function BackordersPage() {
 
         {loading ? (
           <p className="p-6 text-gray-500">Loading…</p>
+        ) : error ? (
+          <p role="alert" className="p-6 text-rose-700">{error}</p>
         ) : rows.length === 0 ? (
           <p className="p-6 text-gray-500">Nothing is owed right now.</p>
         ) : (

@@ -16,7 +16,7 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
 endobj
 6 0 obj
-<< /Title (Unified POS - Manual of Use) /Author (Unified POS, a division of Glorified Technology Solution) /Subject (Edition 1.2 - A Division of Glorified Technology Solution \(GTS\)) /Creator (Unified POS) /ModDate (D:20261216000000Z) >>
+<< /Title (Unified POS - Manual of Use) /Author (Unified POS, a division of Glorified Technology Solution) /Subject (Edition 1.2 - A Division of Glorified Technology Solution \(GTS\)) /Creator (Unified POS) /ModDate (D:20261226000000Z) >>
 endobj
 7 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 8 0 R >>
@@ -5476,7 +5476,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 80 0 R >>
 endobj
 80 0 obj
-<< /Length 4396 >>
+<< /Length 4806 >>
 stream
 0.11 0.19 0.44 rg
 0.11 0.19 0.44 rg
@@ -5529,25 +5529,31 @@ BT /F1 11 Tf 1 0 0 1 84.00 415.00 Tm (Sessions use secure cookies; audit logging
 0.70 0.53 0.14 rg
 BT /F1 11 Tf 1 0 0 1 68.00 398.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 398.00 Tm (A session ends the moment it should, not when its clock runs out. Signing out, changing your) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 398.00 Tm (A session ends the moment it should, not when its clock runs out. Signing out, changing or) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 381.00 Tm (password, or an owner deactivating an account invalidates every token already issued for it -) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 381.00 Tm (resetting your password, or an owner deactivating an account invalidates every token already) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 361.00 Tm (including one that was still weeks from expiring. A token with no account identity behind it,) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 361.00 Tm (issued for it - including one that was still weeks from expiring, and including the ones held by) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 341.00 Tm (no expiry, or one minted for machine-to-machine use is never accepted as a staff sign-in.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 341.00 Tm (that person's other devices. Signing out at the counter therefore also signs the account out) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 321.00 Tm (elsewhere, which is the point when a session has gone somewhere it should not have. A token with) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 301.00 Tm (no account identity behind it, no expiry, or one minted for machine-to-machine use is never) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 281.00 Tm (accepted as a staff sign-in.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 321.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 261.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 321.00 Tm (If you work for more than one business, the app will not guess which one you meant. A request) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 261.00 Tm (If you work for more than one business, the app will not guess which one you meant. A request) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 304.00 Tm (that carries no organization context is refused with an explicit *organization context) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 244.00 Tm (that carries no organization context is refused with an explicit *organization context) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 284.00 Tm (required* error rather than quietly acting on the wrong tenant's data.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 224.00 Tm (required* error rather than quietly acting on the wrong tenant's data.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 264.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 204.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 264.00 Tm (You own your data. Export or request deletion at any time from the Compliance Center.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 204.00 Tm (You own your data. Export or request deletion at any time from the Compliance Center.) Tj ET
 0.35 0.38 0.43 rg
 0.35 0.38 0.43 rg
 BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
@@ -8289,70 +8295,70 @@ xref
 0000237660 00000 n
 0000246860 00000 n
 0000247008 00000 n
-0000251457 00000 n
-0000251605 00000 n
-0000255937 00000 n
-0000256085 00000 n
-0000257457 00000 n
-0000257605 00000 n
-0000259923 00000 n
-0000260071 00000 n
-0000266834 00000 n
-0000266982 00000 n
-0000268873 00000 n
-0000269021 00000 n
-0000274327 00000 n
-0000274475 00000 n
-0000279816 00000 n
-0000279964 00000 n
-0000285681 00000 n
-0000285829 00000 n
-0000292145 00000 n
-0000292294 00000 n
-0000298241 00000 n
-0000298391 00000 n
-0000304169 00000 n
-0000304319 00000 n
-0000310592 00000 n
-0000310742 00000 n
-0000314201 00000 n
-0000314351 00000 n
-0000320276 00000 n
-0000320426 00000 n
-0000324844 00000 n
-0000324994 00000 n
-0000330265 00000 n
-0000330415 00000 n
-0000335949 00000 n
-0000336099 00000 n
-0000341248 00000 n
-0000341398 00000 n
-0000346618 00000 n
-0000346768 00000 n
-0000352724 00000 n
-0000352874 00000 n
-0000358313 00000 n
-0000358463 00000 n
-0000363571 00000 n
-0000363721 00000 n
-0000368513 00000 n
-0000368663 00000 n
-0000373409 00000 n
-0000373559 00000 n
-0000378553 00000 n
-0000378703 00000 n
-0000380812 00000 n
-0000380962 00000 n
-0000386173 00000 n
-0000386323 00000 n
-0000390618 00000 n
-0000390768 00000 n
-0000394768 00000 n
-0000394918 00000 n
-0000396165 00000 n
-0000396315 00000 n
+0000251867 00000 n
+0000252015 00000 n
+0000256347 00000 n
+0000256495 00000 n
+0000257867 00000 n
+0000258015 00000 n
+0000260333 00000 n
+0000260481 00000 n
+0000267244 00000 n
+0000267392 00000 n
+0000269283 00000 n
+0000269431 00000 n
+0000274737 00000 n
+0000274885 00000 n
+0000280226 00000 n
+0000280374 00000 n
+0000286091 00000 n
+0000286239 00000 n
+0000292555 00000 n
+0000292704 00000 n
+0000298651 00000 n
+0000298801 00000 n
+0000304579 00000 n
+0000304729 00000 n
+0000311002 00000 n
+0000311152 00000 n
+0000314611 00000 n
+0000314761 00000 n
+0000320686 00000 n
+0000320836 00000 n
+0000325254 00000 n
+0000325404 00000 n
+0000330675 00000 n
+0000330825 00000 n
+0000336359 00000 n
+0000336509 00000 n
+0000341658 00000 n
+0000341808 00000 n
+0000347028 00000 n
+0000347178 00000 n
+0000353134 00000 n
+0000353284 00000 n
+0000358723 00000 n
+0000358873 00000 n
+0000363981 00000 n
+0000364131 00000 n
+0000368923 00000 n
+0000369073 00000 n
+0000373819 00000 n
+0000373969 00000 n
+0000378963 00000 n
+0000379113 00000 n
+0000381222 00000 n
+0000381372 00000 n
+0000386583 00000 n
+0000386733 00000 n
+0000391028 00000 n
+0000391178 00000 n
+0000395178 00000 n
+0000395328 00000 n
+0000396575 00000 n
+0000396725 00000 n
 trailer
 << /Size 143 /Root 1 0 R /Info 6 0 R >>
 startxref
-397781
+398191
 %%EOF

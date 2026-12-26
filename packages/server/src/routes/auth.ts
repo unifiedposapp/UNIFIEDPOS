@@ -4,13 +4,13 @@ import jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '../db/client.js';
-import { AuthRequest, authMiddleware, requireRole } from '../middleware/auth.js';
+import { AuthRequest, authMiddleware, requireRole, decodeSessionClaims } from '../middleware/auth.js';
 import { validateRequest, handleError } from '../middleware/error.js';
 import { createAuditEvent } from '../services/audit.js';
 import { getJwtSecret, generateBase32Secret, verifyTotp, otpauthUrl } from '../services/crypto.js';
 import { isValidCurrency, normalizeCurrency } from '../data/currencies.js';
 import { suggestedTaxRateFor } from '../data/taxProfiles.js';
-import { setSessionCookies, clearSessionCookies, issueCsrfToken, hasCurrentAuthVersion, signSessionToken } from '../services/session.js';
+import { setSessionCookies, clearSessionCookies, issueCsrfToken, hasCurrentAuthVersion, signSessionToken, SESSION_COOKIE } from '../services/session.js';
 import { sendPasswordResetEmail, canExposeResetToken } from '../services/email.js';
 import { authRateLimiter, loginRateLimiter } from '../middleware/rateLimiter.js';
 import { recordLoginFailure, recordLoginSuccess } from '../services/ipTelemetry.js';
@@ -205,9 +205,13 @@ router.post('/reset-password', authRateLimiter, validateRequest(resetPasswordSch
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
+    // Taking over an account is not the same as owning it: every session issued
+    // before this password was known must stop working the moment it changes.
+    // Bumping authVersion is what makes the reset revoke, because
+    // verifySessionToken refuses any token carrying an older version.
     await prisma.user.update({
       where: { id: user.id },
-      data: { password: hashedPassword, resetToken: null, resetTokenExpires: null },
+      data: { password: hashedPassword, resetToken: null, resetTokenExpires: null, authVersion: { increment: 1 } },
     });
 
     res.json({ success: true, message: 'Password has been reset. You can now sign in.' });
@@ -499,10 +503,40 @@ router.post('/mfa/verify', loginRateLimiter, validateRequest(mfaVerifySchema), a
   }
 });
 
-// POST /api/auth/logout — clear the httpOnly session + CSRF cookies.
-router.post('/logout', (_req: AuthRequest, res: Response) => {
+// POST /api/auth/logout — end the session for real. Clearing the cookies only
+// hides the token from this browser; a bearer token handed out at login (and any
+// session on another device) would otherwise keep verifying until its expiry.
+// Bumping authVersion revokes all of them through the one choke point every
+// protected route already passes through.
+router.post('/logout', async (req: AuthRequest, res: Response) => {
+  const userId = resolveSessionUserId(req);
+  if (userId) {
+    try {
+      await prisma.user.update({ where: { id: userId }, data: { authVersion: { increment: 1 } } });
+    } catch (error) {
+      // Revocation is best-effort: a database fault must never trap someone in a
+      // signed-in UI. The cookies still clear, and the account's own next write
+      // or a deactivation will still bump the version.
+      console.error('[auth] logout revocation failed:', error);
+    }
+  }
   clearSessionCookies(res);
   res.json({ success: true, data: { loggedOut: true } });
 });
+
+/**
+ * Which account is signing out, from the same dual-mode token the auth
+ * middleware accepts. decodeSessionClaims only parses the completed-session
+ * claim shape, so an expired token, a forged one and a purpose-scoped one (MFA
+ * challenge, device, portal) all resolve to null and cost no revocation.
+ */
+function resolveSessionUserId(req: AuthRequest): string | null {
+  const bearer = req.headers.authorization?.startsWith('Bearer ')
+    ? req.headers.authorization.slice(7)
+    : undefined;
+  const token = bearer || (req as any).cookies?.[SESSION_COOKIE];
+  if (!token) return null;
+  return decodeSessionClaims(token)?.id ?? null;
+}
 
 export default router;

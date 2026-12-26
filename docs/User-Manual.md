@@ -522,10 +522,13 @@ Settings configure how the system looks and behaves for your business.
   register accepts no sale, refund or cash movement until its owner unlocks it, and
   repeated wrong guesses temporarily freeze the PIN.
 - Sessions use secure cookies; audit logging records sensitive actions.
-- A session ends the moment it should, not when its clock runs out. Signing out, changing your
-  password, or an owner deactivating an account invalidates every token already issued for it -
-  including one that was still weeks from expiring. A token with no account identity behind it,
-  no expiry, or one minted for machine-to-machine use is never accepted as a staff sign-in.
+- A session ends the moment it should, not when its clock runs out. Signing out, changing or
+  resetting your password, or an owner deactivating an account invalidates every token already
+  issued for it - including one that was still weeks from expiring, and including the ones held by
+  that person's other devices. Signing out at the counter therefore also signs the account out
+  elsewhere, which is the point when a session has gone somewhere it should not have. A token with
+  no account identity behind it, no expiry, or one minted for machine-to-machine use is never
+  accepted as a staff sign-in.
 - If you work for more than one business, the app will not guess which one you meant. A request
   that carries no organization context is refused with an explicit *organization context
   required* error rather than quietly acting on the wrong tenant's data.
