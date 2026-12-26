@@ -116,6 +116,13 @@ jobs:
         if: ${{ env.DOCKERHUB_USERNAME != '' }}
         run: echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
 
+      - name: Resolve a base image that answers
+        id: base
+        uses: ./.github/actions/pull-base-image
+        with:
+          image: public.ecr.aws/docker/library/node:22-alpine
+          mirrors: mirror.gcr.io/library/node:22-alpine docker.io/library/node:22-alpine
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -132,6 +139,10 @@ jobs:
           context: .
           file: ./Dockerfile
           push: true
+          # The registry that served the probe, so a throttled one cannot decide the
+          # build's fate. The Dockerfile keeps an identical default for local builds.
+          build-args: |
+            NODE_IMAGE=${{ steps.base.outputs.ref }}
           tags: |
             ${{ steps.meta.outputs.image }}
             ${{ steps.meta.outputs.image_latest }}

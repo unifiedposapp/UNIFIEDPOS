@@ -135,8 +135,15 @@ jobs:
         if: ${{ env.DOCKERHUB_USERNAME != '' }}
         run: echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
 
+      - name: Resolve a base image that answers
+        id: base
+        uses: ./.github/actions/pull-base-image
+        with:
+          image: public.ecr.aws/docker/library/node:22-alpine
+          mirrors: mirror.gcr.io/library/node:22-alpine docker.io/library/node:22-alpine
+
       - name: Build Docker image
-        run: docker build -t unified-pos:ci .
+        run: docker build --build-arg NODE_IMAGE="${{ steps.base.outputs.ref }}" -t unified-pos:ci .
 
   db-validate:
     name: Prisma migration validation

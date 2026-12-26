@@ -1,0 +1,59 @@
+name: Resolve a base image
+description: >-
+  Pick a registry that will actually serve the image a Docker build starts FROM, and
+  hand the working ref back as a build argument.
+
+inputs:
+  image:
+    description: Preferred ref (repo:tag), normally the Dockerfile's own default.
+    required: true
+  mirrors:
+    description: Space-separated alternates, tried in order if the preferred one is throttled.
+    required: false
+    default: ''
+  attempts:
+    description: Pull attempts per candidate before moving on.
+    required: false
+    default: '3'
+
+outputs:
+  ref:
+    description: The ref that served, safe to pass as the build's base image.
+    value: ${{ steps.resolve.outputs.ref }}
+
+runs:
+  using: composite
+  steps:
+    # The Dockerfile already starts from an ECR Public mirror rather than Docker Hub,
+    # which removed hub's pull-rate limit and replaced it with AWS's anonymous *data*
+    # limit - and the deploy build died on exactly that ("toomanyrequests: Data limit
+    # exceeded") once CI itself was green enough to let the job run. Any single registry
+    # can throttle a whole fleet of runners, because they share egress addresses, so the
+    # choice of base image has to be made at run time rather than baked into the file.
+    #
+    # Probing with `docker pull` is not only how the throttled registry is detected: in the
+    # jobs that build with the plain docker driver, it also leaves the layer in the local
+    # store so the build needs no registry round trip at all.
+    - name: Try each registry until one serves the image
+      id: resolve
+      shell: bash
+      run: |
+        set -uo pipefail
+        CANDIDATES=("${{ inputs.image }}")
+        IFS=' ' read -r -a EXTRA <<< "${{ inputs.mirrors }}"
+        for m in "${EXTRA[@]}"; do
+          [ -n "$m" ] && CANDIDATES+=("$m")
+        done
+        for image in "${CANDIDATES[@]}"; do
+          for attempt in $(seq 1 "${{ inputs.attempts }}"); do
+            if docker pull --quiet "$image" >/dev/null; then
+              echo "ref=$image" >> "$GITHUB_OUTPUT"
+              echo "base image served by $image"
+              exit 0
+            fi
+            echo "$image attempt $attempt did not serve it"
+            sleep $((attempt * 5))
+          done
+        done
+        echo "::error::no registry served ${{ inputs.image }} (tried: ${CANDIDATES[*]})"
+        exit 1

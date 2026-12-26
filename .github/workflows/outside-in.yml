@@ -157,8 +157,15 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
 
+      - name: Resolve a base image that answers
+        id: base
+        uses: ./.github/actions/pull-base-image
+        with:
+          image: public.ecr.aws/docker/library/node:22-alpine
+          mirrors: mirror.gcr.io/library/node:22-alpine docker.io/library/node:22-alpine
+
       - name: Build production image
-        run: docker build -t unified-pos:probe .
+        run: docker build --build-arg NODE_IMAGE="${{ steps.base.outputs.ref }}" -t unified-pos:probe .
 
       - name: Run the container
         run: |
