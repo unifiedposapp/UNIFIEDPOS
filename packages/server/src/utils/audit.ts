@@ -1,7 +1,8 @@
 import { prisma } from '../db/client.js';
 
 export async function createAuditEvent(data: {
-  organizationId: string;
+  // See services/audit.ts: null means the action belonged to the platform, not a tenant.
+  organizationId: string | null;
   actorId?: string;
   deviceId?: string;
   action: string;

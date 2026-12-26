@@ -1045,10 +1045,14 @@ The History tab is the cross-tenant change feed. Every account-affecting action 
 
 A scope dropdown switches between two views of the same ledger:
 
-- **Lifecycle actions** (the default) filters to the account-affecting action types so that merchant-side noise - product edits, customer refunds - does not drown the platform record out. This view also merges in every global maintenance flip, so "who stopped the platform, and when" is answerable from the same place as "who suspended this tenant".
+- **Lifecycle actions** (the default) filters to the account-affecting action types so that merchant-side noise - product edits, customer refunds - does not drown the platform record out.
 - **Everything changed** lifts the filter and shows the full audit trail across all tenants, including ordinary merchant activity such as sign-ins.
 
-The feed is served from the platform's own record of events rather than from a live join onto the tenant table, so a row whose tenant has been purged still appears - attributed to no organization - instead of failing. A change log that disappears because a customer closed their account is not a change log.
+Both views carry the global maintenance flips: "who stopped the platform, and when" is answerable from either, because hiding the most consequential action on the platform from the widest view would be backwards. Filtering to one tenant deliberately does not show them, since they were never that tenant's business.
+
+Actions taken by the operator plane itself - an operator signing in or out, a credential reset with no tenant context - are recorded against the platform rather than against a tenant, and appear with **Platform** in the Organization column. The account that can stop every service on the platform leaves a trail like any other account; those rows cannot be read from inside a tenant, because every tenant-facing audit query filters on its own tenant.
+
+The feed is served from the platform's own record of events rather than from a live join onto the tenant table, so a row whose tenant has been purged still appears - labelled *deleted tenant*, since the tenant is what is missing rather than the entry - instead of failing. A change log that disappears because a customer closed their account is not a change log.
 
 ### Every error, and who hit it
 

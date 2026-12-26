@@ -7721,7 +7721,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 128 0 R >>
 endobj
 128 0 obj
-<< /Length 5725 >>
+<< /Length 5618 >>
 stream
 0.11 0.19 0.44 rg
 BT /F2 13 Tf 1 0 0 1 64.00 686.00 Tm (History) Tj ET
@@ -7740,75 +7740,67 @@ BT /F1 11 Tf 1 0 0 1 68.00 583.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
 BT /F1 11 Tf 1 0 0 1 84.00 583.00 Tm (Lifecycle actions \(the default\) filters to the account-affecting action types so that merchant-side) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 568.00 Tm (noise - product edits, customer refunds - does not drown the platform record out. This view) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 553.00 Tm (also merges in every global maintenance flip, so "who stopped the platform, and when" is) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 538.00 Tm (answerable from the same place as "who suspended this tenant".) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 568.00 Tm (noise - product edits, customer refunds - does not drown the platform record out.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 521.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 551.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 521.00 Tm (Everything changed lifts the filter and shows the full audit trail across all tenants, including) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 551.00 Tm (Everything changed lifts the filter and shows the full audit trail across all tenants, including) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 506.00 Tm (ordinary merchant activity such as sign-ins.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 536.00 Tm (ordinary merchant activity such as sign-ins.) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 489.00 Tm (The feed is served from the platform's own record of events rather than from a live join onto the) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 519.00 Tm (Both views carry the global maintenance flips: "who stopped the platform, and when" is answerable) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 474.00 Tm (tenant table, so a row whose tenant has been purged still appears - attributed to no organization -) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 504.00 Tm (from either, because hiding the most consequential action on the platform from the widest view) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 459.00 Tm (instead of failing. A change log that disappears because a customer closed their account is not a) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 489.00 Tm (would be backwards. Filtering to one tenant deliberately does not show them, since they were) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 444.00 Tm (change log.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 474.00 Tm (never that tenant's business.) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 454.00 Tm (Actions taken by the operator plane itself - an operator signing in or out, a credential reset with no) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 439.00 Tm (tenant context - are recorded against the platform rather than against a tenant, and appear with) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 424.00 Tm (Platform in the Organization column. The account that can stop every service on the platform) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 409.00 Tm (leaves a trail like any other account; those rows cannot be read from inside a tenant, because) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 394.00 Tm (every tenant-facing audit query filters on its own tenant.) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 374.00 Tm (The feed is served from the platform's own record of events rather than from a live join onto the) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 359.00 Tm (tenant table, so a row whose tenant has been purged still appears - labelled deleted tenant, since) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 344.00 Tm (the tenant is what is missing rather than the entry - instead of failing. A change log that disappears) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 329.00 Tm (because a customer closed their account is not a change log.) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 13 Tf 1 0 0 1 64.00 418.00 Tm (Every error, and who hit it) Tj ET
+BT /F2 13 Tf 1 0 0 1 64.00 303.00 Tm (Every error, and who hit it) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 400.00 Tm (The Errors tab answers the question a support call always starts with: what broke, and who was) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 285.00 Tm (The Errors tab answers the question a support call always starts with: what broke, and who was) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 385.00 Tm (standing there when it did.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 270.00 Tm (standing there when it did.) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 365.00 Tm (Every server-side fault the API produces is stored with the request that caused it - method and full) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 250.00 Tm (Every server-side fault the API produces is stored with the request that caused it - method and full) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 350.00 Tm (path, the status code, the error message, the time, the request id, the client's IP and user agent,) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 235.00 Tm (path, the status code, the error message, the time, the request id, the client's IP and user agent,) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 335.00 Tm (and the account attached to the session that made the call, resolved to a name, a role and the) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 220.00 Tm (and the account attached to the session that made the call, resolved to a name, a role and the) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 320.00 Tm (tenant they belong to. A fault hit by somebody who was not signed in is stored as anonymous) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 205.00 Tm (tenant they belong to. A fault hit by somebody who was not signed in is stored as anonymous) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 305.00 Tm (rather than with a blank column. The detail view of a fault carries the stack trace alongside that) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 190.00 Tm (rather than with a blank column. The detail view of a fault carries the stack trace alongside that) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 290.00 Tm (attribution, and the request id in it matches the request id in the server log and in any) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 175.00 Tm (attribution, and the request id in it matches the request id in the server log and in any) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 275.00 Tm (error-reporting service the deployment has configured, so one incident can be followed end to end.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 160.00 Tm (error-reporting service the deployment has configured, so one incident can be followed end to end.) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 255.00 Tm (What the tab does with that:) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 140.00 Tm (What the tab does with that:) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 235.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 120.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 235.00 Tm (A filter between All faults and Unacknowledged, so a triage pass can be finished and seen to) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 120.00 Tm (A filter between All faults and Unacknowledged, so a triage pass can be finished and seen to) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 220.00 Tm (be finished.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 203.00 Tm (•) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 203.00 Tm (Per row, Details opens the full record and Ack marks it seen; acknowledging clears the open) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 188.00 Tm (item everywhere it is counted.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 171.00 Tm (•) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 171.00 Tm (A Faults 24h count in the header, and a Most frequent endpoints \(last 7 days\) card, which is) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 156.00 Tm (usually enough to turn a hundred individual errors into one bug.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 139.00 Tm (•) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 139.00 Tm (Prune 14d deletes stored faults older than two weeks, so the table cannot grow without bound) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 124.00 Tm (on a long-lived deployment.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 107.00 Tm (•) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 107.00 Tm (A footer line giving the stored count, the unacknowledged count, and - if the write throttle had) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 105.00 Tm (be finished.) Tj ET
 0.35 0.38 0.43 rg
 0.35 0.38 0.43 rg
 BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
@@ -7822,88 +7814,92 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 130 0 R >>
 endobj
 130 0 obj
-<< /Length 6030 >>
+<< /Length 5912 >>
 stream
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 692.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 692.00 Tm (to discard anything during a burst - exactly how many rows were dropped, with the plain) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 692.00 Tm (Per row, Details opens the full record and Ack marks it seen; acknowledging clears the open) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 677.00 Tm (admission that the feed is therefore under-reporting. A monitoring surface that hides its own) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 677.00 Tm (item everywhere it is counted.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 660.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 662.00 Tm (blind spots is worse than no monitoring surface.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 660.00 Tm (A Faults 24h count in the header, and a Most frequent endpoints \(last 7 days\) card, which is) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 645.00 Tm (Only genuine server faults \(5xx\) are stored. A rejected password, a missing field or an) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 645.00 Tm (usually enough to turn a hundred individual errors into one bug.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 628.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 630.00 Tm (unauthorised call is a 4xx: it is the caller's problem rather than the platform's, it can be generated) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 628.00 Tm (Prune 14d deletes stored faults older than two weeks, so the table cannot grow without bound) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 615.00 Tm (by the thousand by anyone with a browser, and storing it would bury the failures that matter. Writes) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 613.00 Tm (on a long-lived deployment.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 596.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 600.00 Tm (are throttled and bounded per column so that a fault looping at a hundred requests a second) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 596.00 Tm (A footer line giving the stored count, the unacknowledged count, and - if the write throttle had) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 585.00 Tm (degrades the error feed instead of taking the API down with it, and a fault that cannot be stored is) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 581.00 Tm (to discard anything during a burst - exactly how many rows were dropped, with the plain) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 570.00 Tm (swallowed rather than surfacing as a second error inside the error handler.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 566.00 Tm (admission that the feed is therefore under-reporting. A monitoring surface that hides its own) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 551.00 Tm (blind spots is worse than no monitoring surface.) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 534.00 Tm (Only genuine server faults \(5xx\) are stored. A rejected password, a missing field or an) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 519.00 Tm (unauthorised call is a 4xx: it is the caller's problem rather than the platform's, it can be generated) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 504.00 Tm (by the thousand by anyone with a browser, and storing it would bury the failures that matter. Writes) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 489.00 Tm (are throttled and bounded per column so that a fault looping at a hundred requests a second) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 474.00 Tm (degrades the error feed instead of taking the API down with it, and a fault that cannot be stored is) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 459.00 Tm (swallowed rather than surfacing as a second error inside the error handler.) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 13 Tf 1 0 0 1 64.00 544.00 Tm (The global off switch) Tj ET
+BT /F2 13 Tf 1 0 0 1 64.00 433.00 Tm (The global off switch) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 526.00 Tm (Maintenance stops tenant traffic platform-wide without restarting anything. It is a stored setting that) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 415.00 Tm (Maintenance stops tenant traffic platform-wide without restarting anything. It is a stored setting that) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 511.00 Tm (the request path reads, so it takes effect on the next call and is gone on the next call after that - no) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 400.00 Tm (the request path reads, so it takes effect on the next call and is gone on the next call after that - no) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 496.00 Tm (deploy, no process signal, no window in which half the servers are running one configuration and) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 385.00 Tm (deploy, no process signal, no window in which half the servers are running one configuration and) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 481.00 Tm (half another.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 370.00 Tm (half another.) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 461.00 Tm (While it is engaged, every tenant-facing API call is answered with 503, a) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 350.00 Tm (While it is engaged, every tenant-facing API call is answered with 503, a) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 446.00 Tm (PLATFORM_MAINTENANCE code, the message the operator wrote, and a Retry-After header, so) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 335.00 Tm (PLATFORM_MAINTENANCE code, the message the operator wrote, and a Retry-After header, so) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 431.00 Tm (a well-behaved client waits instead of hammering. The console shows a red banner for as long as) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 320.00 Tm (a well-behaved client waits instead of hammering. The console shows a red banner for as long as) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 416.00 Tm (the state is live, with a Resume traffic now button in it, because standing on an off switch must be) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 305.00 Tm (the state is live, with a Resume traffic now button in it, because standing on an off switch must be) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 401.00 Tm (impossible to forget.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 290.00 Tm (impossible to forget.) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 381.00 Tm (Merchants are not left to infer it from failures. The message the operator typed appears at the) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 270.00 Tm (Merchants are not left to infer it from failures. The message the operator typed appears at the) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 366.00 Tm (bottom of every screen on the merchant's side, the sign-in page included, with the expected return) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 255.00 Tm (bottom of every screen on the merchant's side, the sign-in page included, with the expected return) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 351.00 Tm (time when one was given, and it clears itself as soon as the platform reports that it is serving again) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 240.00 Tm (time when one was given, and it clears itself as soon as the platform reports that it is serving again) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 336.00 Tm (- so an announced window reads as "upgrading, back by 14:20" rather than as six broken panels) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 225.00 Tm (- so an announced window reads as "upgrading, back by 14:20" rather than as six broken panels) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 321.00 Tm (and a support ticket. That notice cannot be dismissed, because a platform-wide stop that each) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 210.00 Tm (and a support ticket. That notice cannot be dismissed, because a platform-wide stop that each) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 306.00 Tm (person can individually hide is a notice only the people who ignored it will still be seeing. Operators) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 195.00 Tm (person can individually hide is a notice only the people who ignored it will still be seeing. Operators) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 291.00 Tm (do not get it: their own console already says the switch is on, and carries the control to turn it back) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 180.00 Tm (do not get it: their own console already says the switch is on, and carries the control to turn it back) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 276.00 Tm (off.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 165.00 Tm (off.) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 256.00 Tm (Four properties make the switch safe to touch in production:) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 145.00 Tm (Four properties make the switch safe to touch in production:) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 236.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 125.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 236.00 Tm (The things that must keep answering, do. Health and readiness checks, metrics, the public) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 125.00 Tm (The things that must keep answering, do. Health and readiness checks, metrics, the public) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 221.00 Tm (/api/status probe, the sign-in, sign-out and MFA endpoints, and the platform console itself stay) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 206.00 Tm (reachable. A watchdog that cannot read /api/health will decide the box is dead and restart it -) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 191.00 Tm (so a maintenance window would produce a restart loop instead of a quiet platform - and an) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 176.00 Tm (operator who could not sign in during their own outage would be locked out of the only control) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 161.00 Tm (that turns traffic back on. The status probe staying reachable is also how a blocked browser) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 146.00 Tm (discovers on its own that the window has ended, instead of waiting for the person to reload.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 129.00 Tm (•) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 129.00 Tm (An announced window is not measured as downtime. Traffic the switch refused is sorted into) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 114.00 Tm (its own class, out of the availability ratio, the error count and the latency figures, so taking a) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 99.00 Tm (deliberate ten-minute window does not burn error budget, does not fire burn-rate alerts on the) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 110.00 Tm (/api/status probe, the sign-in, sign-out and MFA endpoints, and the platform console itself stay) Tj ET
 0.35 0.38 0.43 rg
 0.35 0.38 0.43 rg
 BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
@@ -7917,82 +7913,90 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 132 0 R >>
 endobj
 132 0 obj
-<< /Length 5700 >>
+<< /Length 6301 >>
 stream
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 692.00 Tm (operator's own switch, and cannot trigger the service credits published to tenants. A 503 that) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 692.00 Tm (reachable. A watchdog that cannot read /api/health will decide the box is dead and restart it -) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 677.00 Tm (nobody announced - a crash, an upstream gateway, an out-of-memory worker - is still charged) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 677.00 Tm (so a maintenance window would produce a restart loop instead of a quiet platform - and an) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 662.00 Tm (as the outage it is, because the exclusion is keyed on the switch marking its own refusal rather) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 662.00 Tm (operator who could not sign in during their own outage would be locked out of the only control) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 647.00 Tm (than on the status code.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 647.00 Tm (that turns traffic back on. The status probe staying reachable is also how a blocked browser) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 632.00 Tm (discovers on its own that the window has ended, instead of waiting for the person to reload.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 630.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 615.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 630.00 Tm (It cannot be left on by accident. Enabling it requires a message for the users who will see it and) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 615.00 Tm (An announced window is not measured as downtime. Traffic the switch refused is sorted into) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 615.00 Tm (typing MAINTENANCE as confirmation. An optional auto-resume time lifts it on a schedule,) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 600.00 Tm (its own class, out of the availability ratio, the error count and the latency figures, so taking a) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 600.00 Tm (and any auto-resume time more than 72 hours out is pulled back to 72 hours, so a mistyped) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 585.00 Tm (deliberate ten-minute window does not burn error budget, does not fire burn-rate alerts on the) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 585.00 Tm (date cannot stop the platform for a month. If the stored state says the window has already) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 570.00 Tm (operator's own switch, and cannot trigger the service credits published to tenants. A 503 that) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 570.00 Tm (passed, it is treated as off.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 555.00 Tm (nobody announced - a crash, an upstream gateway, an out-of-memory worker - is still charged) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 540.00 Tm (as the outage it is, because the exclusion is keyed on the switch marking its own refusal rather) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 525.00 Tm (than on the status code.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 553.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 508.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 553.00 Tm (It fails open. The switch is stored in the database. If that read cannot be answered, the platform) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 508.00 Tm (It cannot be left on by accident. Enabling it requires a message for the users who will see it and) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 538.00 Tm (serves traffic rather than refusing it, and the operator is told the state could not be read. A) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 493.00 Tm (typing MAINTENANCE as confirmation. An optional auto-resume time lifts it on a schedule,) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 523.00 Tm (control that takes the platform down when it becomes unreadable is not a control.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 478.00 Tm (and any auto-resume time more than 72 hours out is pulled back to 72 hours, so a mistyped) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 506.00 Tm (The dialog lists who stopped the platform and when, with each flip's message and window, keeping) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 463.00 Tm (date cannot stop the platform for a month. If the stored state says the window has already) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 491.00 Tm (the last twenty changes. The platform is a single service rather than one tenant's database, so) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 448.00 Tm (passed, it is treated as off.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 431.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 476.00 Tm (these flips are not tenant audit rows - they live with the switch itself and surface in the History tab.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 431.00 Tm (It fails open. The switch is stored in the database. If that read cannot be answered, the platform) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 416.00 Tm (serves traffic rather than refusing it, and the operator is told the state could not be read. A) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 401.00 Tm (control that takes the platform down when it becomes unreadable is not a control.) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 384.00 Tm (The dialog lists who stopped the platform and when, with each flip's message and window, keeping) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 369.00 Tm (the last twenty changes. The platform is a single service rather than one tenant's database, so) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 354.00 Tm (these flips are not tenant audit rows - they live with the switch itself and surface in the History tab.) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 13 Tf 1 0 0 1 64.00 450.00 Tm (Seeing what a tenant sees) Tj ET
+BT /F2 13 Tf 1 0 0 1 64.00 328.00 Tm (Seeing what a tenant sees) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 432.00 Tm (Every Accounts row has an Inspect action that opens that tenant's own world, read-only: their plan) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 310.00 Tm (Every Accounts row has an Inspect action that opens that tenant's own world, read-only: their plan) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 417.00 Tm (and account state, lifetime revenue net of refunds and what has been refunded, counts of their) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 295.00 Tm (and account state, lifetime revenue net of refunds and what has been refunded, counts of their) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 402.00 Tm (orders, products, customers, employees and registers, the store settings a customer would see) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 280.00 Tm (orders, products, customers, employees and registers, the store settings a customer would see) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 387.00 Tm (\(name, time zone, currency, idle-lock\), their most recent orders, and their users ordered by most) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 265.00 Tm (\(name, time zone, currency, idle-lock\), their most recent orders, and their users ordered by most) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 372.00 Tm (recent sign-in - which is how you find out that the account which issued the odd receipt belongs to) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 250.00 Tm (recent sign-in - which is how you find out that the account which issued the odd receipt belongs to) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 357.00 Tm (a cashier who has not signed in for six weeks. Below that sits their complete change history, so the) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 235.00 Tm (a cashier who has not signed in for six weeks. Below that sits their complete change history, so the) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 342.00 Tm (question "did the customer change this, or did we?" is answerable without asking them.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 220.00 Tm (question "did the customer change this, or did we?" is answerable without asking them.) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 322.00 Tm (The view is explicitly not an impersonation. The API marks the response read-only and the console) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 200.00 Tm (The view is explicitly not an impersonation. The API marks the response read-only and the console) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 307.00 Tm (offers no control inside it, because an operator looking over a merchant's shoulder is a support act,) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 185.00 Tm (offers no control inside it, because an operator looking over a merchant's shoulder is a support act,) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 292.00 Tm (while an operator acting as a merchant destroys the merchant's own audit trail: the platform could) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 170.00 Tm (while an operator acting as a merchant destroys the merchant's own audit trail: the platform could) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 277.00 Tm (no longer tell its own changes from the customer's. Nothing here mints a token, so there is no) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 155.00 Tm (no longer tell its own changes from the customer's. Nothing here mints a token, so there is no) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 262.00 Tm (session to leak and no way to leave a signed-in merchant browser behind. Every inspection is) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 140.00 Tm (session to leak and no way to leave a signed-in merchant browser behind. Every inspection is) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 247.00 Tm (written into that tenant's own audit log, with the operator's email as the actor, so a customer who) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 125.00 Tm (written into that tenant's own audit log, with the operator's email as the actor, so a customer who) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 232.00 Tm (asks whether support looked at their data can be shown the answer rather than given a guarantee.) Tj ET
-0.11 0.19 0.44 rg
-BT /F2 13 Tf 1 0 0 1 64.00 206.00 Tm (Automatic enforcement) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 188.00 Tm (Beyond the manual controls, the scheduler runs a platform.suspend-overdue job every six hours) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 173.00 Tm (\(with an initial run on start-up\). Any tenant past its paid-through date plus a seven-day grace) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 158.00 Tm (window is auto-suspended and its staff signed out at the next request. The scheduler only ever) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 143.00 Tm (writes status; it never deletes anything, so no automation can produce an irreversible outcome.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 110.00 Tm (asks whether support looked at their data can be shown the answer rather than given a guarantee.) Tj ET
 0.35 0.38 0.43 rg
 0.35 0.38 0.43 rg
 BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
@@ -8006,100 +8010,98 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 134 0 R >>
 endobj
 134 0 obj
-<< /Length 5882 >>
+<< /Length 5865 >>
 stream
 0.11 0.19 0.44 rg
-BT /F2 13 Tf 1 0 0 1 64.00 686.00 Tm (Security model) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 668.00 Tm (•) Tj ET
+BT /F2 13 Tf 1 0 0 1 64.00 686.00 Tm (Automatic enforcement) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 668.00 Tm (Every route under /api/platform/* is wrapped in requireSuperAdmin middleware. An) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 668.00 Tm (Beyond the manual controls, the scheduler runs a platform.suspend-overdue job every six hours) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 653.00 Tm (unauthenticated call returns 401; any authenticated non-SUPER_ADMIN call \(including Owner) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 653.00 Tm (\(with an initial run on start-up\). Any tenant past its paid-through date plus a seven-day grace) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 638.00 Tm (of the biggest tenant\) returns 403. Regular tenant admins never see the platform plane, and) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 638.00 Tm (window is auto-suspended and its staff signed out at the next request. The scheduler only ever) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 623.00 Tm (the browser route at /admin redirects them out.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 606.00 Tm (•) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 606.00 Tm (The console is scoped: platform Super Admin sees across tenants; every tenant role sees only) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 591.00 Tm (inside its own Organization. A related fix ensures the tenant-level GET /api/auth/users endpoint) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 576.00 Tm (now filters by the caller's organization, so a store's Manager cannot enumerate users in) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 561.00 Tm (another store.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 544.00 Tm (•) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 544.00 Tm (Destructive actions are guarded twice: Suspend is reversible by Restore; Archive is reversible) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 529.00 Tm (by Reinstate; only Purge is permanent and it requires the exact tenant name typed as) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 514.00 Tm (confirmation, so an accidental click cannot destroy a customer's data.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 497.00 Tm (•) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 497.00 Tm (The four actions that can do real harm each ask for something extra before they run: Purge) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 482.00 Tm (needs the tenant's exact name, a refund needs a written reason, the off switch needs) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 467.00 Tm (MAINTENANCE typed, and resetting another operator's password needs that operator's exact) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 452.00 Tm (email. Buttons are disabled until the confirmation is present rather than relying on a dialog the) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 437.00 Tm (eye learns to skip.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 420.00 Tm (•) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 420.00 Tm (An operator cannot be deactivated from the console, and cannot reset their own password from) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 405.00 Tm (it. Blocking peers has to go through rotating their credential, which forces the harder) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 390.00 Tm (confirmation, and changing your own password through the console would let a borrowed) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 375.00 Tm (session silently take a second account rather than proving the first one.) Tj ET
-0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 358.00 Tm (•) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 358.00 Tm (Every platform write - plan assigned, payment recorded, refund issued, user created, blocked,) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 343.00 Tm (unblocked or reset, tenant inspected, switch flipped - is attributed to the operator's email, in the) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 328.00 Tm (tenant it affected. The console has no anonymous hand.) Tj ET
+BT /F1 11 Tf 1 0 0 1 64.00 623.00 Tm (writes status; it never deletes anything, so no automation can produce an irreversible outcome.) Tj ET
 0.11 0.19 0.44 rg
-BT /F2 13 Tf 1 0 0 1 64.00 305.00 Tm (Getting a Super Admin account) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 287.00 Tm (The account is bootstrapped automatically at every server start \(ensurePlatformAdmin\(\)\), which) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 272.00 Tm (upserts one by email so it is safe to repeat:) Tj ET
+BT /F2 13 Tf 1 0 0 1 64.00 597.00 Tm (Security model) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 252.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 579.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 252.00 Tm (In development, the fallback is platform@unifiedpos.com with the password printed once to the) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 579.00 Tm (Every route under /api/platform/* is wrapped in requireSuperAdmin middleware. An) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 237.00 Tm (server log.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 564.00 Tm (unauthenticated call returns 401; any authenticated non-SUPER_ADMIN call \(including Owner) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 549.00 Tm (of the biggest tenant\) returns 403. Regular tenant admins never see the platform plane, and) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 534.00 Tm (the browser route at /admin redirects them out.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 220.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 517.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 220.00 Tm (In production, the operator must set both PLATFORM_ADMIN_EMAIL and) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 517.00 Tm (The console is scoped: platform Super Admin sees across tenants; every tenant role sees only) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 205.00 Tm (PLATFORM_ADMIN_PASSWORD in the environment; without them the account is not created) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 502.00 Tm (inside its own Organization. A related fix ensures the tenant-level GET /api/auth/users endpoint) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 190.00 Tm (and the platform plane is unreachable.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 487.00 Tm (now filters by the caller's organization, so a store's Manager cannot enumerate users in) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 173.00 Tm (Because that development fallback is in the source file, in git history and in every deployment) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 158.00 Tm (archive built from them, it is not a secret - so production refuses to use it rather than merely) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 143.00 Tm (warning about it:) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 472.00 Tm (another store.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 123.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 455.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 123.00 Tm (At start-up the platform checks every SUPER_ADMIN account and loudly reports any that still) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 455.00 Tm (Destructive actions are guarded twice: Suspend is reversible by Restore; Archive is reversible) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 108.00 Tm (authenticates with the published fallback credential.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 440.00 Tm (by Reinstate; only Purge is permanent and it requires the exact tenant name typed as) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 425.00 Tm (confirmation, so an accidental click cannot destroy a customer's data.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 408.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 408.00 Tm (The four actions that can do real harm each ask for something extra before they run: Purge) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 393.00 Tm (needs the tenant's exact name, a refund needs a written reason, the off switch needs) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 378.00 Tm (MAINTENANCE typed, and resetting another operator's password needs that operator's exact) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 363.00 Tm (email. Buttons are disabled until the confirmation is present rather than relying on a dialog the) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 348.00 Tm (eye learns to skip.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 331.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 331.00 Tm (An operator cannot be deactivated from the console, and cannot reset their own password from) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 316.00 Tm (it. Blocking peers has to go through rotating their credential, which forces the harder) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 301.00 Tm (confirmation, and changing your own password through the console would let a borrowed) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 286.00 Tm (session silently take a second account rather than proving the first one.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 269.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 269.00 Tm (Every platform write - plan assigned, payment recorded, refund issued, user created, blocked,) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 254.00 Tm (unblocked or reset, tenant inspected, switch flipped - is attributed to the operator's email, in the) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 239.00 Tm (tenant it affected. The console has no anonymous hand.) Tj ET
+0.11 0.19 0.44 rg
+BT /F2 13 Tf 1 0 0 1 64.00 216.00 Tm (Getting a Super Admin account) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 198.00 Tm (The account is bootstrapped automatically at every server start \(ensurePlatformAdmin\(\)\), which) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 183.00 Tm (upserts one by email so it is safe to repeat:) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 163.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 163.00 Tm (In development, the fallback is platform@unifiedpos.com with the password printed once to the) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 148.00 Tm (server log.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 131.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 131.00 Tm (In production, the operator must set both PLATFORM_ADMIN_EMAIL and) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 116.00 Tm (PLATFORM_ADMIN_PASSWORD in the environment; without them the account is not created) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 101.00 Tm (and the platform plane is unreachable.) Tj ET
 0.35 0.38 0.43 rg
 0.35 0.38 0.43 rg
 BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
@@ -8113,38 +8115,50 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 136 0 R >>
 endobj
 136 0 obj
-<< /Length 2121 >>
+<< /Length 2858 >>
 stream
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 692.00 Tm (Because that development fallback is in the source file, in git history and in every deployment) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 677.00 Tm (archive built from them, it is not a secret - so production refuses to use it rather than merely) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 662.00 Tm (warning about it:) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 692.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 642.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 692.00 Tm (A sign-in for such an account is rejected in production with) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 642.00 Tm (At start-up the platform checks every SUPER_ADMIN account and loudly reports any that still) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 677.00 Tm (OPERATOR_DEFAULT_PASSWORD, even though the password is correct. The message) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 662.00 Tm (tells the operator to set PLATFORM_ADMIN_EMAIL and PLATFORM_ADMIN_PASSWORD to) Tj ET
-0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 647.00 Tm (a private credential and restart.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 627.00 Tm (authenticates with the published fallback credential.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 630.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 610.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 630.00 Tm (Supplying PLATFORM_ADMIN_PASSWORD is authoritative: on the next start the stored hash) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 610.00 Tm (A sign-in for such an account is rejected in production with) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 615.00 Tm (is rewritten whenever it no longer matches, and the account's live sessions are revoked as part) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 595.00 Tm (OPERATOR_DEFAULT_PASSWORD, even though the password is correct. The message) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 600.00 Tm (of that, which makes rotating a compromised operator credential a configuration change and a) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 580.00 Tm (tells the operator to set PLATFORM_ADMIN_EMAIL and PLATFORM_ADMIN_PASSWORD to) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 585.00 Tm (restart rather than a database edit.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 565.00 Tm (a private credential and restart.) Tj ET
 0.70 0.53 0.14 rg
-BT /F1 11 Tf 1 0 0 1 68.00 568.00 Tm (•) Tj ET
+BT /F1 11 Tf 1 0 0 1 68.00 548.00 Tm (•) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 568.00 Tm (The same rotation is available from the console itself, from Reset password on an operator) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 548.00 Tm (Supplying PLATFORM_ADMIN_PASSWORD is authoritative: on the next start the stored hash) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 84.00 553.00 Tm (row, for teams who would rather not touch the environment.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 533.00 Tm (is rewritten whenever it no longer matches, and the account's live sessions are revoked as part) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 536.00 Tm (The seed script creates the same account plus the four default Platform Plans in a fresh database,) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 518.00 Tm (of that, which makes rotating a compromised operator credential a configuration change and a) Tj ET
 0.08 0.08 0.09 rg
-BT /F1 11 Tf 1 0 0 1 64.00 521.00 Tm (so a first-time install and a live upgrade end up in the same place.) Tj ET
+BT /F1 11 Tf 1 0 0 1 84.00 503.00 Tm (restart rather than a database edit.) Tj ET
+0.70 0.53 0.14 rg
+BT /F1 11 Tf 1 0 0 1 68.00 486.00 Tm (•) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 486.00 Tm (The same rotation is available from the console itself, from Reset password on an operator) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 84.00 471.00 Tm (row, for teams who would rather not touch the environment.) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 454.00 Tm (The seed script creates the same account plus the four default Platform Plans in a fresh database,) Tj ET
+0.08 0.08 0.09 rg
+BT /F1 11 Tf 1 0 0 1 64.00 439.00 Tm (so a first-time install and a live upgrade end up in the same place.) Tj ET
 0.35 0.38 0.43 rg
 0.35 0.38 0.43 rg
 BT /F1 8.5 Tf 1 0 0 1 64.00 744.00 Tm (Unified POS - Manual of Use) Tj ET
@@ -8893,34 +8907,34 @@ xref
 0000365992 00000 n
 0000371594 00000 n
 0000371744 00000 n
-0000377523 00000 n
-0000377673 00000 n
-0000383757 00000 n
-0000383907 00000 n
-0000389661 00000 n
-0000389811 00000 n
-0000395747 00000 n
-0000395897 00000 n
-0000398072 00000 n
-0000398222 00000 n
-0000403014 00000 n
-0000403164 00000 n
-0000407916 00000 n
-0000408066 00000 n
-0000413066 00000 n
-0000413216 00000 n
-0000415325 00000 n
-0000415475 00000 n
-0000420686 00000 n
-0000420836 00000 n
-0000425131 00000 n
-0000425281 00000 n
-0000429281 00000 n
-0000429431 00000 n
-0000430686 00000 n
-0000430836 00000 n
+0000377416 00000 n
+0000377566 00000 n
+0000383532 00000 n
+0000383682 00000 n
+0000390037 00000 n
+0000390187 00000 n
+0000396106 00000 n
+0000396256 00000 n
+0000399168 00000 n
+0000399318 00000 n
+0000404110 00000 n
+0000404260 00000 n
+0000409012 00000 n
+0000409162 00000 n
+0000414162 00000 n
+0000414312 00000 n
+0000416421 00000 n
+0000416571 00000 n
+0000421782 00000 n
+0000421932 00000 n
+0000426227 00000 n
+0000426377 00000 n
+0000430377 00000 n
+0000430527 00000 n
+0000431782 00000 n
+0000431932 00000 n
 trailer
 << /Size 155 /Root 1 0 R /Info 6 0 R >>
 startxref
-432302
+433398
 %%EOF

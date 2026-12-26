@@ -727,7 +727,10 @@ export default function AdminPortalPage() {
               {history.map((h) => (
                 <tr key={h.id}>
                   <Td className="text-xs whitespace-nowrap">{new Date(h.createdAt).toLocaleString()}</Td>
-                  <Td>{h.organization?.name || '—'}</Td>
+                  {/* Three different things read as blank here, and the operator has to be
+                      able to tell them apart: a live tenant, a purged one, and an action that
+                      belonged to the platform itself (an operator sign-in, the off switch). */}
+                  <Td>{h.organization ? (h.organization.name || <span className="text-gray-400">deleted tenant</span>) : <span className="text-gray-400">Platform</span>}</Td>
                   <Td><Badge tone={h.action.includes('PURGE') || h.action.includes('SUSPEND') ? 'bad' : h.action.includes('RESTORE') || h.action.includes('PAYMENT') ? 'good' : 'neutral'}>{h.action}</Badge></Td>
                   <Td className="text-xs">{h.metadata?.by || 'system'}</Td>
                   <Td className="text-xs max-w-xs truncate"><JsonBox value={h.newValue} /></Td>

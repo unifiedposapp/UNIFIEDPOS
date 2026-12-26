@@ -34,6 +34,9 @@ suite('platform console capabilities (DB-gated)', () => {
   let ownerBEmail: string;
   let managerId: string;
   let managerEmail: string;
+  // An operator account with no tenant at all - the shape the platform's own credential
+  // has, and the reason the audit trail once silently dropped everything it did.
+  let rootEmail: string;
   const created = { plans: [] as string[], payments: [] as string[], users: [] as string[], orgs: [] as string[] };
 
   beforeAll(async () => {
@@ -76,7 +79,7 @@ suite('platform console capabilities (DB-gated)', () => {
     expect(mgr.status).toBe(201);
     managerId = mgr.body.data.id;
 
-    const rootEmail = `console-root-${rand()}@platform.test`;
+    rootEmail = `console-root-${rand()}@platform.test`;
     const root = await prisma.user.create({
       data: { email: rootEmail, name: 'Console Root', password: await bcrypt.hash('Console_Root_2026', 10), role: 'SUPER_ADMIN', isActive: true },
       select: { id: true },
@@ -92,6 +95,12 @@ suite('platform console capabilities (DB-gated)', () => {
       if (created.payments.length) await prisma.platformPayment.deleteMany({ where: { id: { in: created.payments } } }).catch(() => undefined);
       if (created.plans.length) await prisma.platformPlan.deleteMany({ where: { id: { in: created.plans } } }).catch(() => undefined);
       if (superUserId) await prisma.user.delete({ where: { id: superUserId } }).catch(() => undefined);
+      // The operator-plane rows carry no tenant, so the per-tenant cleanup below cannot
+      // reach them; and they are deleted by subject rather than by organizationId is null
+      // because other suites share this database concurrently.
+      if (superUserId) {
+        await prisma.auditEvent.deleteMany({ where: { resourceId: superUserId } }).catch(() => undefined);
+      }
       // Teardown order mirrors the existing platform suite: employees, then users,
       // then the tenants, with FK triggers disabled so a partially-built fixture
       // cannot strand rows for the next run.
@@ -370,6 +379,39 @@ suite('platform console capabilities (DB-gated)', () => {
     }
   });
 
+  it('audits what the operator plane does, and shows it only to the platform', async () => {
+    // An account that can stop the whole platform used to leave no trace: an audit row
+    // required a tenant, and an operator belongs to none, so the write was skipped. This
+    // is the log of everything changed being true for the plane with the most power.
+    const login = await request(app).post('/api/auth/login').send({ email: rootEmail, password: 'Console_Root_2026' });
+    expect(login.status).toBe(200);
+
+    const [row] = await prisma.auditEvent.findMany({
+      where: { action: 'USER_LOGIN', resourceId: superUserId },
+      orderBy: { createdAt: 'desc' },
+      take: 1,
+    });
+    expect(row, 'the sign-in must be recorded').toBeTruthy();
+    expect(row.organizationId).toBeNull();
+    expect((row.metadata as { by?: string; ip?: string }).by).toBe(rootEmail);
+
+    // It reaches the console feed, which is the only place it can be read, and reads as
+    // a platform action rather than a tenant with a missing name.
+    const feed = await request(app).get('/api/platform/history?scope=all&limit=300').set(bearer(superToken));
+    expect(feed.status).toBe(200);
+    const hit = feed.body.data.find((h: { id: string }) => h.id === row.id);
+    expect(hit, 'the operator sign-in must appear in the change feed').toBeTruthy();
+    expect(hit.organization).toBeNull();
+    expect(hit.organizationName).toBeNull();
+
+    // No tenant may see it, through either tenant-facing door.
+    const asOwner = await request(app).get('/api/audit?action=USER_LOGIN').set(bearer(ownerToken));
+    expect(asOwner.status).toBe(200);
+    expect(asOwner.body.data.items.some((i: { id: string }) => i.id === row.id)).toBe(false);
+    const scoped = await request(app).get(`/api/platform/history?scope=all&organizationId=${orgA}&limit=300`).set(bearer(superToken));
+    expect(scoped.body.data.some((h: { id: string }) => h.id === row.id)).toBe(false);
+  });
+
   it('shows lifecycle actions by default and everything when asked', async () => {
     const lifecycle = await request(app).get('/api/platform/history?limit=200').set(bearer(superToken));
     expect(lifecycle.status).toBe(200);
@@ -490,6 +532,26 @@ suite('platform console capabilities (DB-gated)', () => {
     expect(state.status).toBe(200);
     expect(state.body.data.enabled).toBe(false);
     expect(state.body.data.log[0]).toMatchObject({ by: expect.any(String), enabled: false });
+  });
+
+  it('lists the off-switch flips in every view of the feed, including everything', async () => {
+    // The switch is the most consequential action on the platform, so hiding it from the
+    // widest view - which is what asking for everything means - was backwards.
+    const all = await request(app).get('/api/platform/history?scope=all&limit=300').set(bearer(superToken));
+    expect(all.status).toBe(200);
+    const flips = all.body.data.filter((h: { action: string }) => h.action === 'PLATFORM_MAINTENANCE_UPDATED');
+    expect(flips.length).toBeGreaterThanOrEqual(1);
+    expect(flips[0]).toMatchObject({ resourceType: 'PLATFORM', organizationId: null, organizationName: null });
+    expect(flips[0].metadata.by).toBeTruthy();
+
+    const byAction = await request(app).get('/api/platform/history?action=PLATFORM_MAINTENANCE_UPDATED').set(bearer(superToken));
+    expect(byAction.status).toBe(200);
+    expect(byAction.body.data.length).toBeGreaterThanOrEqual(1);
+    expect(byAction.body.data.every((h: { resourceType: string }) => h.resourceType === 'PLATFORM')).toBe(true);
+
+    // A view narrowed to one tenant stays tenant-only: platform rows belong to no one.
+    const scoped = await request(app).get(`/api/platform/history?scope=all&organizationId=${orgA}&limit=50`).set(bearer(superToken));
+    expect(scoped.body.data.some((h: { action: string }) => h.action === 'PLATFORM_MAINTENANCE_UPDATED')).toBe(false);
   });
 
   it('publishes the switch state to anyone, without a token, on an endpoint the gate never blocks', async () => {

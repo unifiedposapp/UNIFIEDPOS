@@ -1010,30 +1010,37 @@ router.get('/history', async (req: AuthRequest, res: Response) => {
     const names = await orgNames(events.map((e) => e.organizationId));
     const rows = events.map((e) => ({
       ...e,
-      organizationName: names.get(e.organizationId) ?? null,
-      // Kept for the console's existing renderers. Resolved by hand rather than as
-      // a required relation: one audit row whose tenant was purged used to throw
-      // "Field organization is required to return data" and blank the whole feed.
-      organization: { id: e.organizationId, name: names.get(e.organizationId) ?? null },
+      organizationName: (e.organizationId ? names.get(e.organizationId) : null) ?? null,
+      // Kept for the console's existing renderers. Resolved by hand rather than as a
+      // required relation: one audit row whose tenant was purged used to throw
+      // "Field organization is required to return data" and blank the whole feed. A null
+      // tenant is honest here - the action was the platform's own, not a merchant's.
+      organization: e.organizationId
+        ? { id: e.organizationId, name: names.get(e.organizationId) ?? null }
+        : null,
     }));
 
     // Platform-wide switches are not tenant audit rows, so the off-switch history is
-    // merged in here rather than lost.
+    // merged in here rather than lost. It belongs in every view that is not narrowed to
+    // one tenant or to some other action - including scope=all, where it used to be
+    // dropped, which had the widest view of everything hiding the widest action.
     const flips =
-      !organizationId && !action && scope !== 'all'
-        ? (await getMaintenanceLog()).map((c, i) => ({
-            id: `maintenance:${c.at}:${i}`,
-            action: 'PLATFORM_MAINTENANCE_UPDATED',
-            resourceType: 'PLATFORM',
-            resourceId: null as string | null,
-            previousValue: null,
-            newValue: { enabled: c.enabled, message: c.message, until: c.until },
-            metadata: { by: c.by },
-            createdAt: new Date(c.at),
-            organizationId: null as string | null,
-            organizationName: null as string | null,
-            organization: null as { id: string; name: string | null } | null,
-          }))
+      !organizationId && (!action || action === 'PLATFORM_MAINTENANCE_UPDATED')
+        ? (await getMaintenanceLog())
+            .filter((c) => !days || new Date(c.at) >= addDays(new Date(), -days))
+            .map((c, i) => ({
+              id: `maintenance:${c.at}:${i}`,
+              action: 'PLATFORM_MAINTENANCE_UPDATED',
+              resourceType: 'PLATFORM',
+              resourceId: null as string | null,
+              previousValue: null,
+              newValue: { enabled: c.enabled, message: c.message, until: c.until },
+              metadata: { by: c.by },
+              createdAt: new Date(c.at),
+              organizationId: null as string | null,
+              organizationName: null as string | null,
+              organization: null as { id: string; name: string | null } | null,
+            }))
         : [];
     const merged = [...rows, ...flips]
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())

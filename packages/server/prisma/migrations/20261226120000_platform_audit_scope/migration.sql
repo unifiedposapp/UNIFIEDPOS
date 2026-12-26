@@ -1,0 +1,15 @@
+-- The operator's own actions had nowhere to be written.
+--
+-- audit_events.organizationId was required, so every action taken by an account that
+-- belongs to no tenant - an operator sign-in, a sign-out, a credential reset issued
+-- from the console - was dropped by the trail rather than stored. "Log of everything
+-- changed" therefore excluded the plane with the most power on the platform.
+--
+-- Null now means "this belonged to the platform, not to a tenant". Tenant-facing audit
+-- routes all filter on organizationId, so these rows stay invisible from inside a tenant
+-- and are readable only through the platform console.
+--
+-- The foreign key is deliberately left alone: it keeps ON DELETE RESTRICT, so purging a
+-- tenant still has to account for its audit rows instead of quietly relabelling them as
+-- platform actions. Nothing here rewrites existing data - the column only widens.
+ALTER TABLE "audit_events" ALTER COLUMN "organizationId" DROP NOT NULL;

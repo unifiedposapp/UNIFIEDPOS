@@ -878,7 +878,11 @@ model TimeEntry {
 
 model AuditEvent {
   id             String   @id @default(uuid())
-  organizationId String
+  // Null means the action belonged to the platform itself rather than to a tenant:
+  // an operator sign-in, a credential reset with no tenant context, the off switch.
+  // Tenant-facing audit routes always filter on organizationId, so those rows are
+  // unreadable from inside a tenant and visible only to the platform console.
+  organizationId String?
   actorId        String? // employee who performed action
   deviceId       String?
   action         String // REFUND_CREATED, DISCOUNT_APPLIED, PRICE_CHANGED, etc.
@@ -889,7 +893,11 @@ model AuditEvent {
   metadata       Json?
   createdAt      DateTime @default(now())
 
-  organization Organization @relation(fields: [organizationId], references: [id])
+  // The referential actions are spelled out because making the column optional would
+  // otherwise silently switch the constraint from RESTRICT to SET NULL: a tenant purge
+  // would then rewrite its audit rows into platform-level ones, and "deleted tenant" -
+  // which is what actually happened - would be indistinguishable from "the operator did it".
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   actor        Employee?    @relation(fields: [actorId], references: [id])
 
   @@index([organizationId, resourceType, resourceId])

@@ -218,6 +218,7 @@ router.post('/reset-password', authRateLimiter, validateRequest(resetPasswordSch
       userId: user.id,
       action: 'PASSWORD_RESET',
       newValue: { email: user.email },
+      actorEmail: user.email,
       metadata: { via: 'self-serve token', sessionsRevoked: true },
     });
 
@@ -259,6 +260,7 @@ router.post('/login', loginRateLimiter, validateRequest(loginSchema), async (req
         userId: user.id,
         action: 'USER_LOGIN_FAILED',
         newValue: { email, attempts: user.failedLoginAttempts + 1 },
+        actorEmail: email,
         metadata: { ip: req.ip, locked: attempts >= 5 },
       });
       res.status(401).json({ success: false, error: lock ? 'Too many failed attempts. Account locked for 15 minutes.' : 'Invalid credentials' });
@@ -556,6 +558,7 @@ router.post('/logout', async (req: AuthRequest, res: Response) => {
       organizationId: claims.organizationId ?? null,
       actorId: claims.employeeId ?? null,
       newValue: { email: claims.email ?? null },
+      actorEmail: claims.email ?? null,
       metadata: { sessionsRevoked: revoked },
     });
   }
@@ -601,6 +604,7 @@ async function noteSignIn(
     organizationId: employee?.organizationId ?? null,
     actorId: employee?.id ?? null,
     newValue: { email: user.email, role: user.role },
+    actorEmail: user.email,
     metadata: { ip },
   });
 }
@@ -608,9 +612,13 @@ async function noteSignIn(
 /**
  * Best-effort audit write for the sign-in surface. createAuditEvent here is the
  * strict variant (it propagates constraint violations), and no audit failure may
- * convert a working authentication into a 500, so every write is contained. An
- * account with no employee record — the platform operator — has no tenant row to
- * write and is skipped rather than faked.
+ * convert a working authentication into a 500, so every write is contained.
+ *
+ * An account with no employee record - the platform operator - is written with a null
+ * tenant, which is what "this action belonged to the platform" means in this table. It
+ * used to be skipped, which left the only account able to stop the whole platform with no
+ * sign-in trail at all; a null row cannot leak into a tenant's own audit log, because
+ * every tenant-facing audit query filters on its organizationId.
  */
 async function auditTrail(input: {
   userId: string;
@@ -619,6 +627,8 @@ async function auditTrail(input: {
   metadata?: Record<string, unknown>;
   organizationId?: string | null;
   actorId?: string | null;
+  /** Named in the log as the account the action concerns, so "By" is not just "system". */
+  actorEmail?: string | null;
 }): Promise<void> {
   try {
     let organizationId = input.organizationId ?? null;
@@ -631,7 +641,6 @@ async function auditTrail(input: {
       organizationId = organizationId ?? employee?.organizationId ?? null;
       actorId = actorId ?? employee?.id ?? null;
     }
-    if (!organizationId) return;
     await createAuditEvent({
       organizationId,
       ...(actorId ? { actorId } : {}),
@@ -639,7 +648,7 @@ async function auditTrail(input: {
       resourceType: 'USER',
       resourceId: input.userId,
       newValue: input.newValue,
-      metadata: input.metadata,
+      metadata: input.actorEmail ? { ...input.metadata, by: input.actorEmail } : input.metadata,
     });
   } catch (error) {
     console.error(`[auth] audit write failed for ${input.action}:`, error);
