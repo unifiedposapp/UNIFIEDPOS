@@ -141,30 +141,19 @@ jobs:
   db-validate:
     name: Prisma migration validation
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        # ECR Public mirrors Docker Hub's official library namespace image-for-image
-        # and has no anonymous-pull quota. GitHub-hosted runners share egress IPs, so
-        # pulling `postgres:16-alpine` from the hub can fail 429 at "Initialize
-        # containers" - which kills the job before a single test step runs and looks
-        # exactly like a code regression. Keep the tag identical to the hub version.
-        image: public.ecr.aws/docker/library/postgres:16-alpine
-        env:
-          POSTGRES_USER: pos
-          POSTGRES_PASSWORD: pos
-          POSTGRES_DB: unified_pos_ci
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U pos"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
     env:
       DATABASE_URL: postgresql://pos:pos@localhost:5432/unified_pos_ci?schema=public
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      # Not a `services:` container: see .github/actions/start-postgres. A throttled
+      # registry used to fail this job at "Initialize containers" with no retry and no
+      # test output, which is indistinguishable from a migration regression.
+      - name: Start Postgres
+        uses: ./.github/actions/start-postgres
+        with:
+          database: unified_pos_ci
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -192,34 +181,20 @@ jobs:
   integration:
     name: DB-gated integration suites
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        # ECR Public mirrors Docker Hub's official library namespace image-for-image
-        # and has no anonymous-pull quota. GitHub-hosted runners share egress IPs, so
-        # pulling `postgres:16-alpine` from the hub can fail 429 at "Initialize
-        # containers" - which kills the job before a single test step runs and looks
-        # exactly like a code regression. Keep the tag identical to the hub version.
-        image: public.ecr.aws/docker/library/postgres:16-alpine
-        env:
-          POSTGRES_USER: pos
-          POSTGRES_PASSWORD: pos
-          POSTGRES_DB: unified_pos_it
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U pos"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
     env:
       # session_replication_role in the isolation-suite teardown needs a superuser;
-      # the service container's postgres user is one.
+      # the Postgres container's pos user is one.
       DATABASE_URL: postgresql://pos:pos@localhost:5432/unified_pos_it?schema=public
       ENCRYPTION_KEY: ${{ secrets.CI_ENCRYPTION_KEY || '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef' }}
       RUN_DB_TESTS: '1'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Start Postgres
+        uses: ./.github/actions/start-postgres
+        with:
+          database: unified_pos_it
 
       - name: Setup Node
         uses: actions/setup-node@v4

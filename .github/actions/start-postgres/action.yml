@@ -1,0 +1,91 @@
+name: Start Postgres
+description: >-
+  Bring up a pinned Postgres 16 on localhost:5432 for the database-backed jobs.
+  Exists because a `services:` container is initialised before the first step and
+  GitHub gives that pull no retry of its own.
+
+inputs:
+  database:
+    description: Database created inside the container.
+    required: true
+  image:
+    description: Preferred image; mirrors are tried when it cannot be pulled.
+    required: false
+    default: public.ecr.aws/docker/library/postgres:16-alpine
+
+runs:
+  using: composite
+  steps:
+    # GitHub-hosted runners share a small set of egress IPs, so any single registry
+    # can answer 429 to a whole fleet at once. Two jobs in this repository have died
+    # that way at "Initialize containers": every test step was skipped, the run was
+    # red, and nothing in the log said the code had been touched. Pulling inside a
+    # step instead means the same throttling costs a retry rather than a job, and a
+    # dead registry costs a fall-through to the next one.
+    - name: Pull a Postgres image that answers
+      shell: bash
+      run: |
+        set -uo pipefail
+        # Every candidate has to be the official image: the run step below speaks the
+        # POSTGRES_USER/POSTGRES_PASSWORD/POSTGRES_DB dialect, and a re-packaged variant
+        # (Bitnami and friends) renames those variables and would start with a different
+        # superuser, which fails as a mysterious readiness timeout rather than obviously.
+        CANDIDATES=(
+          "${{ inputs.image }}"
+          "mirror.gcr.io/library/postgres:16-alpine"
+          "postgres:16-alpine"
+        )
+        for image in "${CANDIDATES[@]}"; do
+          for attempt in 1 2 3; do
+            if docker pull --quiet "$image"; then
+              echo "PG_IMAGE=$image" >> "$GITHUB_ENV"
+              echo "using $image"
+              exit 0
+            fi
+            echo "$image attempt $attempt did not pull"
+            sleep $((attempt * 5))
+          done
+        done
+        echo "::error::no Postgres registry answered (tried: ${CANDIDATES[*]})"
+        exit 1
+
+    - name: Start it and wait for readiness
+      shell: bash
+      run: |
+        set -euo pipefail
+        DB='${{ inputs.database }}'
+        if ! [[ "$DB" =~ ^[A-Za-z0-9_]+$ ]]; then
+          echo "::error::unsafe database name: $DB"
+          exit 1
+        fi
+        docker rm -f pg-ci >/dev/null 2>&1 || true
+        # POSTGRES_USER is a superuser, which is what the isolation suite's teardown
+        # (session_replication_role) and the orphan-row fixture (trigger disable) need.
+        # Readiness comes from the container health status rather than pg_isready on the
+        # loopback socket, because initdb runs a temporary server on that same socket.
+        docker run -d --name pg-ci \
+          -p 5432:5432 \
+          -e POSTGRES_USER=pos \
+          -e POSTGRES_PASSWORD=pos \
+          -e POSTGRES_DB="$DB" \
+          --health-cmd "pg_isready -U pos -d $DB" \
+          --health-interval 2s \
+          --health-timeout 5s \
+          --health-retries 30 \
+          "$PG_IMAGE"
+        for i in $(seq 1 120); do
+          state=$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' pg-ci)
+          if [ "$state" = healthy ]; then
+            echo "postgres ready after ${i}s"
+            exit 0
+          fi
+          if ! docker inspect -f '{{.State.Running}}' pg-ci | grep -q true; then
+            echo "::error::postgres container exited before becoming ready"
+            docker logs pg-ci || true
+            exit 1
+          fi
+          sleep 1
+        done
+        echo "::error::postgres never became ready"
+        docker logs pg-ci || true
+        exit 1
