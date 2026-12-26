@@ -19,6 +19,8 @@ function goodProdEnv(over: EnvLike = {}): EnvLike {
     METRICS_TOKEN: 'scrape-token',
     RESEND_API_KEY: 're_123',
     STRIPE_SECRET_KEY: 'sk_live_123',
+    PLATFORM_ADMIN_EMAIL: 'root@example.com',
+    PLATFORM_ADMIN_PASSWORD: 'Rotated_Operator_9',
     ...over,
   };
 }
@@ -70,12 +72,28 @@ describe('reviewProductionConfig', () => {
     expect(reviewProductionConfig(env).ok).toBe(true); // both are warnings
   });
 
+  it('fails production when the platform operator credential is missing or published', () => {
+    const unset = reviewProductionConfig(goodProdEnv({ PLATFORM_ADMIN_EMAIL: undefined, PLATFORM_ADMIN_PASSWORD: undefined }));
+    expect(unset.findings.find((f) => f.code === 'platform_admin_unconfigured')?.severity).toBe('error');
+    expect(unset.ok).toBe(false);
+
+    // Blank counts as unset, matching the docker-compose `${VAR:-}` convention.
+    expect(codes(goodProdEnv({ PLATFORM_ADMIN_PASSWORD: '   ' }))).toContain('platform_admin_unconfigured');
+
+    const published = reviewProductionConfig(goodProdEnv({ PLATFORM_ADMIN_PASSWORD: 'Platform_2025' }));
+    expect(published.findings.find((f) => f.code === 'platform_admin_default_password')?.severity).toBe('error');
+    expect(published.ok).toBe(false);
+  });
+
   it('never fails a non-production review, even with everything missing', () => {
     const review = reviewProductionConfig({ NODE_ENV: 'development' });
     expect(review.isProduction).toBe(false);
     expect(review.ok).toBe(true);
     // It still surfaces the missing secrets for awareness.
     expect(review.findings.map((f) => f.code)).toContain('database_url_missing');
+    // The operator credential is deliberately NOT flagged outside production, where
+    // the repository's fallback account is the intended way in.
+    expect(review.findings.map((f) => f.code)).not.toContain('platform_admin_unconfigured');
   });
 });
 

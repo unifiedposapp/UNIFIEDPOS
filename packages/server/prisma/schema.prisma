@@ -131,12 +131,62 @@ model PlatformPayment {
   reference          String?
   periodCoveredUntil DateTime
   recordedById       String?
+  // Refunding a tenant's platform fee is the operator's own money movement (it is
+  // NOT a merchant refunding its customer). Modelled on the payment row rather
+  // than as a negative ledger entry so revenue can never double-count it.
+  refundedAmount     Decimal  @default(0) @db.Decimal(14, 2)
+  refundedAt         DateTime?
+  refundedById       String?
+  refundReason       String?
   createdAt          DateTime @default(now())
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([organizationId])
   @@map("platform_payments")
+}
+
+// Every persisted 5xx with the caller attached, so the platform console can answer
+// "what broke, and who hit it" without needing Sentry configured. Deliberately
+// relation-free: organizationId/userId are plain strings on purpose, because a
+// required Prisma relation turns any row whose tenant was purged into a
+// "Field organization is required to return data" 500 that kills the whole feed.
+model ErrorEvent {
+  id               String   @id @default(uuid())
+  createdAt        DateTime @default(now())
+  method           String
+  path             String
+  statusCode       Int
+  message          String
+  stack            String?
+  requestId        String?
+  ip               String?
+  userAgent        String?
+  userId           String?
+  userEmail        String?
+  userRole         String?
+  organizationId   String?
+  organizationName String?
+  ackedAt          DateTime?
+  ackedById        String?
+
+  @@index([createdAt])
+  @@index([statusCode, createdAt])
+  @@index([userId, createdAt])
+  @@index([organizationId, createdAt])
+  @@map("error_events")
+}
+
+// Platform-wide switches an operator can flip without a redeploy. Today only
+// "maintenance" (the global off switch) is stored here; keeping it in the
+// database rather than in an env var is what makes it instant and reversible.
+model PlatformSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+  updatedBy String?
+
+  @@map("platform_settings")
 }
 
 model Location {
@@ -245,6 +295,8 @@ model User {
   mfaEnabled          Boolean   @default(false)
   failedLoginAttempts Int       @default(0) // §37 account-lockout counter
   lockedUntil         DateTime? // §37 temporary lockout expiry
+  lastLoginAt         DateTime? // platform console: when this account last signed in
+  lastLoginIp         String? // platform console: source address of that sign-in
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
 

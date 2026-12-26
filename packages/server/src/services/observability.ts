@@ -58,11 +58,22 @@ const PROBE_PATHS = new Set(['/api/health', '/api/ready', '/api/metrics']);
 let eligibleTotal = 0; // served or failed user traffic - the SLI denominator
 let eligibleGoodTotal = 0; // eligible and not a server-side failure
 let shedTotal = 0; // 429 on user traffic - a working control, not downtime
+let maintenanceTotal = 0; // 503 from the platform off switch - a decision, not downtime
 let probeExcludedTotal = 0; // any response on a monitoring path
 
 function isProbePath(path: string): boolean {
   const bare = path.split('?')[0];
-  return PROBE_PATHS.has(bare) || bare === '/api/v1/health' || bare === '/api/v1/ready' || bare === '/api/v1/metrics';
+  return (
+    PROBE_PATHS.has(bare) ||
+    bare === '/api/v1/health' ||
+    bare === '/api/v1/ready' ||
+    bare === '/api/v1/metrics' ||
+    // The status probe is how the SPA learns maintenance ended. Counting it as user
+    // traffic would make a maintenance window look *healthy* here and an outage in
+    // the tenant ratio at the same time, which is the opposite of honest.
+    bare === '/api/status' ||
+    bare === '/api/v1/status'
+  );
 }
 // Rolling per-minute traffic, so the adaptive limiter can see 429 pressure
 // without a database round trip on every request.
@@ -135,6 +146,7 @@ type Cumulative = {
   eligible: number;
   eligibleGood: number;
   shed: number;
+  maintenance: number;
   probeExcluded: number;
   byClass: Record<string, number>;
   latencyBuckets: Record<string, number>;
@@ -153,6 +165,7 @@ function cumulativeNow(): Cumulative {
     eligible: eligibleTotal,
     eligibleGood: eligibleGoodTotal,
     shed: shedTotal,
+    maintenance: maintenanceTotal,
     probeExcluded: probeExcludedTotal,
     byClass: { ...byClass },
     latencyBuckets: { ...latencyCumulative },
@@ -183,6 +196,8 @@ export function sampleWindow(): {
     /** Eligible traffic that failed server-side (429s and probes never appear here). */
     eligibleBad: number;
     shed: number;
+    /** Requests stopped by the platform maintenance switch: excluded, per /legal/sla section 4. */
+    maintenance: number;
     probe: number;
   };
   byClass: Record<string, number>;
@@ -214,6 +229,7 @@ export function sampleWindow(): {
       eligibleGood,
       eligibleBad: Math.max(0, eligible - eligibleGood),
       shed: now.shed - prev.shed,
+      maintenance: now.maintenance - prev.maintenance,
       probe: now.probeExcluded - prev.probeExcluded,
     },
     byClass: classDeltas,
@@ -241,6 +257,7 @@ function emptySample(): Cumulative {
     eligible: 0,
     eligibleGood: 0,
     shed: 0,
+    maintenance: 0,
     probeExcluded: 0,
     byClass: {},
     latencyBuckets: Object.fromEntries(LATENCY_BOUNDS.map((b) => [String(b), 0])),
@@ -271,11 +288,46 @@ export async function initObservability(): Promise<void> {
   }
 }
 
-/** Report an uncaught error to Sentry (no-op when unconfigured). */
-export function captureException(err: unknown): void {
+/**
+ * Report an uncaught error to Sentry (no-op when unconfigured). The optional
+ * context attaches the acting account, request id and route, so a Sentry issue
+ * answers "who hit it" the same way the /api/platform/errors feed does instead of
+ * showing an anonymous stack.
+ */
+export function captureException(
+  err: unknown,
+  context?: {
+    user?: { id?: string | null; email?: string | null; role?: string | null } | null;
+    requestId?: string | null;
+    method?: string;
+    path?: string;
+    statusCode?: number;
+  },
+): void {
   if (!process.env.SENTRY_DSN) return;
   const moduleName = process.env.SENTRY_MODULE || '@sentry/node';
-  import(moduleName).then((S: any) => S.captureException?.(err)).catch(() => { /* ignore */ });
+  import(moduleName).then((S: any) => {
+    const tags: Record<string, string> = {};
+    if (context?.requestId) tags.requestId = String(context.requestId);
+    if (context?.method) tags.method = String(context.method);
+    if (context?.path) tags.route = String(context.path).split('?')[0];
+    if (context?.statusCode) tags.statusCode = String(context.statusCode);
+    const user = context?.user;
+    if (!user?.id && !Object.keys(tags).length) {
+      S.captureException?.(err);
+      return;
+    }
+    if (typeof S.withScope !== 'function') {
+      S.captureException?.(err);
+      return;
+    }
+    S.withScope((scope: any) => {
+      if (user?.id) scope.setUser?.({ id: user.id, email: user.email ?? undefined });
+      if (Object.keys(tags).length) scope.setTags?.(tags);
+      if (user?.role) scope.setTag?.('userRole', String(user.role));
+      S.captureException?.(err);
+    });
+  }).catch(() => { /* ignore */ });
 }
 
 /** Counts requests, status classes, latency buckets and in-flight load. Mount early. */
@@ -290,7 +342,10 @@ export function metricsMiddleware(_req: Request, res: Response, next: NextFuncti
     inFlight = Math.max(0, inFlight - 1);
     const cls = `${String(res.statusCode)[0]}xx`;
     byClass[cls] = (byClass[cls] || 0) + 1;
-    if (res.statusCode >= 500) errorsTotal++;
+    // The gate marks its own rejections, because a 503 that was decided is not a
+    // 503 that happened: it must not raise the error rate or burn an error budget.
+    const stopped = (res as { maintenanceRejection?: boolean }).maintenanceRejection === true;
+    if (res.statusCode >= 500 && !stopped) errorsTotal++;
     if (res.statusCode === 429) {
       throttledTotal++;
       recordMinute('throttled');
@@ -298,6 +353,7 @@ export function metricsMiddleware(_req: Request, res: Response, next: NextFuncti
     // Exactly one measurement class per response, in the order the SLA states
     // the exclusions: monitoring traffic first, then deliberate rejections.
     if (probe) probeExcludedTotal++;
+    else if (stopped) maintenanceTotal++;
     else if (res.statusCode === 429) shedTotal++;
     else {
       eligibleTotal++;
@@ -305,7 +361,7 @@ export function metricsMiddleware(_req: Request, res: Response, next: NextFuncti
     }
     // Duration is recorded for eligible traffic only, so the p95 objective
     // describes requests we actually undertook to serve.
-    if (probe || res.statusCode === 429) return;
+    if (probe || stopped || res.statusCode === 429) return;
     const ms = Number((process.hrtime.bigint() - started) / 1_000_000n);
     latencySumMs += ms;
     latencyCount++;
@@ -457,12 +513,14 @@ export function getMetricsSnapshot() {
       errorsTotal,
       throttledTotal,
       probeTotal,
+      maintenanceTotal,
       // What the published SLA actually measures, and what it leaves out.
       measurement: {
         eligible: eligibleTotal,
         eligibleGood: eligibleGoodTotal,
         eligibleBad: Math.max(0, eligibleTotal - eligibleGoodTotal),
         shed: shedTotal,
+        maintenance: maintenanceTotal,
         probe: probeExcludedTotal,
       },
       inFlight,
@@ -668,11 +726,15 @@ export function renderMetrics(): string {
     '# HELP pos_http_probe_total Health/readiness/metrics probe requests (excluded from the availability SLI).',
     '# TYPE pos_http_probe_total counter',
     `pos_http_probe_total ${probeTotal}`,
-    '# HELP pos_http_measured_requests_total Responses by SLA measurement class (eligible|eligible_good|shed|probe).',
+    '# HELP pos_http_maintenance_total Requests refused by the platform maintenance switch (excluded from the availability SLI).',
+    '# TYPE pos_http_maintenance_total counter',
+    `pos_http_maintenance_total ${maintenanceTotal}`,
+    '# HELP pos_http_measured_requests_total Responses by SLA measurement class (eligible|eligible_good|shed|maintenance|probe).',
     '# TYPE pos_http_measured_requests_total counter',
     `pos_http_measured_requests_total{class="eligible"} ${eligibleTotal}`,
     `pos_http_measured_requests_total{class="eligible_good"} ${eligibleGoodTotal}`,
     `pos_http_measured_requests_total{class="shed"} ${shedTotal}`,
+    `pos_http_measured_requests_total{class="maintenance"} ${maintenanceTotal}`,
     `pos_http_measured_requests_total{class="probe"} ${probeExcludedTotal}`,
   );
 

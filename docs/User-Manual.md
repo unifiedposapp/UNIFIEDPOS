@@ -974,16 +974,19 @@ Where a merchant's Owner administers their business, a Super Admin administers t
 
 ### The console at a glance
 
-The header shows six live counters sourced from the platform overview endpoint:
+The header shows seven live counters sourced from the platform overview endpoint:
 
 - **Tenants** - every Organization on the platform.
 - **Active** - tenants currently covered by a paid period.
 - **Trialing** - tenants in their free trial window.
-- **Suspended** - tenants past the grace window, whether by operator action or by the scheduler.
+- **Suspended** - tenants past the grace window, whether by operator action or by the scheduler. Past-due accounts are counted in here as well, because to a member of staff trying to open a register the two states have the same consequence.
 - **MRR** - the sum of each active tenant's plan normalised to a monthly figure (yearly tiers divide by twelve).
-- **Lifetime revenue** - the total across every PlatformPayment recorded on the platform.
+- **Lifetime revenue** - the total across every PlatformPayment recorded on the platform, net of anything refunded.
+- **Faults 24h** - how many server errors the API produced in the last day. It reads calm at zero and turns amber on the first non-zero value, because a platform that has produced an error in the last 24 hours is a platform with something to look at.
 
-Below the counters, five tabs organise the console: Accounts, Users, Billing, Revenue and History.
+To the right of the header sits the **Maintenance** control described under "The global off switch" further down. It is the only button on this screen that changes what every merchant on the platform experiences at once, so it is deliberately kept away from the tabs where the everyday work happens, and it changes label to **Traffic stopped** while it is engaged.
+
+Six tabs organise the console: Accounts, Users, Plans & Payments, Revenue, History and Errors.
 
 ### Accounts
 
@@ -997,28 +1000,94 @@ The Accounts tab lists every tenant with its owner, current platform plan, user 
 - **Archive** - recoverable soft-delete. Nothing is destroyed; only reinstated by an explicit Reinstate action.
 - **Reinstate** - recover an archived or cancelled tenant.
 - **Purge permanently** - the irreversible action. Requires the operator to type the tenant's exact name into the confirmation dialog. Cascade-deletes the tenant's users, employees, orders, payments, subscriptions, audit log and everything else. A purge is logged to the server console before the delete runs (the audit row itself cascades with the tenant), which is the only durable record that the tenant ever existed. Use Archive unless a regulator or a court order requires erasure.
+- **Inspect** - the read-only tenant drill-down described under "Seeing what a tenant sees".
 
-### Users
+### Users: the roster of everyone
 
-The Users tab is the cross-tenant people view - every account on the platform, which Organization they belong to, and their role. Regular tenants see only their own staff on their own Employees page; this is the operator's global roster.
+The Users tab is the cross-tenant people view - every account on the platform, whichever Organization owns it. Regular tenants see only their own staff on their own Employees page; this is the operator's list of everyone.
 
+Each row carries the account name, the email (with an **MFA** marker where a second factor protects it), the role, the tenant it belongs to together with that tenant's plan and status, **Signup** - the day the account was created, with the exact timestamp on hover - **Last login**, and whether the account is enabled. The last-login cell is written as an age (*4 hours ago*, *3 weeks ago*) rather than a raw date, because the question an operator is asking is how stale an account is; hovering gives the precise moment **and the IP address the sign-in came from**, which is what you want when an owner reports that a receipt was issued they know nothing about. An account that has never signed in reads **never** instead of a blank cell, so a seat that was provisioned and never used is visible at a glance.
+
+- **Search bar** - one box, labelled *Find anyone: name / email / tenant*. It matches a fragment of an email address, a person's own name case-insensitively, or a **tenant name** - typing a store's name returns that store's staff, which is the shortest path from an emailed support ticket to the accounts involved. A separate dropdown filters by role, from Cashier up to SUPER_ADMIN, and a refresh button re-reads without losing the query. When a search matches more accounts than one page carries, the table says so in words - *Showing the newest 25 of 340 matching accounts, narrow the search to reach the rest* - rather than letting a truncated list be mistaken for a complete one. A search that matches nothing names the query it could not find.
 - **Add user** - create a new account inside any existing Organization with a chosen tenant role (Owner, Admin, Manager or Cashier). Super Admin is deliberately **not** on the list; the platform-admin credential is bootstrapped once via `ensurePlatformAdmin()` on server start and cannot be granted from the console. Every created user is written to the target tenant's audit log with the operator's email as the actor.
-- **Deactivate / Reactivate** - toggle a user's ability to sign in. Deactivating is not destructive; historic sales and refunds still attribute to them.
+- **Deactivate / Reactivate** - the block button. It removes the account's ability to sign in **and** ends every session it already holds, on every device, at that session's next request: a cookie or bearer token minted before the block stops verifying immediately, so logging someone out at end of shift or during an incident does not wait for a token to expire. Deactivating is not destructive - historic sales, refunds and audit rows still attribute to the person - and reactivating restores access without touching anything else. Neither button is offered on another operator's row: a platform team must not be able to lock each other out of the console by clicking, so removing an operator's access is a deliberate credential rotation instead.
+- **Reset password** - for a locked-out user, a forgotten credential, or a session left open on a shared machine. The dialog takes an optional new password; leave it empty and the platform generates a strong temporary one and displays it **once**, with a copy button, in a banner that is never written to the server log, the audit trail or the URL. Whichever way the new password was chosen, the reset:
+  - revokes every live session the account holds, exactly as a deactivation does, so the old credential stops working the moment the new one exists;
+  - clears a failed-attempt lockout and re-enables an account that had been disabled, so one action resolves a lock-out call instead of two;
+  - refuses a password that breaks the tenant's own length or complexity rule, rather than quietly saving one that can no longer be signed in with;
+  - refuses to reset the password of the account you are signed in as, pointing you at the account settings page where the current credential must be proved first;
+  - demands that you type the **target operator's exact email address** when the account being reset is another SUPER_ADMIN, because that one row can hand over every tenant on the platform;
+  - writes an entry into the affected tenant's own audit log naming the operator who performed it, so a reset done from the platform console is never confused with the customer changing their own password.
 
-### Billing
+  After it succeeds, the console confirms whose password was changed and states that their sessions were signed out, and the action appears in the History tab as an operator reset rather than as a sign-in.
+
+### Plans & Payments
 
 Two cards on one page:
 
 - **Platform plans** - the four default tiers (Starter, Growth, Scale, Enterprise) are seeded automatically on first boot. Add new tiers, edit prices, switch a tier to yearly, set trial days, and mark a tier inactive so it stops appearing on the Pricing page without breaking any tenant currently subscribed to it.
-- **Payments ledger** - every PlatformPayment across the platform, newest first, linked back to the tenant that made it. This is the raw record feeding MRR and lifetime revenue.
+- **Payments ledger** - every PlatformPayment across the platform, newest first, linked back to the tenant that made it. This is the raw record feeding MRR and lifetime revenue. Each row shows what was charged, what has been given back and the **net** figure that stands, so a partly returned payment reads correctly without anyone doing arithmetic; a payment belonging to a tenant that has since been purged is labelled *deleted tenant* rather than vanishing from the ledger.
+- **Refund** - the money action on each row, offered only while something is still refundable. The dialog opens pre-filled with exactly the amount that remains, offers a *Refund in full* shortcut, and will not submit without a short written reason. It rejects an amount larger than the remaining balance and rejects a second refund of a payment that has already been returned in full, so the ledger cannot drift into owing money twice. On success it reports the refunded amount, the original amount and the net that was kept.
+
+  A refund deliberately **does not** shorten the tenant's paid-through date. Returning money that was charged in error and deciding how much service that money bought are two different questions, and conflating them means an operator who issues a goodwill credit also silently cuts a customer's coverage short. Use Suspend or Cancel when access should end, and keep the two decisions recorded separately.
+
+  This is the platform refunding a tenant for that tenant's own subscription to Unified POS. It is not a merchant refunding one of their customers - those stay on the tenant's own Payments screen, under the tenant's own permissions, and no operator action can reach into a store's till on a customer's behalf.
 
 ### Revenue
 
 A twelve-month bar chart drawn with plain CSS - no chart library, no external dependency. Each column is one calendar month and its height is proportional to the highest month in the range. The lifetime total is shown alongside. Use this to sanity-check whether the trial-to-paid conversion is landing where you expect.
 
+The figures are net: each month reports what was charged, what was refunded and what is left, and the columns are drawn from what is left. A month in which you issued credits therefore shows the money leaving, which is the point of looking at it.
+
 ### History
 
-The History tab is the cross-tenant lifecycle feed. Every account-affecting action - suspend, restore, cancel, archive, reinstate, purge, payment recorded, plan assigned, user created, user deactivated or reactivated - is an entry with the operator's email, the before-and-after payload, and a link back to the tenant. Filters to only the lifecycle action types so merchant-side events (product edits, refunds) do not drown it out.
+The History tab is the cross-tenant change feed. Every account-affecting action - suspend, restore, cancel, archive, reinstate, purge, payment recorded, plan assigned, user created, user deactivated or reactivated, password reset by an operator, platform payment refunded - is an entry with the time, the tenant, the action, the operator's email and the before-and-after payload.
+
+A scope dropdown switches between two views of the same ledger:
+
+- **Lifecycle actions** (the default) filters to the account-affecting action types so that merchant-side noise - product edits, customer refunds - does not drown the platform record out. This view also merges in every global maintenance flip, so "who stopped the platform, and when" is answerable from the same place as "who suspended this tenant".
+- **Everything changed** lifts the filter and shows the full audit trail across all tenants, including ordinary merchant activity such as sign-ins.
+
+The feed is served from the platform's own record of events rather than from a live join onto the tenant table, so a row whose tenant has been purged still appears - attributed to no organization - instead of failing. A change log that disappears because a customer closed their account is not a change log.
+
+### Every error, and who hit it
+
+The Errors tab answers the question a support call always starts with: *what broke, and who was standing there when it did*.
+
+Every server-side fault the API produces is stored with the request that caused it - method and full path, the status code, the error message, the time, the request id, the client's IP and user agent, and **the account attached to the session that made the call**, resolved to a name, a role and the tenant they belong to. A fault hit by somebody who was not signed in is stored as *anonymous* rather than with a blank column. The detail view of a fault carries the stack trace alongside that attribution, and the request id in it matches the request id in the server log and in any error-reporting service the deployment has configured, so one incident can be followed end to end.
+
+What the tab does with that:
+
+- A filter between **All faults** and **Unacknowledged**, so a triage pass can be finished and seen to be finished.
+- Per row, **Details** opens the full record and **Ack** marks it seen; acknowledging clears the open item everywhere it is counted.
+- A **Faults 24h** count in the header, and a *Most frequent endpoints (last 7 days)* card, which is usually enough to turn a hundred individual errors into one bug.
+- **Prune 14d** deletes stored faults older than two weeks, so the table cannot grow without bound on a long-lived deployment.
+- A footer line giving the stored count, the unacknowledged count, and - if the write throttle had to discard anything during a burst - exactly how many rows were dropped, with the plain admission that the feed is therefore under-reporting. A monitoring surface that hides its own blind spots is worse than no monitoring surface.
+
+Only genuine server faults (5xx) are stored. A rejected password, a missing field or an unauthorised call is a 4xx: it is the caller's problem rather than the platform's, it can be generated by the thousand by anyone with a browser, and storing it would bury the failures that matter. Writes are throttled and bounded per column so that a fault looping at a hundred requests a second degrades the error feed instead of taking the API down with it, and a fault that cannot be stored is swallowed rather than surfacing as a second error inside the error handler.
+
+### The global off switch
+
+**Maintenance** stops tenant traffic platform-wide without restarting anything. It is a stored setting that the request path reads, so it takes effect on the next call and is gone on the next call after that - no deploy, no process signal, no window in which half the servers are running one configuration and half another.
+
+While it is engaged, every tenant-facing API call is answered with **503**, a `PLATFORM_MAINTENANCE` code, the message the operator wrote, and a `Retry-After` header, so a well-behaved client waits instead of hammering. The console shows a red banner for as long as the state is live, with a **Resume traffic now** button in it, because standing on an off switch must be impossible to forget.
+
+Merchants are not left to infer it from failures. The message the operator typed appears at the bottom of every screen on the merchant's side, the sign-in page included, with the expected return time when one was given, and it clears itself as soon as the platform reports that it is serving again - so an announced window reads as "upgrading, back by 14:20" rather than as six broken panels and a support ticket. That notice cannot be dismissed, because a platform-wide stop that each person can individually hide is a notice only the people who ignored it will still be seeing. Operators do not get it: their own console already says the switch is on, and carries the control to turn it back off.
+
+Four properties make the switch safe to touch in production:
+
+- **The things that must keep answering, do.** Health and readiness checks, metrics, the public `/api/status` probe, the sign-in, sign-out and MFA endpoints, and the platform console itself stay reachable. A watchdog that cannot read `/api/health` will decide the box is dead and restart it - so a maintenance window would produce a restart loop instead of a quiet platform - and an operator who could not sign in during their own outage would be locked out of the only control that turns traffic back on. The status probe staying reachable is also how a blocked browser discovers on its own that the window has ended, instead of waiting for the person to reload.
+- **An announced window is not measured as downtime.** Traffic the switch refused is sorted into its own class, out of the availability ratio, the error count and the latency figures, so taking a deliberate ten-minute window does not burn error budget, does not fire burn-rate alerts on the operator's own switch, and cannot trigger the service credits published to tenants. A 503 that nobody announced - a crash, an upstream gateway, an out-of-memory worker - is still charged as the outage it is, because the exclusion is keyed on the switch marking its own refusal rather than on the status code.
+- **It cannot be left on by accident.** Enabling it requires a message for the users who will see it and typing MAINTENANCE as confirmation. An optional auto-resume time lifts it on a schedule, and any auto-resume time more than 72 hours out is pulled back to 72 hours, so a mistyped date cannot stop the platform for a month. If the stored state says the window has already passed, it is treated as off.
+- **It fails open.** The switch is stored in the database. If that read cannot be answered, the platform serves traffic rather than refusing it, and the operator is told the state could not be read. A control that takes the platform down when it becomes unreadable is not a control.
+
+The dialog lists who stopped the platform and when, with each flip's message and window, keeping the last twenty changes. The platform is a single service rather than one tenant's database, so these flips are not tenant audit rows - they live with the switch itself and surface in the History tab.
+
+### Seeing what a tenant sees
+
+Every Accounts row has an **Inspect** action that opens that tenant's own world, read-only: their plan and account state, lifetime revenue net of refunds and what has been refunded, counts of their orders, products, customers, employees and registers, the store settings a customer would see (name, time zone, currency, idle-lock), their most recent orders, and their users ordered by most recent sign-in - which is how you find out that the account which issued the odd receipt belongs to a cashier who has not signed in for six weeks. Below that sits their complete change history, so the question "did the customer change this, or did we?" is answerable without asking them.
+
+The view is explicitly not an impersonation. The API marks the response read-only and the console offers no control inside it, because an operator looking over a merchant's shoulder is a support act, while an operator *acting* as a merchant destroys the merchant's own audit trail: the platform could no longer tell its own changes from the customer's. Nothing here mints a token, so there is no session to leak and no way to leave a signed-in merchant browser behind. Every inspection is written into **that tenant's own** audit log, with the operator's email as the actor, so a customer who asks whether support looked at their data can be shown the answer rather than given a guarantee.
 
 ### Automatic enforcement
 
@@ -1029,6 +1098,9 @@ Beyond the manual controls, the scheduler runs a **platform.suspend-overdue** jo
 - Every route under `/api/platform/*` is wrapped in `requireSuperAdmin` middleware. An unauthenticated call returns **401**; any authenticated non-SUPER_ADMIN call (including Owner of the biggest tenant) returns **403**. Regular tenant admins never see the platform plane, and the browser route at `/admin` redirects them out.
 - The console is scoped: platform Super Admin sees across tenants; every tenant role sees only inside its own Organization. A related fix ensures the tenant-level `GET /api/auth/users` endpoint now filters by the caller's organization, so a store's Manager cannot enumerate users in another store.
 - Destructive actions are guarded twice: Suspend is reversible by Restore; Archive is reversible by Reinstate; only Purge is permanent and it requires the exact tenant name typed as confirmation, so an accidental click cannot destroy a customer's data.
+- The four actions that can do real harm each ask for something extra before they run: Purge needs the tenant's exact name, a refund needs a written reason, the off switch needs MAINTENANCE typed, and resetting another operator's password needs that operator's exact email. Buttons are disabled until the confirmation is present rather than relying on a dialog the eye learns to skip.
+- An operator cannot be deactivated from the console, and cannot reset their own password from it. Blocking peers has to go through rotating their credential, which forces the harder confirmation, and changing your own password through the console would let a borrowed session silently take a second account rather than proving the first one.
+- Every platform write - plan assigned, payment recorded, refund issued, user created, blocked, unblocked or reset, tenant inspected, switch flipped - is attributed to the operator's email, in the tenant it affected. The console has no anonymous hand.
 
 ### Getting a Super Admin account
 
@@ -1036,6 +1108,13 @@ The account is bootstrapped automatically at every server start (`ensurePlatform
 
 - In **development**, the fallback is `platform@unifiedpos.com` with the password printed once to the server log.
 - In **production**, the operator must set both `PLATFORM_ADMIN_EMAIL` and `PLATFORM_ADMIN_PASSWORD` in the environment; without them the account is not created and the platform plane is unreachable.
+
+Because that development fallback is in the source file, in git history and in every deployment archive built from them, it is not a secret - so production refuses to use it rather than merely warning about it:
+
+- At start-up the platform checks every SUPER_ADMIN account and loudly reports any that still authenticates with the published fallback credential.
+- A sign-in for such an account is **rejected in production** with `OPERATOR_DEFAULT_PASSWORD`, even though the password is correct. The message tells the operator to set `PLATFORM_ADMIN_EMAIL` and `PLATFORM_ADMIN_PASSWORD` to a private credential and restart.
+- Supplying `PLATFORM_ADMIN_PASSWORD` is authoritative: on the next start the stored hash is rewritten whenever it no longer matches, and the account's live sessions are revoked as part of that, which makes rotating a compromised operator credential a configuration change and a restart rather than a database edit.
+- The same rotation is available from the console itself, from **Reset password** on an operator row, for teams who would rather not touch the environment.
 
 The seed script creates the same account plus the four default Platform Plans in a fresh database, so a first-time install and a live upgrade end up in the same place.
 

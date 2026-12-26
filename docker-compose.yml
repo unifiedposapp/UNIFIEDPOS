@@ -50,6 +50,13 @@ services:
       TRUST_PROXY: "1"
       WEB_DIST: /app/packages/web/dist
       SKIP_MIGRATIONS: ${SKIP_MIGRATIONS:-false}
+      # Platform operator (SUPER_ADMIN) console credential. Blank is "not
+      # configured": production then reports it in the startup config review instead
+      # of falling back to the development pair published in the repository (an
+      # account left on that password is refused at sign-in). See .env.example.
+      PLATFORM_ADMIN_EMAIL: ${PLATFORM_ADMIN_EMAIL:-}
+      PLATFORM_ADMIN_PASSWORD: ${PLATFORM_ADMIN_PASSWORD:-}
+      PLATFORM_ADMIN_NAME: ${PLATFORM_ADMIN_NAME:-}
       # ─── Reliability / abuse-defense knobs ──────────────────────────────
       # Forwarded as `${VAR:-}`, i.e. an empty string when unset. That is
       # deliberate and safe: every reader in the server treats a present-but-

@@ -197,6 +197,10 @@ export const apiRateLimiter = rateLimiter({
   skip: (req) =>
     req.path === '/api/health' ||
     req.path === '/api/ready' ||
+    // The status probe is polled by every open browser during a maintenance window.
+    // Throttling it would turn "we are back in ten minutes" into a 429 storm.
+    req.path === '/api/status' ||
+    req.path === '/api/v1/status' ||
     !req.path.startsWith('/api') ||
     process.env.NODE_ENV === 'development',
 });

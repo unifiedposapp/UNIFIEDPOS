@@ -136,6 +136,24 @@ export function reviewProductionConfig(env: EnvLike = process.env): ConfigReview
     push('warn', 'payments_simulator', 'STRIPE_SECRET_KEY is unset — card payments run on the built-in SIMULATOR and no real money moves. Intentional only for staging.');
   }
 
+  // ── Platform operator account (cross-tenant authority) ─────────────────────
+  // Without these the console either has no account to sign in with, or worse,
+  // keeps an account created earlier with the development fallback password that
+  // is published in platformBootstrap.ts. Treat that as a deploy blocker.
+  if (prod && (!has(env.PLATFORM_ADMIN_EMAIL) || !has(env.PLATFORM_ADMIN_PASSWORD))) {
+    push(
+      'error',
+      'platform_admin_unconfigured',
+      'PLATFORM_ADMIN_EMAIL / PLATFORM_ADMIN_PASSWORD are not both set in production. The SUPER_ADMIN console has no private credential — supply both (and note that an operator account left on the repository\'s fallback password is refused at sign-in).',
+    );
+  } else if (prod && env.PLATFORM_ADMIN_PASSWORD === 'Platform_2025') {
+    push(
+      'error',
+      'platform_admin_default_password',
+      'PLATFORM_ADMIN_PASSWORD is the value published in the repository. Rotate it to a private secret before going live.',
+    );
+  }
+
   // In non-production we surface the same findings for awareness but never fail.
   const errors = findings.filter((f) => f.severity === 'error');
   return { ok: prod ? errors.length === 0 : true, isProduction: prod, findings };

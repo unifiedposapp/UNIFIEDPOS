@@ -103,6 +103,9 @@ import helmet from 'helmet';
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import { csrfProtection } from './middleware/csrf.js';
+import { maintenanceGate } from './middleware/maintenance.js';
+import { getMaintenance } from './services/platformSettings.js';
+import { recordRequestError, type ErrorRequestLike } from './services/errorEvents.js';
 import { stripeWebhookHandler, adyenWebhookHandler, stripePlatformWebhookHandler } from './routes/paymentWebhooks.js';
 import { initObservability, metricsMiddleware, renderMetrics, metricsAuthorized, captureException } from './services/observability.js';
 import { ipGuard, dynamicMax, recordRateLimited } from './services/ipTelemetry.js';
@@ -110,7 +113,7 @@ import { ensureSloTargets } from './services/sloPipeline.js';
 import { reviewProductionConfig, formatConfigReview, strictProdConfig } from './services/productionConfig.js';
 import { startScheduler, stopScheduler } from './services/scheduler.js';
 import { registerAllJobs } from './services/scheduledJobs.js';
-import { ensurePlatformAdmin, ensureDefaultPlatformPlans } from './services/platformBootstrap.js';
+import { ensurePlatformAdmin, ensureDefaultPlatformPlans, auditOperatorCredentials } from './services/platformBootstrap.js';
 import { startPgListener, stopPgListener } from './services/realtime.js';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -264,6 +267,13 @@ app.use(ipGuard); // Network-defense tier (§37): records telemetry, enforces bl
 app.use(apiRateLimiter); // Global rate limiting (§37)
 app.use(idempotencyMiddleware()); // Idempotency for POST/PUT/PATCH (§36)
 app.use(csrfProtection); // Double-submit-cookie CSRF guard for cookie-authenticated writes (§37)
+// Platform off switch. Mounted after the raw webhook handlers on purpose: a
+// provider callback that is refused during a maintenance window is a real
+// reconciliation problem, whereas business writes can simply be retried by the
+// client once the switch is off. See middleware/maintenance.ts for what stays
+// reachable (health/ready/metrics so no supervisor restart loop, plus the
+// consoles and sign-in the operator needs in order to switch it back on).
+app.use(maintenanceGate);
 
 // Wire the adaptive ceiling + throttle telemetry into the limiters without
 // creating an import cycle (rateLimiter owns no dependency on ipTelemetry).
@@ -388,6 +398,33 @@ app.get(['/api/health', '/api/v1/health'], (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
+/**
+ * Platform status — the one question a blocked client is still allowed to ask.
+ * Exempt from the maintenance gate by design: a merchant's browser needs to read
+ * it *while* traffic is stopped, both to show the operator's message and to learn
+ * when the window ended. Unauthenticated, because a locked-out customer is exactly
+ * who is asking, and it reveals nothing beyond what their own failed call said.
+ */
+app.get(['/api/status', '/api/v1/status'], async (_req, res) => {
+  try {
+    const state = await getMaintenance();
+    res.json({
+      status: state.enabled ? 'maintenance' : 'ok',
+      timestamp: new Date().toISOString(),
+      maintenance: {
+        active: state.enabled,
+        message: state.enabled ? state.message : null,
+        until: state.enabled ? state.until : null,
+      },
+    });
+  } catch (error) {
+    // A status probe that cannot read its own state must still answer; the client
+    // treats anything that is not an explicit maintenance notice as "serving".
+    console.error('[status] maintenance state unreadable:', error);
+    res.json({ status: 'unknown', timestamp: new Date().toISOString(), maintenance: { active: false, message: null, until: null } });
+  }
+});
+
 // Prometheus-style metrics (token-gated when METRICS_TOKEN is set).
 app.get(['/api/metrics', '/api/v1/metrics'], (req, res) => {
   if (!metricsAuthorized(req)) {
@@ -428,9 +465,30 @@ if (fs.existsSync(webDist)) {
 // Error handler
 app.use((err: Error & { status?: number }, req: express.Request, res: express.Response, _next: express.NextFunction) => {
   errorLogger(err, req, res, _next);
-  captureException(err);
   console.error('Unhandled error:', err);
   const status = err.status || 500;
+  // One attribution record, used by both sinks: Sentry gets the acting account and
+  // request id, and the platform console persists the same facts so "which error,
+  // and who hit it" is answerable without a third-party account. Assembling it once
+  // rather than twice by hand is what stops the two views disagreeing about who did
+  // something.
+  const requestInfo: ErrorRequestLike = {
+    method: req.method,
+    originalUrl: req.originalUrl || req.url,
+    ip: req.ip ?? null,
+    headers: req.headers,
+    requestId: (req as express.Request & { requestId?: string }).requestId ?? null,
+    user: (req as express.Request & { user?: { id?: string; email?: string; role?: string; organizationId?: string } }).user ?? null,
+  };
+  const actor = requestInfo.user;
+  captureException(err, {
+    user: actor ? { id: actor.id, email: actor.email, role: actor.role } : null,
+    requestId: requestInfo.requestId,
+    method: req.method,
+    path: requestInfo.originalUrl,
+    statusCode: status,
+  });
+  recordRequestError(requestInfo, err, status);
   res.status(status).json({ success: false, message: status === 500 ? 'Internal server error' : err.message });
 });
 
@@ -450,7 +508,12 @@ if (isMainProcess) {
     // Ensure the platform operator account + default SaaS tiers exist so the
     // admin console is reachable without a destructive reseed (idempotent).
     void ensureDefaultPlatformPlans().catch((e) => console.error('[platform] plan bootstrap failed:', e));
-    void ensurePlatformAdmin().catch((e) => console.error('[platform] admin bootstrap failed:', e));
+    void ensurePlatformAdmin()
+      // Report (and refuse sign-in for) any operator account still using the
+      // fallback password this repository publishes. Runs after the bootstrap so
+      // an env-supplied rotation has already been applied.
+      .then(() => auditOperatorCredentials())
+      .catch((e) => console.error('[platform] admin bootstrap failed:', e));
     // Multi-replica SSE fan-out (no-op unless REALTIME_MODE=pg-notify).
     void startPgListener();
   });

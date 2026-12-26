@@ -40,8 +40,15 @@ it('rejects sessions and MFA challenges across deactivation and reactivation', a
     return { ...user, employee } as never;
   });
   vi.mocked(prisma.user.update).mockImplementation(async ({ data }: any) => {
-    user.isActive = data.isActive;
-    user.authVersion += data.authVersion?.increment ?? 0;
+    // A Prisma partial update touches only the fields present. Assigning every known
+    // column unconditionally would silently blank the ones the caller never sent -
+    // which is exactly what a last-login stamp (or any future narrow update) exposes.
+    if ('isActive' in data) user.isActive = data.isActive;
+    if ('authVersion' in data) user.authVersion += data.authVersion?.increment ?? 0;
+    if ('failedLoginAttempts' in data) user.failedLoginAttempts = data.failedLoginAttempts;
+    if ('lockedUntil' in data) user.lockedUntil = data.lockedUntil;
+    if ('lastLoginAt' in data) user.lastLoginAt = data.lastLoginAt;
+    if ('lastLoginIp' in data) user.lastLoginIp = data.lastLoginIp;
     return { ...user } as never;
   });
   vi.mocked(prisma.employee.findUnique).mockResolvedValue(employee as never);

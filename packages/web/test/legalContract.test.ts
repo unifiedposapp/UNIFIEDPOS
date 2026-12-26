@@ -230,7 +230,23 @@ describe('SLA §2 measurement rules are implemented, not aspirational', () => {
     // Subtraction double-counts a throttled health check and can go negative,
     // which the rollup would read as "no traffic" - i.e. healthy.
     expect(pipeline).not.toMatch(/delta\.requests\s*-\s*delta\.probes/);
-    expect(observability).toMatch(/if \(probe \|\| res\.statusCode === 429\) return;/);
+    expect(observability).toMatch(/if \(probe \|\| stopped \|\| res\.statusCode === 429\) return;/);
+  });
+
+  it('makes the section 4 maintenance exclusion arithmetically true, not just written', () => {
+    // "Scheduled maintenance announced in advance ... is not counted against the
+    // service levels" is only a promise if a refused request actually leaves the
+    // ratio. So the gate marks its own 503, the middleware sorts that mark into a
+    // class of its own, and the class is what the rollup reads: an operator taking an
+    // announced window burns no budget and proposes no credits, while a 503 nobody
+    // announced still costs them exactly what any other outage costs them.
+    const exclusions = (section(SERVICE_LEVEL_AGREEMENT, '4.').bullets ?? []).join(' ');
+    expect(exclusions).toMatch(/maintenance announced in advance/);
+    const gate = readSource(SERVER_SRC, 'middleware', 'maintenance.ts');
+    expect(gate).toContain('maintenanceRejection');
+    expect(gate).toContain('X-Platform-Maintenance');
+    expect(observability).toContain('maintenanceTotal++');
+    expect(observability).toContain('class="maintenance"');
   });
 
   it('names the monitoring endpoints it excludes', () => {

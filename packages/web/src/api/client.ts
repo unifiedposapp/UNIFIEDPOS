@@ -5,6 +5,7 @@ import {
   governor,
   sleep,
 } from './rateControl';
+import { noteMaintenance } from '../services/maintenanceNotice';
 
 // API root. Defaults to same-origin "/api" (single-container deploy where the
 // Express server also serves this SPA). For split hosting (SPA on a CDN, API on
@@ -109,6 +110,13 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     });
 
     const data = await readBody(response);
+
+    // The platform off switch answers every tenant call with this code while an
+    // operator has traffic stopped. Reported once here so a single banner can carry
+    // the operator's message instead of every panel raising its own failure.
+    if (response.status === 503 && data?.code === 'PLATFORM_MAINTENANCE') {
+      noteMaintenance({ message: data.message, until: data.until });
+    }
 
     // Feed the governor whatever the server said about rate limiting.
     const outcome = governor.observe({
@@ -1463,11 +1471,18 @@ export const api = {
     request<any>(`/platform/organizations/${id}/purge`, { method: 'POST', body: JSON.stringify({ confirm }) }),
   recordPlatformPayment: (orgId: string, data: { amount: number; months?: number; method?: string; reference?: string; currency?: string }) =>
     request<any>(`/platform/organizations/${orgId}/payments`, { method: 'POST', body: JSON.stringify(data) }),
-  getPlatformUsers: () => request<any>('/platform/users'),
+  getPlatformUsers: (params?: Record<string, string>) => {
+    const query = params ? '?' + new URLSearchParams(params).toString() : '';
+    return request<any>(`/platform/users${query}`);
+  },
   createPlatformUser: (data: { name: string; email: string; password: string; role: string; organizationId: string }) =>
     request<any>('/platform/users', { method: 'POST', body: JSON.stringify(data) }),
   deactivatePlatformUser: (id: string) => request<any>(`/platform/users/${id}/deactivate`, { method: 'POST' }),
   reactivatePlatformUser: (id: string) => request<any>(`/platform/users/${id}/reactivate`, { method: 'POST' }),
+  // Operator-side credential reset for a tenant account. Returns the generated
+  // password exactly once and revokes the target's live sessions.
+  resetPlatformUserPassword: (id: string, data?: { password?: string; confirm?: string }) =>
+    request<any>(`/platform/users/${id}/reset-password`, { method: 'POST', body: JSON.stringify(data || {}) }),
   // Tenant self-serve SaaS-tier checkout. Returns { url, mode } where mode is
   // 'session' (live Stripe Checkout Session) or 'payment_link' (keyless fallback).
   billingCheckout: (planCode: string, data?: { interval?: 'MONTH' | 'YEAR'; startTrial?: boolean }) =>
@@ -1476,9 +1491,34 @@ export const api = {
   createPlatformPlan: (data: any) => request<any>('/platform/plans', { method: 'POST', body: JSON.stringify(data) }),
   updatePlatformPlan: (id: string, data: any) =>
     request<any>(`/platform/plans/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
-  getPlatformPayments: () => request<any>('/platform/payments'),
+  getPlatformPayments: (params?: Record<string, string>) => {
+    const query = params ? '?' + new URLSearchParams(params).toString() : '';
+    return request<any>(`/platform/payments${query}`);
+  },
+  // Refund of a tenant's platform fee (the operator's own money, not a merchant
+  // refund). A reason is mandatory server-side.
+  refundPlatformPayment: (id: string, data: { amount?: number; reason: string }) =>
+    request<any>(`/platform/payments/${id}/refund`, { method: 'POST', body: JSON.stringify(data) }),
   getPlatformRevenue: (months = 12) => request<any>(`/platform/revenue?months=${months}`),
-  getPlatformHistory: (limit = 100) => request<any>(`/platform/history?limit=${limit}`),
+  getPlatformHistory: (params?: Record<string, string>) => {
+    const query = params ? '?' + new URLSearchParams(params).toString() : '';
+    return request<any>(`/platform/history${query}`);
+  },
+  // ── Platform error feed: which faults happened and who hit them ──
+  getPlatformErrors: (params?: Record<string, string>) => {
+    const query = params ? '?' + new URLSearchParams(params).toString() : '';
+    return request<any>(`/platform/errors${query}`);
+  },
+  getPlatformError: (id: string) => request<any>(`/platform/errors/${id}`),
+  ackPlatformError: (id: string) => request<any>(`/platform/errors/${id}/ack`, { method: 'POST' }),
+  prunePlatformErrors: (days = 14) =>
+    request<any>('/platform/errors/prune', { method: 'POST', body: JSON.stringify({ days }) }),
+  // ── Global off switch (no restart, no redeploy) ──
+  getPlatformMaintenance: () => request<any>('/platform/maintenance'),
+  setPlatformMaintenance: (data: { enabled: boolean; message?: string; until?: string | null; confirm?: string }) =>
+    request<any>('/platform/maintenance', { method: 'POST', body: JSON.stringify(data) }),
+  // ── Read-only drill-down into one tenant ──
+  getPlatformInsight: (orgId: string) => request<any>(`/platform/organizations/${orgId}/insight`),
 
   // ═══════════════════════════════════════════════════════════
   //  COMPETITOR-PARITY SURFACE

@@ -12,7 +12,7 @@ import { SESSION_COOKIE } from '../src/services/session.js';
 
 vi.mock('../src/db/client.js', () => ({
   prisma: {
-    user: { findUnique: vi.fn(), updateMany: vi.fn() },
+    user: { findUnique: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
     employee: { findUnique: vi.fn() },
     idempotencyKey: { findUnique: vi.fn() },
   },
@@ -64,6 +64,13 @@ describe('MFA session boundary', () => {
     await request(app).post('/api/auth/mfa/verify').send({ mfaToken: session(), code }).expect(401);
     await request(app).post('/api/auth/mfa/verify').send({ mfaToken: challenge(), code: wrongCode }).expect(401);
     const response = await request(app).post('/api/auth/mfa/verify').send({ mfaToken: challenge(), code }).expect(200);
+    // The console's "last login" column must fill in for MFA accounts too, not only
+    // for password-only sign-ins, because these are two separate response paths.
+    const stamp = vi.mocked(prisma.user.update).mock.calls
+      .map(([args]) => args.data)
+      .find((data: any) => 'lastLoginAt' in data);
+    expect(stamp).toMatchObject({ lastLoginIp: expect.any(String) });
+    expect((stamp as any).lastLoginAt).toBeInstanceOf(Date);
     const profile = await request(app).get('/api/auth/me')
       .set('Cookie', `${SESSION_COOKIE}=${response.body.data.token}`).expect(200);
     expect(profile.body.data).toMatchObject({ id: user.id, mfaEnabled: true });

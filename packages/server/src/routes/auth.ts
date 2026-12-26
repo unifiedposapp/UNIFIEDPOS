@@ -14,6 +14,7 @@ import { setSessionCookies, clearSessionCookies, issueCsrfToken, hasCurrentAuthV
 import { sendPasswordResetEmail, canExposeResetToken } from '../services/email.js';
 import { authRateLimiter, loginRateLimiter } from '../middleware/rateLimiter.js';
 import { recordLoginFailure, recordLoginSuccess } from '../services/ipTelemetry.js';
+import { usesPublishedOperatorPassword } from '../services/platformBootstrap.js';
 
 const router = Router();
 
@@ -213,6 +214,12 @@ router.post('/reset-password', authRateLimiter, validateRequest(resetPasswordSch
       where: { id: user.id },
       data: { password: hashedPassword, resetToken: null, resetTokenExpires: null, authVersion: { increment: 1 } },
     });
+    await auditTrail({
+      userId: user.id,
+      action: 'PASSWORD_RESET',
+      newValue: { email: user.email },
+      metadata: { via: 'self-serve token', sessionsRevoked: true },
+    });
 
     res.json({ success: true, message: 'Password has been reset. You can now sign in.' });
   } catch (error) {
@@ -248,7 +255,27 @@ router.post('/login', loginRateLimiter, validateRequest(loginSchema), async (req
         data: { failedLoginAttempts: attempts, lockedUntil: lock ? new Date(Date.now() + 15 * 60 * 1000) : user.lockedUntil },
       });
       recordLoginFailure(req, { account: email, userId: user.id });
+      await auditTrail({
+        userId: user.id,
+        action: 'USER_LOGIN_FAILED',
+        newValue: { email, attempts: user.failedLoginAttempts + 1 },
+        metadata: { ip: req.ip, locked: attempts >= 5 },
+      });
       res.status(401).json({ success: false, error: lock ? 'Too many failed attempts. Account locked for 15 minutes.' : 'Invalid credentials' });
+      return;
+    }
+
+    // The repository (and every deployment archive built from it) publishes the
+    // development fallback operator password, so a SUPER_ADMIN still on that
+    // credential holds no secret at all. The password check above succeeded,
+    // which means only a real credential holder reaches this refusal.
+    if (user.role === 'SUPER_ADMIN' && process.env.NODE_ENV === 'production' && (await usesPublishedOperatorPassword(user.password))) {
+      console.error(`[security] refused SUPER_ADMIN sign-in for ${user.email}: the account still uses the password published in the repository`);
+      res.status(403).json({
+        success: false,
+        code: 'OPERATOR_DEFAULT_PASSWORD',
+        error: 'This operator account must rotate its password before it can sign in. Set PLATFORM_ADMIN_EMAIL and PLATFORM_ADMIN_PASSWORD on the server, then restart.',
+      });
       return;
     }
 
@@ -269,6 +296,7 @@ router.post('/login', loginRateLimiter, validateRequest(loginSchema), async (req
 
     recordLoginSuccess(req, { account: email, userId: user.id, organizationId: employee?.organizationId });
     const token = signSessionToken(user, employee?.organizationId, employee?.id);
+    await noteSignIn(req, user, employee);
 
     respondWithSession(
       res,
@@ -492,6 +520,7 @@ router.post('/mfa/verify', loginRateLimiter, validateRequest(mfaVerifySchema), a
     }
     const employee = await prisma.employee.findUnique({ where: { userId: user.id } });
     const token = signSessionToken(user, employee?.organizationId, employee?.id);
+    await noteSignIn(req, user, employee);
     respondWithSession(
       res,
       { id: user.id, email: user.email, name: user.name, role: user.role, isActive: user.isActive },
@@ -509,34 +538,112 @@ router.post('/mfa/verify', loginRateLimiter, validateRequest(mfaVerifySchema), a
 // Bumping authVersion revokes all of them through the one choke point every
 // protected route already passes through.
 router.post('/logout', async (req: AuthRequest, res: Response) => {
-  const userId = resolveSessionUserId(req);
-  if (userId) {
+  const claims = readSessionClaims(req);
+  if (claims?.id) {
+    let revoked = false;
     try {
-      await prisma.user.update({ where: { id: userId }, data: { authVersion: { increment: 1 } } });
+      await prisma.user.update({ where: { id: claims.id }, data: { authVersion: { increment: 1 } } });
+      revoked = true;
     } catch (error) {
       // Revocation is best-effort: a database fault must never trap someone in a
       // signed-in UI. The cookies still clear, and the account's own next write
       // or a deactivation will still bump the version.
       console.error('[auth] logout revocation failed:', error);
     }
+    await auditTrail({
+      userId: claims.id,
+      action: 'USER_LOGOUT',
+      organizationId: claims.organizationId ?? null,
+      actorId: claims.employeeId ?? null,
+      newValue: { email: claims.email ?? null },
+      metadata: { sessionsRevoked: revoked },
+    });
   }
   clearSessionCookies(res);
   res.json({ success: true, data: { loggedOut: true } });
 });
 
 /**
- * Which account is signing out, from the same dual-mode token the auth
+ * Which session is being ended, from the same dual-mode token the auth
  * middleware accepts. decodeSessionClaims only parses the completed-session
  * claim shape, so an expired token, a forged one and a purpose-scoped one (MFA
  * challenge, device, portal) all resolve to null and cost no revocation.
  */
-function resolveSessionUserId(req: AuthRequest): string | null {
+function readSessionClaims(req: AuthRequest) {
   const bearer = req.headers.authorization?.startsWith('Bearer ')
     ? req.headers.authorization.slice(7)
     : undefined;
   const token = bearer || (req as any).cookies?.[SESSION_COOKIE];
   if (!token) return null;
-  return decodeSessionClaims(token)?.id ?? null;
+  return decodeSessionClaims(token);
+}
+
+/**
+ * Records that a session was actually issued: the stamp the platform console
+ * reports as "last login", plus an audit row inside the tenant being entered.
+ * The stamp is contained on purpose — a database fault here must never turn a
+ * correct password into a failed sign-in.
+ */
+async function noteSignIn(
+  req: AuthRequest,
+  user: { id: string; email: string; role: string },
+  employee: { id: string; organizationId: string } | null,
+): Promise<void> {
+  const ip = req.ip ? String(req.ip) : null;
+  try {
+    await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date(), lastLoginIp: ip } });
+  } catch (error) {
+    console.error('[auth] last-login stamp failed:', error);
+  }
+  await auditTrail({
+    userId: user.id,
+    action: 'USER_LOGIN',
+    organizationId: employee?.organizationId ?? null,
+    actorId: employee?.id ?? null,
+    newValue: { email: user.email, role: user.role },
+    metadata: { ip },
+  });
+}
+
+/**
+ * Best-effort audit write for the sign-in surface. createAuditEvent here is the
+ * strict variant (it propagates constraint violations), and no audit failure may
+ * convert a working authentication into a 500, so every write is contained. An
+ * account with no employee record — the platform operator — has no tenant row to
+ * write and is skipped rather than faked.
+ */
+async function auditTrail(input: {
+  userId: string;
+  action: string;
+  newValue?: Record<string, unknown>;
+  metadata?: Record<string, unknown>;
+  organizationId?: string | null;
+  actorId?: string | null;
+}): Promise<void> {
+  try {
+    let organizationId = input.organizationId ?? null;
+    let actorId = input.actorId ?? null;
+    if (!organizationId || !actorId) {
+      const employee = await prisma.employee.findUnique({
+        where: { userId: input.userId },
+        select: { id: true, organizationId: true },
+      });
+      organizationId = organizationId ?? employee?.organizationId ?? null;
+      actorId = actorId ?? employee?.id ?? null;
+    }
+    if (!organizationId) return;
+    await createAuditEvent({
+      organizationId,
+      ...(actorId ? { actorId } : {}),
+      action: input.action,
+      resourceType: 'USER',
+      resourceId: input.userId,
+      newValue: input.newValue,
+      metadata: input.metadata,
+    });
+  } catch (error) {
+    console.error(`[auth] audit write failed for ${input.action}:`, error);
+  }
 }
 
 export default router;

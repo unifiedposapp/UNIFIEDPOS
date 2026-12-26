@@ -71,9 +71,13 @@ function toWinAnsi(s) {
     .replace(/[\u201C\u201D]/g, '"')
     .replace(/[\u2013\u2014]/g, '-')
     .replace(/\u2026/g, '...')
+    .replace(/\u2192/g, '->') // no WinAnsi byte for a rightwards arrow, so spell it
     .replace(/\u2022/g, '\u0095') // WinAnsi bullet byte
     .replace(/\u00A0/g, ' ')
-    .replace(/[^\x20-\x7E\u0095]/g, '');
+    // U+00A1-U+00FF is byte-identical between Latin-1 and WinAnsi, the fonts declare
+    // /WinAnsiEncoding and the stream is written as latin1, so section signs,
+    // multiplication signs and accented names must survive rather than vanish.
+    .replace(/[^\x20-\x7E\u00A1-\u00FF\u0095]/g, '');
 }
 function esc(s) {
   return s.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');

@@ -24,6 +24,10 @@ export const en = {
   'app.status.operational': 'All systems operational',
   'app.signOut': 'Sign Out',
 
+  // Platform maintenance notice (shown when an operator has stopped traffic)
+  'maintenance.title': 'Scheduled maintenance',
+  'maintenance.backBy': 'Expected to be back by {time}',
+
   // Language switcher
   'lang.switcher': 'Language',
 
@@ -260,7 +264,10 @@ export const es: Dictionary = {
   'nav.acquirers': 'Enrutamiento adquirente',
   'nav.onboarding': 'Alta de comercios',
   'nav.fleet': 'Parque de terminales',
-  'nav.partners': 'Socios de canal',
+  'nav.partners': 'Socios de canal',
+  // Platform maintenance notice (shown when an operator has stopped traffic)
+  'maintenance.title': 'Mantenimiento programado',
+  'maintenance.backBy': 'Se espera restablecer antes de {time}',
 };
 
 export const fr: Dictionary = {
@@ -377,7 +384,10 @@ export const fr: Dictionary = {
   'nav.acquirers': 'Routage acquéreur',
   'nav.onboarding': 'Intégration des marchands',
   'nav.fleet': 'Parc de terminaux',
-  'nav.partners': 'Partenaires de canal',
+  'nav.partners': 'Partenaires de canal',
+  // Platform maintenance notice (shown when an operator has stopped traffic)
+  'maintenance.title': 'Maintenance programmée',
+  'maintenance.backBy': 'Retour prévu avant {time}',
 };
 
 export const de: Dictionary = {
@@ -494,7 +504,10 @@ export const de: Dictionary = {
   'nav.acquirers': 'Acquirer-Routing',
   'nav.onboarding': 'Händler-Onboarding',
   'nav.fleet': 'Terminalflotte',
-  'nav.partners': 'Kanalpartner',
+  'nav.partners': 'Kanalpartner',
+  // Platform maintenance notice (shown when an operator has stopped traffic)
+  'maintenance.title': 'Geplante Wartung',
+  'maintenance.backBy': 'Voraussichtlich wieder erreichbar bis {time}',
 };
 
 export const pt: Dictionary = {
@@ -611,7 +624,10 @@ export const pt: Dictionary = {
   'login.noAccount': 'Não tem uma conta?',
   'login.createOne': 'Crie uma',
   'login.errorDefault': 'Falha ao entrar',
-  'login.mfaErrorDefault': 'Falha na verificação',
+  'login.mfaErrorDefault': 'Falha na verificação',
+  // Platform maintenance notice (shown when an operator has stopped traffic)
+  'maintenance.title': 'Manutenção programada',
+  'maintenance.backBy': 'Previsão de retorno até {time}',
 };
 
 // Arabic — the first RTL locale; every string is fully translated so the shell
@@ -729,7 +745,10 @@ export const ar: Dictionary = {
   'login.noAccount': 'ليس لديك حساب؟',
   'login.createOne': 'أنشئ حسابًا',
   'login.errorDefault': 'فشل تسجيل الدخول',
-  'login.mfaErrorDefault': 'فشل التحقق',
+  'login.mfaErrorDefault': 'فشل التحقق',
+  // Platform maintenance notice (shown when an operator has stopped traffic)
+  'maintenance.title': 'صيانة مجدولة',
+  'maintenance.backBy': 'من المتوقع العودة قبل {time}',
 };
 
 // Simplified Chinese.
@@ -846,7 +865,10 @@ export const zh: Dictionary = {
   'login.noAccount': '没有账户？',
   'login.createOne': '立即创建',
   'login.errorDefault': '登录失败',
-  'login.mfaErrorDefault': '验证失败',
+  'login.mfaErrorDefault': '验证失败',
+  // Platform maintenance notice (shown when an operator has stopped traffic)
+  'maintenance.title': '计划维护',
+  'maintenance.backBy': '预计于 {time} 前恢复',
 };
 
 // Hindi.
@@ -963,7 +985,10 @@ export const hi: Dictionary = {
   'login.noAccount': 'खाता नहीं है?',
   'login.createOne': 'एक बनाएँ',
   'login.errorDefault': 'साइन इन विफल',
-  'login.mfaErrorDefault': 'सत्यापन विफल',
+  'login.mfaErrorDefault': 'सत्यापन विफल',
+  // Platform maintenance notice (shown when an operator has stopped traffic)
+  'maintenance.title': 'निर्धारित रखरखाव',
+  'maintenance.backBy': '{time} तक वापसी की संभावना',
 };
 
 // ── Extended locales (§ don't-miss-the-world) ────────────────────────────────
@@ -1084,7 +1109,10 @@ export const tr: Dictionary = {
   'nav.acquirers': 'Acquirer yönlendirmesi',
   'nav.onboarding': 'İşletme kaydı',
   'nav.fleet': 'Terminal filosu',
-  'nav.partners': 'Kanal ortakları',
+  'nav.partners': 'Kanal ortakları',
+  // Platform maintenance notice (shown when an operator has stopped traffic)
+  'maintenance.title': 'Planlı bakım',
+  'maintenance.backBy': '{time} itibarıyla yeniden erişilebilir olması bekleniyor',
 };
 
 export const ja: Dictionary = {
@@ -1200,7 +1228,10 @@ export const ja: Dictionary = {
   'nav.acquirers': 'アクワイアリングルーティング',
   'nav.onboarding': '加盟店オンボーディング',
   'nav.fleet': '端末フリート',
-  'nav.partners': 'チャネルパートナー',
+  'nav.partners': 'チャネルパートナー',
+  // Platform maintenance notice (shown when an operator has stopped traffic)
+  'maintenance.title': '定期メンテナンス',
+  'maintenance.backBy': '{time} までに再開予定',
 };
 
 export const ko: Dictionary = {
@@ -1316,7 +1347,10 @@ export const ko: Dictionary = {
   'nav.acquirers': '매입처 라우팅',
   'nav.onboarding': '가맹점 온보딩',
   'nav.fleet': '단말기 운용',
-  'nav.partners': '채널 파트너',
+  'nav.partners': '채널 파트너',
+  // Platform maintenance notice (shown when an operator has stopped traffic)
+  'maintenance.title': '예정된 점검',
+  'maintenance.backBy': '{time}까지 재개 예정',
 };
 
 export const vi: Dictionary = {
@@ -1432,7 +1466,10 @@ export const vi: Dictionary = {
   'nav.acquirers': 'Định tuyến acquiring',
   'nav.onboarding': 'Onboarding thương nhân',
   'nav.fleet': 'Quản lý thiết bị',
-  'nav.partners': 'Đối tác kênh',
+  'nav.partners': 'Đối tác kênh',
+  // Platform maintenance notice (shown when an operator has stopped traffic)
+  'maintenance.title': 'Bảo trì theo lịch',
+  'maintenance.backBy': 'Dự kiến hoạt động lại trước {time}',
 };
 
 export const id: Dictionary = {
@@ -1548,7 +1585,10 @@ export const id: Dictionary = {
   'nav.acquirers': 'Perutean akquirer',
   'nav.onboarding': 'Onboarding merchant',
   'nav.fleet': 'Armada terminal',
-  'nav.partners': 'Mitra kanal',
+  'nav.partners': 'Mitra kanal',
+  // Platform maintenance notice (shown when an operator has stopped traffic)
+  'maintenance.title': 'Pemeliharaan terjadwal',
+  'maintenance.backBy': 'Perkiraan pulih kembali sebelum {time}',
 };
 
 export const th: Dictionary = {
@@ -1664,7 +1704,10 @@ export const th: Dictionary = {
   'nav.acquirers': 'เส้นทางผู้รับบัตร',
   'nav.onboarding': 'การลงทะเบียนร้านค้า',
   'nav.fleet': 'กองอุปกรณ์',
-  'nav.partners': 'พันธมิตรช่องทาง',
+  'nav.partners': 'พันธมิตรช่องทาง',
+  // Platform maintenance notice (shown when an operator has stopped traffic)
+  'maintenance.title': 'บำรุงรักษาตามกำหนด',
+  'maintenance.backBy': 'คาดว่าจะกลับมาใช้ก่อน {time}',
 };
 
 export const sw: Dictionary = {
@@ -1780,7 +1823,10 @@ export const sw: Dictionary = {
   'nav.acquirers': 'Uelekezi wa wakala wa kadi',
   'nav.onboarding': 'Usajili wa wafanyabiashara',
   'nav.fleet': 'Kundi la vifaa',
-  'nav.partners': 'Washirika wa njia',
+  'nav.partners': 'Washirika wa njia',
+  // Platform maintenance notice (shown when an operator has stopped traffic)
+  'maintenance.title': 'Matengenezo yaliyopangwa',
+  'maintenance.backBy': 'Tunatarajiwa kurejea kabla ya {time}',
 };
 
 export const he: Dictionary = {
@@ -1896,7 +1942,10 @@ export const he: Dictionary = {
   'nav.acquirers': 'ניתוב סליקה',
   'nav.onboarding': 'צירוף עסקים',
   'nav.fleet': 'צי המכשירים',
-  'nav.partners': 'שותפי ערוץ',
+  'nav.partners': 'שותפי ערוץ',
+  // Platform maintenance notice (shown when an operator has stopped traffic)
+  'maintenance.title': 'תחזוקה מתוזמנת',
+  'maintenance.backBy': 'צפוי לחזור לפעילות עד {time}',
 };
 
 export const fa: Dictionary = {
@@ -2012,7 +2061,10 @@ export const fa: Dictionary = {
   'nav.acquirers': 'مسیریابی پذیرنده',
   'nav.onboarding': 'ثبت‌نام پذیرنده',
   'nav.fleet': 'ناوگان دستگاه‌ها',
-  'nav.partners': 'شرکان کانال',
+  'nav.partners': 'شرکان کانال',
+  // Platform maintenance notice (shown when an operator has stopped traffic)
+  'maintenance.title': 'نگهداری زمان‌بندی‌شده',
+  'maintenance.backBy': 'بازگشت مورد انتظار تا {time}',
 };
 
 export const dictionaries: Record<Locale, Dictionary> = { en, es, fr, de, pt, ar, zh, hi, tr, ja, ko, vi, id, th, sw, he, fa };

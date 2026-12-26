@@ -37,6 +37,8 @@ let hrNanos = 0n;
 
 interface FakeRes {
   statusCode: number;
+  /** Set by the maintenance gate on the real response; read at finish time. */
+  maintenanceRejection?: boolean;
   on(event: string, cb: () => void): FakeRes;
   finish(): void;
 }
@@ -64,10 +66,11 @@ function fakeResponse(statusCode: number): FakeRes {
 function request(
   url: string,
   statusCode = 200,
-  { elapsedMs = 0, complete = true, headers = {}, query = {} as Record<string, string> } = {},
+  { elapsedMs = 0, complete = true, headers = {}, query = {} as Record<string, string>, stopped = false } = {},
 ) {
   const req = { originalUrl: url, url, headers, query } as any;
   const res = fakeResponse(statusCode);
+  if (stopped) res.maintenanceRejection = true;
   let nextCalls = 0;
   hrNanos = 0n;
   metricsMiddleware(req, res as any, () => {
@@ -147,6 +150,35 @@ describe('measurement classes', () => {
     expect(sampleWindow().measurement.probe).toBe(1);
   });
 
+  it('excludes traffic stopped by the maintenance switch from every ratio', () => {
+    // /legal/sla section 4 keeps announced maintenance out of the service levels. If a
+    // deliberate 503 landed in the eligible ratio, an operator taking a ten-minute
+    // window would burn real error budget, raise burn-rate alerts on their own switch,
+    // and could trigger the credit ladder the platform publishes to tenants.
+    request('/api/orders', 503, { stopped: true });
+    const d = sampleWindow();
+    expect(d.measurement).toMatchObject({ eligible: 0, eligibleBad: 0, maintenance: 1, shed: 0, probe: 0 });
+    expect(d.errors5xx).toBe(0); // a decision, not a fault
+    expect(d.latencyCount).toBe(0); // and never a request we undertook to serve
+  });
+
+  it('still charges an unplanned 503 to availability', () => {
+    // The exclusion is keyed on the gate marking its own refusal, so a gateway or an
+    // out-of-memory worker answering 503 cannot hide behind it.
+    request('/api/orders', 503);
+    const d = sampleWindow();
+    expect(d.measurement).toMatchObject({ eligible: 1, eligibleGood: 0, eligibleBad: 1, maintenance: 0 });
+    expect(d.errors5xx).toBe(1);
+  });
+
+  it('counts the platform status probe as monitoring traffic', () => {
+    // The SPA polls /api/status while a window is open. Scoring those reads as served
+    // traffic would report the outage as uptime, since the probe always answers.
+    for (const url of ['/api/status', '/api/v1/status', '/api/status?x=1']) request(url, 200);
+    const d = sampleWindow();
+    expect(d.measurement).toMatchObject({ probe: 3, eligible: 0 });
+  });
+
   it('excludes requests rejected by rate limiting', () => {
     // The rejection is the control working. Counting it as a failure would let
     // a would-be attacker buy service credits by flooding the API.
@@ -174,23 +206,27 @@ describe('measurement classes', () => {
     for (let i = 0; i < 5; i++) request('/api/orders', i % 2 ? 200 : 500);
     for (let i = 0; i < 40; i++) request('/api/orders', 429);
     for (let i = 0; i < 40; i++) request('/api/health', 200);
+    for (let i = 0; i < 12; i++) request('/api/orders', 503, { stopped: true });
     const d = sampleWindow();
     const m = d.measurement;
     expect(m.eligibleGood + m.eligibleBad).toBe(m.eligible);
     expect(m.eligible).toBe(5);
     expect(m.probe).toBe(40);
     expect(m.shed).toBe(40);
-    expect(d.requests).toBe(85);
+    expect(m.maintenance).toBe(12);
+    expect(d.requests).toBe(97);
   });
 
   it('reports the classes cumulatively in the dashboard snapshot', () => {
     request('/api/orders', 200);
     request('/api/health', 200);
     request('/api/orders', 429);
+    request('/api/orders', 503, { stopped: true });
     const snap = getMetricsSnapshot();
     expect(snap.http.measurement.eligible).toBeGreaterThanOrEqual(1);
     expect(snap.http.measurement.shed).toBeGreaterThanOrEqual(1);
     expect(snap.http.measurement.probe).toBeGreaterThanOrEqual(1);
+    expect(snap.http.measurement.maintenance).toBeGreaterThanOrEqual(1);
   });
 });
 
@@ -476,11 +512,16 @@ describe('renderMetrics', () => {
     request('/api/orders', 200);
     request('/api/health', 200);
     request('/api/orders', 429);
+    request('/api/orders', 503, { stopped: true });
     const text = renderMetrics();
     expect(text).toMatch(/pos_http_measured_requests_total\{class="eligible"\} \d+/);
     expect(text).toMatch(/pos_http_measured_requests_total\{class="shed"\} \d+/);
+    expect(text).toMatch(/pos_http_measured_requests_total\{class="maintenance"\} \d+/);
     expect(text).toMatch(/pos_http_measured_requests_total\{class="probe"\} \d+/);
     expect(text).toContain('# TYPE pos_http_measured_requests_total counter');
+    // A scrape has to be able to see the switch was engaged without inferring it
+    // from an error spike, so the class gets its own series as well.
+    expect(text).toContain('# TYPE pos_http_maintenance_total counter');
     const eligible = Number(text.match(/pos_http_measured_requests_total\{class="eligible"\} (\d+)/)![1]);
     const probe = Number(text.match(/pos_http_measured_requests_total\{class="probe"\} (\d+)/)![1]);
     expect(eligible).toBeGreaterThanOrEqual(1);
@@ -568,7 +609,9 @@ describe('the seam the durable ledger reads through', () => {
     const delta = fresh.sampleWindow();
     spy.mockRestore();
 
-    expect(delta.measurement).toEqual({ eligible: 1, eligibleGood: 1, eligibleBad: 0, shed: 0, probe: 0 });
+    // Every class is spelled out, including maintenance: a class the boot baseline
+    // forgot would diff to NaN here, which is the bug this test exists to catch.
+    expect(delta.measurement).toEqual({ eligible: 1, eligibleGood: 1, eligibleBad: 0, shed: 0, maintenance: 0, probe: 0 });
     expect(delta.requests).toBe(1);
     expect(delta.latencyCount).toBe(1);
     expect(Number.isFinite(delta.latencySumMs)).toBe(true);
@@ -577,7 +620,7 @@ describe('the seam the durable ledger reads through', () => {
 
     // And a second pass with no new traffic reports zero, not NaN or a repeat.
     const quiet = fresh.sampleWindow();
-    expect(quiet.measurement).toEqual({ eligible: 0, eligibleGood: 0, eligibleBad: 0, shed: 0, probe: 0 });
+    expect(quiet.measurement).toEqual({ eligible: 0, eligibleGood: 0, eligibleBad: 0, shed: 0, maintenance: 0, probe: 0 });
     expect(quiet.latencyCount).toBe(0);
   });
 });
